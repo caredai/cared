@@ -99,7 +99,7 @@ services:
 
   # The build engine cared-builder drives.
   buildkitd:
-    image: docker.io/moby/buildkit:${BUILDKIT_VERSION:-latest}
+    image: docker.io/moby/buildkit:${BUILDKIT_VERSION:-buildx-stable-1}
     privileged: true
     ports: ["1234:1234"]
     command: ["--addr", "tcp://0.0.0.0:1234"]
