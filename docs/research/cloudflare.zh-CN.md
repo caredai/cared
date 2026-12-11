@@ -2,7 +2,7 @@
 
 > [English](cloudflare.md) | 简体中文
 
-> 供 cared 设计参考：Cloudflare 如何建模账号、成员、权限、凭证与公开 API，调查于 2026-12-09。cared 沿用 Cloudflare 的账号模型（架构 §3.1），因此本文记录 Cloudflare 的做法及其不一致之处；cared 采纳什么，在 [architecture.zh-CN.md](architecture.zh-CN.md) 中决定，不在本文。[vercel.zh-CN.md](vercel.zh-CN.md) 与 [supabase.zh-CN.md](supabase.zh-CN.md) 以同样方式调查了 Vercel 与 Supabase，并与本文对照。
+> 供 cared 设计参考：Cloudflare 如何建模账号、成员、权限、凭证与公开 API，调查于 2026-12-09。cared 沿用 Cloudflare 的账号模型（架构 §3.1），因此本文记录 Cloudflare 的做法及其不一致之处；cared 采纳什么，在 [architecture.zh-CN.md](../architecture.zh-CN.md) 中决定，不在本文。[vercel.zh-CN.md](vercel.zh-CN.md) 与 [supabase.zh-CN.md](supabase.zh-CN.md) 以同样方式调查了 Vercel 与 Supabase，并与本文对照。
 
 ---
 

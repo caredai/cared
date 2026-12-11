@@ -2,7 +2,7 @@
 
 > [English](supabase.md) | 简体中文
 
-> 供 cared 设计参考：托管版 Supabase 平台如何建模组织、成员、权限、凭证、项目数据的访问控制与公开 API，调查于 2026-12-09。本文与 [cloudflare.zh-CN.md](cloudflare.zh-CN.md)、[vercel.zh-CN.md](vercel.zh-CN.md) 配套；cared 采纳哪一方的做法，在 [architecture.zh-CN.md](architecture.zh-CN.md) 中决定，不在本文。Supabase Auth 作为面向终端用户的产品，只在它授权访问项目数据时出现。
+> 供 cared 设计参考：托管版 Supabase 平台如何建模组织、成员、权限、凭证、项目数据的访问控制与公开 API，调查于 2026-12-09。本文与 [cloudflare.zh-CN.md](cloudflare.zh-CN.md)、[vercel.zh-CN.md](vercel.zh-CN.md) 配套；cared 采纳哪一方的做法，在 [architecture.zh-CN.md](../architecture.zh-CN.md) 中决定，不在本文。Supabase Auth 作为面向终端用户的产品，只在它授权访问项目数据时出现。
 
 ---
 

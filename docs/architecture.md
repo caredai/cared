@@ -110,7 +110,7 @@ The life of a deployment:
 
 ### 3.1 Accounts, Organizations and Resources
 
-* **Standalone accounts, optional organizations.** The **account** is the primary, self-contained tenant — the counterpart of a Cloudflare account or a Vercel team. The **organization** is an optional multi-account governance and consolidated-billing layer above accounts — the counterpart of a Cloudflare or Vercel organization ([cloudflare.md](cloudflare.md), [vercel.md](vercel.md), [supabase.md](supabase.md) record their models). Unlike Cloudflare and Vercel, which bolted organizations onto existing tenants late, cared designs both cleanly from the start without forcing an organization on every user:
+* **Standalone accounts, optional organizations.** The **account** is the primary, self-contained tenant — the counterpart of a Cloudflare account or a Vercel team. The **organization** is an optional multi-account governance and consolidated-billing layer above accounts — the counterpart of a Cloudflare or Vercel organization ([cloudflare.md](research/cloudflare.md), [vercel.md](research/vercel.md), [supabase.md](research/supabase.md) record their models). Unlike Cloudflare and Vercel, which bolted organizations onto existing tenants late, cared designs both cleanly from the start without forcing an organization on every user:
 
   | Level | Owns |
   | :--- | :--- |

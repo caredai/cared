@@ -2,7 +2,7 @@
 
 > English | [简体中文](supabase.zh-CN.md)
 
-> A reference for cared's design: how the hosted Supabase platform models organizations, members, permissions, credentials, access to project data and its public APIs, as researched on 2026-12-09. It is the companion of [cloudflare.md](cloudflare.md) and [vercel.md](vercel.md); what cared takes from any of them is decided in [architecture.md](architecture.md), not here. Supabase Auth as a product for end users appears only where it authorizes access to project data.
+> A reference for cared's design: how the hosted Supabase platform models organizations, members, permissions, credentials, access to project data and its public APIs, as researched on 2026-12-09. It is the companion of [cloudflare.md](cloudflare.md) and [vercel.md](vercel.md); what cared takes from any of them is decided in [architecture.md](../architecture.md), not here. Supabase Auth as a product for end users appears only where it authorizes access to project data.
 
 ---
 

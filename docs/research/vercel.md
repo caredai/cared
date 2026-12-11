@@ -2,7 +2,7 @@
 
 > English | [简体中文](vercel.zh-CN.md)
 
-> A reference for cared's design: how Vercel models teams, members, permissions, credentials, access to deployments and its public API, as researched on 2026-12-09. It is the companion of [cloudflare.md](cloudflare.md) and [supabase.md](supabase.md) and compares Vercel with Cloudflare where they differ; what cared takes from either is decided in [architecture.md](architecture.md), not here.
+> A reference for cared's design: how Vercel models teams, members, permissions, credentials, access to deployments and its public API, as researched on 2026-12-09. It is the companion of [cloudflare.md](cloudflare.md) and [supabase.md](supabase.md) and compares Vercel with Cloudflare where they differ; what cared takes from either is decided in [architecture.md](../architecture.md), not here.
 
 ---
 

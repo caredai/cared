@@ -2,7 +2,7 @@
 
 > English | [简体中文](cloudflare.zh-CN.md)
 
-> A reference for cared's design: how Cloudflare models accounts, members, permissions, credentials and its public API, as researched on 2026-12-09. Cared follows Cloudflare's account model (architecture §3.1), so this document records what Cloudflare does and where it is inconsistent; what cared takes from it is decided in [architecture.md](architecture.md), not here. [vercel.md](vercel.md) and [supabase.md](supabase.md) cover Vercel and Supabase the same way and compare them with Cloudflare.
+> A reference for cared's design: how Cloudflare models accounts, members, permissions, credentials and its public API, as researched on 2026-12-09. Cared follows Cloudflare's account model (architecture §3.1), so this document records what Cloudflare does and where it is inconsistent; what cared takes from it is decided in [architecture.md](../architecture.md), not here. [vercel.md](vercel.md) and [supabase.md](supabase.md) cover Vercel and Supabase the same way and compare them with Cloudflare.
 
 ---
 

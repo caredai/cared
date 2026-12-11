@@ -110,7 +110,7 @@
 
 ### 3.1 账号、组织与资源
 
-* **独立账号，可选组织。** **账号（account）** 是核心、自包含的一等租户——对标 Cloudflare account 或 Vercel team。**组织（organization）** 是账号之上可选的多账号治理与合并计费层——对标 Cloudflare 或 Vercel 的 organization（三家平台的模型见 [cloudflare.zh-CN.md](cloudflare.zh-CN.md)、[vercel.zh-CN.md](vercel.zh-CN.md)、[supabase.zh-CN.md](supabase.zh-CN.md)）。与 Cloudflare 和 Vercel 后期才在租户之上外挂组织不同，cared 从一开始就把两层设计清楚，同时不强制每个用户都套一层组织：
+* **独立账号，可选组织。** **账号（account）** 是核心、自包含的一等租户——对标 Cloudflare account 或 Vercel team。**组织（organization）** 是账号之上可选的多账号治理与合并计费层——对标 Cloudflare 或 Vercel 的 organization（三家平台的模型见 [cloudflare.zh-CN.md](research/cloudflare.zh-CN.md)、[vercel.zh-CN.md](research/vercel.zh-CN.md)、[supabase.zh-CN.md](research/supabase.zh-CN.md)）。与 Cloudflare 和 Vercel 后期才在租户之上外挂组织不同，cared 从一开始就把两层设计清楚，同时不强制每个用户都套一层组织：
 
   | 层级 | 负责 |
   | :--- | :--- |

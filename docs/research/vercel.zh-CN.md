@@ -2,7 +2,7 @@
 
 > [English](vercel.md) | 简体中文
 
-> 供 cared 设计参考：Vercel 如何建模团队、成员、权限、凭证、部署访问控制与公开 API，调查于 2026-12-09。本文与 [cloudflare.zh-CN.md](cloudflare.zh-CN.md)、[supabase.zh-CN.md](supabase.zh-CN.md) 配套，在两者不同之处加以对照；cared 采纳哪一方的做法，在 [architecture.zh-CN.md](architecture.zh-CN.md) 中决定，不在本文。
+> 供 cared 设计参考：Vercel 如何建模团队、成员、权限、凭证、部署访问控制与公开 API，调查于 2026-12-09。本文与 [cloudflare.zh-CN.md](cloudflare.zh-CN.md)、[supabase.zh-CN.md](supabase.zh-CN.md) 配套，在两者不同之处加以对照；cared 采纳哪一方的做法，在 [architecture.zh-CN.md](../architecture.zh-CN.md) 中决定，不在本文。
 
 ---
 
