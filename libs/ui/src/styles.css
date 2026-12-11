@@ -1,0 +1,12 @@
+/*
+ * cared's styles: Kumo's components and theme, then what cared adds.
+ * Import this before "tailwindcss". Tailwind does not scan node_modules,
+ * so @source points it at Kumo's build to keep the classes Kumo uses.
+ */
+@import "@cloudflare/kumo/styles/tailwind";
+
+@source "../node_modules/@cloudflare/kumo/dist/**/*.{js,jsx,ts,tsx}";
+@source "./**/*.{ts,tsx}";
+
+/* Kumo switches themes on data-mode="dark"; make Tailwind's dark: variant follow it. */
+@custom-variant dark (&:where([data-mode="dark"], [data-mode="dark"] *));

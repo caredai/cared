@@ -1,0 +1,48 @@
+# Ory Kratos for local development: the console (apps/web, :3000) renders the
+# self-service flows; cared-server (:8080) reads sessions through Kratos.
+serve:
+  public:
+    base_url: http://localhost:4433/
+    cors:
+      enabled: true
+      allowed_origins: [http://localhost:3000]
+      allow_credentials: true
+  admin:
+    base_url: http://localhost:4434/
+
+selfservice:
+  default_browser_return_url: http://localhost:3000/
+  allowed_return_urls: [http://localhost:3000]
+  methods:
+    password: { enabled: true }
+    code: { enabled: true }
+    passkey:
+      enabled: true
+      config:
+        rp: { id: localhost, display_name: cared, origins: [http://localhost:3000] }
+  flows:
+    login: { ui_url: http://localhost:3000/auth/login }
+    registration: { ui_url: http://localhost:3000/auth/registration }
+    recovery: { enabled: true, ui_url: http://localhost:3000/auth/recovery }
+    verification: { enabled: true, ui_url: http://localhost:3000/auth/verification }
+    settings: { ui_url: http://localhost:3000/settings/account }
+    error: { ui_url: http://localhost:3000/auth/error }
+    logout:
+      after: { default_browser_return_url: http://localhost:3000/ }
+
+identity:
+  default_schema_id: user
+  schemas:
+    - id: user
+      url: file:///etc/config/kratos/identity.schema.json
+
+courier:
+  smtp:
+    connection_uri: smtp://localhost:1025/?disable_starttls=true
+
+secrets:
+  cookie: [dev-cookie-secret-change-me-32chars]
+  cipher: [dev-cipher-secret-must-be-32chr!]
+
+log:
+  level: info

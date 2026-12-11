@@ -1,0 +1,17 @@
+{
+  "name": "@cared/dispatcher",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The dynamic dispatch Worker of cared's edge functions on Cloudflare Workers for Platforms, and its outbound Worker.",
+  "type": "module",
+  "scripts": {
+    "lint": "biome check . && tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.3",
+    "typescript": "7.0.2"
+  },
+  "nx": {
+    "name": "cared-dispatcher"
+  }
+}

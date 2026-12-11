@@ -1,0 +1,26 @@
+go 1.27.2
+
+use (
+	./apps/agent
+	./apps/builder
+	./apps/cli
+	./apps/edge
+	./apps/server
+	./libs/actors
+	./libs/auth
+	./libs/authz
+	./libs/buildplan
+	./libs/bus
+	./libs/certs
+	./libs/cloudflare
+	./libs/core
+	./libs/edge
+	./libs/github
+	./libs/jobs
+	./libs/logs
+	./libs/proto
+	./libs/routing
+	./libs/runtime
+	./libs/store
+	./libs/telemetry
+)

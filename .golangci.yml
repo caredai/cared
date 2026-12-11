@@ -1,0 +1,117 @@
+version: "2"
+
+run:
+  timeout: 5m
+
+linters:
+  default: standard
+  enable:
+    - depguard
+    - errorlint
+    - misspell
+    - nolintlint
+    - unconvert
+    - usestdlibvars
+  settings:
+    depguard:
+      # Enforces the dependency direction in docs/architecture.md §4.2.
+      # When both allow and deny match, the longer (more specific) pattern wins.
+      # Lax rules restrict in-repo imports only; third-party packages stay allowed.
+      rules:
+        libs:
+          files: ["**/libs/**"]
+          deny:
+            - pkg: github.com/caredai/cared/apps
+              desc: "libs must not import apps"
+        apps:
+          list-mode: lax
+          files: ["**/apps/**"]
+          deny:
+            - pkg: github.com/caredai/cared/apps
+              desc: "apps do not import each other; they talk over libs/proto contracts"
+          allow:
+            - github.com/caredai/cared/apps/server
+            - github.com/caredai/cared/apps/builder
+            - github.com/caredai/cared/apps/edge
+            - github.com/caredai/cared/apps/agent
+            - github.com/caredai/cared/apps/cli
+        data-plane:
+          files: ["**/apps/edge/**", "**/apps/agent/**"]
+          deny:
+            - pkg: github.com/caredai/cared/libs/store
+              desc: "the data plane never reads the control plane's database; it consumes configuration from libs/bus"
+            - pkg: github.com/caredai/cared/libs/jobs
+              desc: "the data plane never reads the control plane's database; it consumes configuration from libs/bus"
+            - pkg: github.com/caredai/cared/libs/auth
+              desc: "the data plane does not call Ory; the edge verifies signed tokens the control plane issues"
+        cli:
+          list-mode: lax
+          files: ["**/apps/cli/**"]
+          deny:
+            - pkg: github.com/caredai/cared
+              desc: "the CLI is a client of the public API only"
+          allow: ["$gostd", github.com/caredai/cared/apps/cli, github.com/caredai/cared/libs/proto, github.com/caredai/cared/libs/buildplan]
+        authz:
+          list-mode: lax
+          files: ["**/libs/authz/**"]
+          deny:
+            - pkg: github.com/caredai/cared
+              desc: "authz depends only on core; apps decide what to check"
+          allow: ["$gostd", github.com/caredai/cared/libs/authz, github.com/caredai/cared/libs/core]
+        core:
+          list-mode: lax
+          files: ["**/libs/core/**"]
+          deny:
+            - pkg: github.com/caredai/cared
+              desc: "core is the bottom of the domain: it imports no other module"
+          allow: ["$gostd", github.com/caredai/cared/libs/core]
+        routing:
+          list-mode: lax
+          files: ["**/libs/routing/**"]
+          deny:
+            - pkg: github.com/caredai/cared
+              desc: "routing is a pure library over the contracts"
+          allow: ["$gostd", github.com/caredai/cared/libs/routing, github.com/caredai/cared/libs/proto]
+        telemetry:
+          files: ["**/libs/**", "!**/libs/telemetry/**", "!$test"]
+          deny:
+            - pkg: github.com/caredai/cared/libs/telemetry
+              desc: "libraries use the OpenTelemetry API only; the apps install the SDK through libs/telemetry"
+            - pkg: go.opentelemetry.io/otel/sdk
+              desc: "libraries use the OpenTelemetry API only; the apps install the SDK through libs/telemetry"
+        integrations:
+          list-mode: lax
+          files: ["**/libs/actors/**", "**/libs/cloudflare/**", "**/libs/github/**"]
+          deny:
+            - pkg: github.com/caredai/cared
+              desc: "integrations with external services implement ports of libs/core; the apps wire them"
+          allow:
+            - "$gostd"
+            - github.com/caredai/cared/libs/core
+            - github.com/caredai/cared/libs/actors
+            - github.com/caredai/cared/libs/cloudflare
+            - github.com/caredai/cared/libs/github
+        edge:
+          list-mode: lax
+          files: ["**/libs/edge/**"]
+          deny:
+            - pkg: github.com/caredai/cared
+              desc: "edge functions build on core and the Cloudflare API client only"
+          allow:
+            - "$gostd"
+            - github.com/caredai/cared/libs/core
+            - github.com/caredai/cared/libs/cloudflare
+            - github.com/caredai/cared/libs/edge
+  exclusions:
+    generated: strict
+    presets:
+      - std-error-handling
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/caredai/cared

@@ -1,0 +1,16 @@
+{
+  "name": "cared",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "pnpm@12.11.2",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "nx": "mise exec -- nx"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.3",
+    "nx": "23.3.0"
+  }
+}

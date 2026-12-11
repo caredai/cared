@@ -1,0 +1,32 @@
+# dependencies
+node_modules/
+
+# Nx
+.nx/cache/
+.nx/workspace-data/
+
+# build outputs
+dist/
+.output/
+.tanstack/
+/bin/
+/apps/agent/cared-agent
+/apps/builder/cared-builder
+/apps/cli/cared
+/apps/edge/cared-edge
+/apps/server/cared-server
+*.test
+*.out
+coverage/
+
+# OS / editors
+.DS_Store
+.claude/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+.env
+.env.local
+test-results/
+playwright-report/

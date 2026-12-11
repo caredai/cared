@@ -1,0 +1,21 @@
+{
+  "name": "@cared/proto",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "exports": {
+    "./*": "./gen/ts/*.ts"
+  },
+  "dependencies": {
+    "@bufbuild/protobuf": "2.16.0"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2"
+  },
+  "nx": {
+    "name": "proto"
+  }
+}

@@ -1,0 +1,258 @@
+openapi: 3.1.0
+info:
+  title: API
+  description: |-
+    ## cared.project.v1.ProjectService
+
+    ProjectService manages the projects of the hosting product: a project is
+     one git repository (or one directory of a monorepo) deployed by cared, with
+     its settings, environments and domains. A project belongs to an account;
+     other products have their own resources, not projects.
+  version: 1.0.0
+paths:
+  /v1/accounts/{account_id}/projects:
+    get:
+      tags:
+        - ProjectService
+      summary: ListProjects
+      description: ListProjects lists the projects of an account.
+      operationId: cared.project.v1.ProjectService.ListProjects
+      parameters:
+        - name: account_id
+          in: path
+          description: The ID of the account whose projects to list.
+          required: true
+          schema:
+            type: string
+            title: account_id
+        - name: page_size
+          in: query
+          description: The maximum number of projects to return; at most 100.
+          schema:
+            type: integer
+            title: page_size
+            maximum: 100
+            minimum: 0
+            format: int32
+        - name: page_token
+          in: query
+          description: The next_page_token of the previous page.
+          schema:
+            type: string
+            title: page_token
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/cared.project.v1.ListProjectsResponse'
+    post:
+      tags:
+        - ProjectService
+      summary: CreateProject
+      description: CreateProject creates a project in an account.
+      operationId: cared.project.v1.ProjectService.CreateProject
+      parameters:
+        - name: account_id
+          in: path
+          description: The ID of the account to create the project in.
+          required: true
+          schema:
+            type: string
+            title: account_id
+      requestBody:
+        description: The project to create.
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/cared.project.v1.Project'
+              title: project
+              description: The project to create.
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/cared.project.v1.CreateProjectResponse'
+  /v1/accounts/{account_id}/projects/{project_id}:
+    get:
+      tags:
+        - ProjectService
+      summary: GetProject
+      description: GetProject returns one project.
+      operationId: cared.project.v1.ProjectService.GetProject
+      parameters:
+        - name: account_id
+          in: path
+          description: The ID of the account that owns the project.
+          required: true
+          schema:
+            type: string
+            title: account_id
+        - name: project_id
+          in: path
+          description: The project's ID.
+          required: true
+          schema:
+            type: string
+            title: project_id
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/cared.project.v1.GetProjectResponse'
+components:
+  schemas:
+    cared.project.v1.CreateProjectRequest:
+      type: object
+      properties:
+        account_id:
+          type: string
+          title: account_id
+          description: The ID of the account to create the project in.
+        project:
+          allOf:
+            - $ref: '#/components/schemas/cared.project.v1.Project'
+          title: project
+          description: The project to create.
+      title: CreateProjectRequest
+      required:
+        - account_id
+        - project
+      additionalProperties: false
+      description: The request of CreateProject.
+    cared.project.v1.CreateProjectResponse:
+      type: object
+      properties:
+        project:
+          allOf:
+            - $ref: '#/components/schemas/cared.project.v1.Project'
+          title: project
+          description: The created project.
+      title: CreateProjectResponse
+      additionalProperties: false
+      description: The response of CreateProject.
+    cared.project.v1.GetProjectRequest:
+      type: object
+      properties:
+        account_id:
+          type: string
+          title: account_id
+          description: The ID of the account that owns the project.
+        project_id:
+          type: string
+          title: project_id
+          description: The project's ID.
+      title: GetProjectRequest
+      required:
+        - account_id
+        - project_id
+      additionalProperties: false
+      description: The request of GetProject.
+    cared.project.v1.GetProjectResponse:
+      type: object
+      properties:
+        project:
+          allOf:
+            - $ref: '#/components/schemas/cared.project.v1.Project'
+          title: project
+          description: The project.
+      title: GetProjectResponse
+      additionalProperties: false
+      description: The response of GetProject.
+    cared.project.v1.ListProjectsRequest:
+      type: object
+      properties:
+        account_id:
+          type: string
+          title: account_id
+          description: The ID of the account whose projects to list.
+        page_size:
+          type: integer
+          title: page_size
+          maximum: 100
+          minimum: 0
+          format: int32
+          description: The maximum number of projects to return; at most 100.
+        page_token:
+          type: string
+          title: page_token
+          description: The next_page_token of the previous page.
+      title: ListProjectsRequest
+      required:
+        - account_id
+      additionalProperties: false
+      description: The request of ListProjects.
+    cared.project.v1.ListProjectsResponse:
+      type: object
+      properties:
+        projects:
+          type: array
+          items:
+            $ref: '#/components/schemas/cared.project.v1.Project'
+          title: projects
+          description: The projects.
+        next_page_token:
+          type: string
+          title: next_page_token
+          description: The token of the next page; empty on the last page.
+      title: ListProjectsResponse
+      additionalProperties: false
+      description: The response of ListProjects.
+    cared.project.v1.Project:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          description: The project's ID (UUIDv7).
+          readOnly: true
+        name:
+          type: string
+          title: name
+          maxLength: 63
+          minLength: 1
+          pattern: ^[a-z0-9]([a-z0-9-]*[a-z0-9])?$
+          description: |-
+            The project's name, unique in its account. The project's default
+             hostname is derived from it and made unique across accounts.
+        framework:
+          type: string
+          title: framework
+          description: |-
+            The framework preset used to build the project, such as "nextjs" or
+             "vite"; empty means detected on each build.
+        create_time:
+          allOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+          title: create_time
+          description: When the project was created.
+          readOnly: true
+        account_id:
+          type: string
+          title: account_id
+          description: The ID of the account that owns the project.
+          readOnly: true
+      title: Project
+      additionalProperties: false
+      description: Project is one deployable application.
+    google.protobuf.Timestamp:
+      type: string
+      examples:
+        - "2023-01-15T01:30:15.01Z"
+        - "2024-12-25T12:00:00Z"
+      format: date-time
+      description: A point in time in RFC 3339 format, with up to nanosecond precision. Output uses UTC (`Z`); input may use an offset from UTC.
+security: []
+tags:
+  - name: ProjectService
+    description: |-
+      ProjectService manages the projects of the hosting product: a project is
+       one git repository (or one directory of a monorepo) deployed by cared, with
+       its settings, environments and domains. A project belongs to an account;
+       other products have their own resources, not projects.

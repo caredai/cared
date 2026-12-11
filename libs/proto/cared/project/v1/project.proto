@@ -1,0 +1,103 @@
+edition = "2023";
+
+package cared.project.v1;
+
+import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
+import "google/api/field_behavior.proto";
+import "google/protobuf/timestamp.proto";
+
+// ProjectService manages the projects of the hosting product: a project is
+// one git repository (or one directory of a monorepo) deployed by cared, with
+// its settings, environments and domains. A project belongs to an account;
+// other products have their own resources, not projects.
+service ProjectService {
+  // CreateProject creates a project in an account.
+  rpc CreateProject(CreateProjectRequest) returns (CreateProjectResponse) {
+    option (google.api.http) = {
+      post: "/v1/accounts/{account_id}/projects"
+      body: "project"
+    };
+  }
+
+  // GetProject returns one project.
+  rpc GetProject(GetProjectRequest) returns (GetProjectResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/accounts/{account_id}/projects/{project_id}"};
+  }
+
+  // ListProjects lists the projects of an account.
+  rpc ListProjects(ListProjectsRequest) returns (ListProjectsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/accounts/{account_id}/projects"};
+  }
+}
+
+// Project is one deployable application.
+message Project {
+  // The project's ID (UUIDv7).
+  string id = 1 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The project's name, unique in its account. The project's default
+  // hostname is derived from it and made unique across accounts.
+  string name = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 63
+    pattern: "^[a-z0-9]([a-z0-9-]*[a-z0-9])?$"
+  }];
+  // The framework preset used to build the project, such as "nextjs" or
+  // "vite"; empty means detected on each build.
+  string framework = 3;
+  // When the project was created.
+  google.protobuf.Timestamp create_time = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The ID of the account that owns the project.
+  string account_id = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// The request of CreateProject.
+message CreateProjectRequest {
+  // The ID of the account to create the project in.
+  string account_id = 1 [(buf.validate.field).required = true];
+  // The project to create.
+  Project project = 2 [(buf.validate.field).required = true];
+}
+
+// The response of CreateProject.
+message CreateProjectResponse {
+  // The created project.
+  Project project = 1;
+}
+
+// The request of GetProject.
+message GetProjectRequest {
+  // The ID of the account that owns the project.
+  string account_id = 1 [(buf.validate.field).required = true];
+  // The project's ID.
+  string project_id = 2 [(buf.validate.field).required = true];
+}
+
+// The response of GetProject.
+message GetProjectResponse {
+  // The project.
+  Project project = 1;
+}
+
+// The request of ListProjects.
+message ListProjectsRequest {
+  // The ID of the account whose projects to list.
+  string account_id = 1 [(buf.validate.field).required = true];
+  // The maximum number of projects to return; at most 100.
+  int32 page_size = 2 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 100
+  }];
+  // The next_page_token of the previous page.
+  string page_token = 3;
+}
+
+// The response of ListProjects.
+message ListProjectsResponse {
+  // The projects.
+  repeated Project projects = 1;
+  // The token of the next page; empty on the last page.
+  string next_page_token = 2;
+}

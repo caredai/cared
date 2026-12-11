@@ -1,0 +1,84 @@
+// The SpiceDB schema of cared: who may do what to which resource.
+// An account is the primary, self-contained tenant where every product's
+// resources live directly (a project of the hosting product, a bucket of
+// object storage, ...). An organization is an optional flat layer above
+// accounts for multi-account governance and consolidated billing: standalone
+// accounts simply have no organization relation. Permissions flow down from
+// an organization (when present) to its accounts, and from an account's
+// owners/admins to its resources; account members without manage access
+// receive explicit resource-level roles directly or through groups.
+// API tokens and OAuth grants further narrow access by (resource scope,
+// permission scopes) in the request interceptor.
+
+definition user {}
+
+definition organization {
+	relation owner: user
+	relation admin: user
+	relation billing: user
+	relation auditor: user
+	relation member: user
+
+	permission manage = owner + admin
+	permission manage_billing = owner + billing
+	permission audit = manage + auditor
+	permission membership = manage + billing + auditor + member
+	permission create_account = manage
+}
+
+// A set of users maintained by hand or synced via SCIM. A group belongs to
+// either an organization (usable across its accounts) or a single account
+// (local to that account).
+definition group {
+	relation organization: organization
+	relation account: account
+	relation maintainer: user
+	relation member: user
+
+	permission manage = maintainer + organization->manage + account->manage
+	permission membership = maintainer + member
+}
+
+// The primary tenant. The organization relation is optional: standalone
+// accounts omit it, while linked accounts inherit organization manage,
+// billing and audit permissions.
+definition account {
+	relation organization: organization
+	relation owner: user | group#membership
+	relation admin: user | group#membership
+	relation billing: user | group#membership
+	relation auditor: user | group#membership
+	relation member: user | group#membership
+
+	permission manage = owner + admin + organization->manage
+	permission manage_billing = owner + billing + organization->manage_billing
+	permission audit = manage + auditor + organization->audit
+	permission view = manage + billing + auditor + member
+	permission create_project = manage
+	permission create_bucket = manage
+}
+
+// A project: one deployable application of the hosting product, with its
+// deployments, environments, domains and functions.
+definition project {
+	relation account: account
+	relation admin: user | group#membership
+	relation developer: user | group#membership
+	relation viewer: user | group#membership
+
+	permission manage = admin + account->manage
+	permission deploy = manage + developer
+	permission view = deploy + viewer
+}
+
+// A bucket of the object storage product.
+definition bucket {
+	relation account: account
+	relation admin: user | group#membership
+	relation writer: user | group#membership
+	relation reader: user | group#membership
+
+	permission manage = admin + account->manage
+	permission write = manage + writer
+	permission read = write + reader
+}

@@ -1,0 +1,44 @@
+# AGENTS.md
+
+> [English](AGENTS.md) | 简体中文
+
+本文件是给 AI 编码代理与贡献者的仓库工作指南。设计细节见 [docs/architecture.zh-CN.md](docs/architecture.zh-CN.md)；两者冲突时以架构文档为准，并修正本文件。
+
+## 常用命令
+
+工具版本由 `mise.toml` 锁定。
+
+```bash
+mise install                                             # 安装工具链
+pnpm install                                             # 安装 Nx 与 TS 依赖
+pnpm nx run-many -t build test lint tidy-check buf-lint  # 检查全部
+pnpm nx affected -t build test lint tidy-check buf-lint  # 只检查受影响项目
+pnpm nx show projects                                    # app 为 cared-<目录名>（cared-edge），lib 为 <目录名>（edge）
+pnpm nx run proto:generate                               # 修改 .proto 后重新生成代码
+```
+
+每个 Go 模块都可脱离 Nx 使用：`cd libs/core && go test ./...`。
+
+## Go 约定
+
+* 模块路径为 `github.com/caredai/cared/<dir>`；新模块需加入 `go.work`，仓库内依赖在 `go.mod` 中用 `v0.0.0` + `replace` 指向相对路径（`tidy-check` 以 `GOWORK=off` 运行）。
+* 遵守架构文档 §4.2 的依赖方向（depguard 强制）：apps 互不导入；数据面（edge、agent）不导入 store、jobs；`core` 不导入仓库内模块。
+* 二进制要求 `CGO_ENABLED=0`；agent 通过 API 与可执行文件驱动 containerd 和 gVisor，从不经由 cgo。
+* 错误用 `%w` 包装；日志用 `log/slog`；库只依赖 OpenTelemetry API。
+
+## TypeScript 约定
+
+* 包名 `@cared/<name>`，Nx 项目名在 `package.json` 的 `nx.name` 中声明，遵循同样的规则（app 为 `cared-<目录名>`，lib 与 package 为 `<目录名>`），且不得与 Go 项目重名。
+* 格式化与 lint 使用 Biome（`pnpm exec biome check --write .`）；类型检查使用 `tsc -p tsconfig.json`。
+* API 调用只经由 `@cared/proto` 生成的类型与 connect-es / connect-query，不手写 fetch。
+* 使用 Kumo（`@cloudflare/kumo`）的组件、语义化 Tailwind 类（`bg-kumo-base`、`text-kumo-subtle` 等）与 Phosphor 图标；Kumo 缺少的组件加入 `libs/ui`（`@cared/ui`），基于 Kumo 的 token 与 `@cloudflare/kumo/primitives` 中的 Base UI 原语实现。
+
+## 契约
+
+* `libs/proto` 是所有 API 与进程间边界的唯一事实来源；先改契约，再改实现。
+* 生成代码（`libs/proto/gen`、`descriptor`）随提交入库，CI 会检查其是否最新。
+
+## 文档
+
+* 文档以英文写在 `*.md` 中；每篇都有简体中文对照版 `*.zh-CN.md`，标题下方的语言切换行互相链接。
+* 修改文档时在同一次提交中同时更新两个版本；以英文版为准。

@@ -1,0 +1,8 @@
+packages:
+  - apps/*
+  - libs/*
+  - packages/*
+  - tools/*
+allowBuilds:
+  esbuild: true
+  nx: true

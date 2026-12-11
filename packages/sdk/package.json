@@ -1,0 +1,25 @@
+{
+  "name": "@cared/sdk",
+  "version": "0.0.0",
+  "description": "The TypeScript client of the cared API.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "biome check . && tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@cared/proto": "workspace:*",
+    "@connectrpc/connect": "2.2.0",
+    "@connectrpc/connect-web": "2.2.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.3",
+    "typescript": "7.0.2"
+  },
+  "nx": {
+    "name": "sdk"
+  }
+}

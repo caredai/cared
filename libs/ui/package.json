@@ -1,0 +1,32 @@
+{
+  "name": "@cared/ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./styles.css": "./src/styles.css",
+    "./*": "./src/*.tsx"
+  },
+  "scripts": {
+    "lint": "biome check . && tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@cloudflare/kumo": "2.20.0",
+    "@phosphor-icons/react": "2.1.10"
+  },
+  "peerDependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.3",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "7.0.2"
+  },
+  "nx": {
+    "name": "ui"
+  }
+}

@@ -1,0 +1,150 @@
+# The backing services of a local cared, for development:
+#   docker compose -f deploy/compose/compose.yaml up -d
+# The cared processes themselves run from source (go run ./apps/server/cmd/cared-server ...).
+# Edge functions and user buckets run on Cloudflare (Workers for Platforms, R2)
+# and need a Cloudflare account; there is no local stand-in here.
+# RustFS stands in for the internal object storage, which is R2 in the cloud.
+name: cared-dev
+
+services:
+  # Control-plane database: accounts, users, projects, deployments, domains,
+  # buckets; River jobs.
+  # Also hosts the databases of Kratos, Hydra and SpiceDB (postgres/init.sql).
+  postgres:
+    image: docker.io/library/postgres:18
+    environment:
+      POSTGRES_USER: cared
+      POSTGRES_PASSWORD: cared
+      POSTGRES_DB: cared
+    ports: ["5432:5432"]
+    volumes:
+      - postgres:/var/lib/postgresql
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cared"]
+      interval: 2s
+      retries: 30
+
+  # Configuration fan-out to the edges (JetStream KV) and platform events.
+  nats:
+    image: docker.io/library/nats:2.12
+    command: ["--jetstream", "--store_dir=/data", "--http_port=8222"]
+    ports: ["4222:4222", "8222:8222"]
+    volumes: [nats:/data]
+
+  # Request, build and function logs; analytics.
+  clickhouse:
+    image: docker.io/clickhouse/clickhouse-server:25.8
+    environment:
+      CLICKHOUSE_USER: cared
+      CLICKHOUSE_PASSWORD: cared
+      CLICKHOUSE_DB: cared
+    ports: ["8123:8123", "9000:9000"]
+    volumes: [clickhouse:/var/lib/clickhouse]
+
+  # Internal object storage (S3 API): build artifacts and static assets
+  # (bucket cared-platform) and Rivet's actor data (bucket cared-rivet).
+  # S3 API on :9100, console on :9101 (ClickHouse holds :9000).
+  rustfs:
+    image: docker.io/rustfs/rustfs:${RUSTFS_VERSION:-latest}
+    environment:
+      RUSTFS_ACCESS_KEY: cared
+      RUSTFS_SECRET_KEY: caredcared
+      RUSTFS_CONSOLE_ENABLE: "true"
+    ports: ["9100:9000", "9101:9001"]
+    volumes: [rustfs:/data]
+  # Creates the internal buckets once RustFS answers.
+  rustfs-buckets:
+    image: docker.io/amazon/aws-cli:${AWS_CLI_VERSION:-latest}
+    environment:
+      AWS_ACCESS_KEY_ID: cared
+      AWS_SECRET_ACCESS_KEY: caredcared
+      AWS_DEFAULT_REGION: us-east-1
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        s3() { aws --endpoint-url http://rustfs:9000 "$$@"; }
+        until s3 s3api list-buckets >/dev/null 2>&1; do sleep 1; done
+        for b in cared-platform cared-rivet; do
+          s3 s3api head-bucket --bucket "$$b" 2>/dev/null || s3 s3 mb "s3://$$b"
+        done
+    depends_on: [rustfs]
+
+  # The build engine cared-builder drives.
+  buildkitd:
+    image: docker.io/moby/buildkit:${BUILDKIT_VERSION:-latest}
+    privileged: true
+    ports: ["1234:1234"]
+    command: ["--addr", "tcp://0.0.0.0:1234"]
+
+  # Identity: sign-in, registration, MFA, passkeys, recovery (Ory Kratos).
+  kratos-migrate:
+    image: docker.io/oryd/kratos:${ORY_VERSION:-v25.4.0}
+    environment: { DSN: "postgres://cared:cared@postgres:5432/kratos?sslmode=disable" }
+    command: ["migrate", "sql", "-e", "--yes"]
+    depends_on: { postgres: { condition: service_healthy } }
+  kratos:
+    image: docker.io/oryd/kratos:${ORY_VERSION:-v25.4.0}
+    environment: { DSN: "postgres://cared:cared@postgres:5432/kratos?sslmode=disable" }
+    command: ["serve", "-c", "/etc/config/kratos/kratos.yml", "--dev", "--watch-courier"]
+    ports: ["4433:4433", "4434:4434"]
+    volumes: ["./ory:/etc/config/kratos:ro"]
+    depends_on: { kratos-migrate: { condition: service_completed_successfully } }
+
+  # OAuth 2.0 / OpenID Connect provider: CLI device login, third-party apps (Ory Hydra).
+  hydra-migrate:
+    image: docker.io/oryd/hydra:${ORY_VERSION:-v25.4.0}
+    environment: { DSN: "postgres://cared:cared@postgres:5432/hydra?sslmode=disable" }
+    command: ["migrate", "sql", "up", "-e", "--yes"]
+    depends_on: { postgres: { condition: service_healthy } }
+  hydra:
+    image: docker.io/oryd/hydra:${ORY_VERSION:-v25.4.0}
+    environment:
+      DSN: "postgres://cared:cared@postgres:5432/hydra?sslmode=disable"
+      URLS_SELF_ISSUER: http://localhost:4444/
+      URLS_LOGIN: http://localhost:3000/oauth/login
+      URLS_CONSENT: http://localhost:3000/oauth/consent
+      URLS_DEVICE_VERIFICATION: http://localhost:3000/oauth/device
+      SECRETS_SYSTEM: dev-system-secret-change-me-32ch
+    command: ["serve", "all", "--dev"]
+    ports: ["4444:4444", "4445:4445"]
+    depends_on: { hydra-migrate: { condition: service_completed_successfully } }
+
+  # Authorization: relationships and permission checks (SpiceDB, libs/authz/schema.zed).
+  spicedb-migrate:
+    image: docker.io/authzed/spicedb:${SPICEDB_VERSION:-latest}
+    command: ["migrate", "head", "--datastore-engine", "postgres", "--datastore-conn-uri", "postgres://cared:cared@postgres:5432/spicedb?sslmode=disable"]
+    depends_on: { postgres: { condition: service_healthy } }
+  spicedb:
+    image: docker.io/authzed/spicedb:${SPICEDB_VERSION:-latest}
+    command:
+      - serve
+      - --grpc-preshared-key=dev
+      - --datastore-engine=postgres
+      - --datastore-conn-uri=postgres://cared:cared@postgres:5432/spicedb?sslmode=disable
+    ports: ["50051:50051"]
+    depends_on: { spicedb-migrate: { condition: service_completed_successfully } }
+
+  # Stateful functions: actors written with RivetKit (Rivet Engine 3.x).
+  # No database: actor data goes to the cared-rivet bucket, recent writes to
+  # the local log directory.
+  rivet-engine:
+    image: docker.io/rivetdev/engine:${RIVET_VERSION:-3.1.3}
+    environment:
+      RIVET__OBJECT_STORAGE__PRIMARY__S3__BUCKET: cared-rivet
+      RIVET__OBJECT_STORAGE__PRIMARY__S3__REGION: us-east-1
+      RIVET__OBJECT_STORAGE__PRIMARY__S3__ENDPOINT: http://rustfs:9000
+      RIVET__OBJECT_STORAGE__PRIMARY__S3__ACCESS_KEY_ID: cared
+      RIVET__OBJECT_STORAGE__PRIMARY__S3__SECRET_ACCESS_KEY: caredcared
+      RIVET__STORAGE__LOG_DIRECTORY: /data/log
+      RIVET__AUTH__ADMIN_TOKEN: dev
+    ports: ["6420:6420", "6421:6421"]
+    volumes: [rivet:/data]
+    depends_on: { rustfs-buckets: { condition: service_completed_successfully } }
+
+volumes:
+  postgres:
+  nats:
+  clickhouse:
+  rustfs:
+  rivet:
