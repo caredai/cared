@@ -1,0 +1,9 @@
+.git
+.nx
+node_modules
+**/node_modules
+apps/web/dist
+apps/web/.tanstack
+apps/web/.output
+.claude
+.DS_Store
