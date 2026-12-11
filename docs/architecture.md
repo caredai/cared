@@ -176,6 +176,56 @@ Object storage is used only through the S3 API, against an endpoint set in confi
   * *Mitigations.* Public reads go through the Cache API, so a cache hit pays only the Worker request and no R2 read. Private downloads can still use presigned URLs and bypass the Worker; only the S3 API with cared credentials, uploads and management go through it.
   * *Unverified.* The plan the gateway runs under (an ordinary Workers plan, or inside the Workers for Platforms namespace, which is priced differently), and the request body limit, which depends on the plan and means large uploads use multipart upload.
   * *Self-hosting.* The gateway runs on Cloudflare. An installation on RustFS without a Cloudflare account would need the same gateway logic elsewhere, or would offer presigned URLs only.
+
+### 3.5 Topology: Global, Region, Cell and Zone
+
+Across Cloudflare's edge, Kubernetes clusters, open-source Neon (serverless PostgreSQL), stateless functions and stateful actors, cared follows a four-layer **Global → Region → Cell (K8s) → Zone** cell-based architecture:
+
+```text
+[ Global Users ]
+       │
+       ▼
+┌──────────────────────────────────────────────────────────┐
+│  Cloudflare Edge (CDN / R2 / Workers / Orange-Cloud Proxy)│
+└─────────────────────┬────────────────────┬───────────────┘
+                      │ (control/routing)  │ (data traffic)
+                      ▼                    ▼
+         [ Global Control Plane ]    ┌─────┴─────────────────────────────┐
+         (accounts, billing,         │  Region: eu-central-1 (public)    │
+          metadata, region & cell    │                                   │
+          registry, route sync)      │  ┌─────────────────────────────┐  │
+                                     │  │ Cell: eu-central-1-c01 (K8s)│  │
+                                     │  │  ├─ Neon (Storage/Compute)  │  │
+                                     │  │  ├─ Stateless Functions     │  │
+                                     │  │  ├─ Stateful Actors         │  │
+                                     │  │  └─ Cell Ingress / Proxy    │  │
+                                     │  │  [Zone: eu-central-1a]      │  │
+                                     │  └─────────────────────────────┘  │
+                                     │  ┌─────────────────────────────┐  │
+                                     │  │ Cell: eu-central-1-c02 (K8s)│  │
+                                     │  │  (scale-out / canary / new) │  │
+                                     │  └─────────────────────────────┘  │
+                                     └───────────────────────────────────┘
+```
+
+* **L0 — Global Control Plane.** Owns accounts, organizations, billing and spend caps, resource metadata, the global `regions` and `cells` registry, and route-table synchronization (pushed to Cloudflare KV / DNS). It **never sits on the data plane**: even during control-plane maintenance, every cell's databases, functions and actors continue serving normally.
+* **L1 — Region (the only public geographic concept).** Represents the user-facing latency and data-residency boundary (e.g. `eu-central-1`, `us-east-1`, `ap-southeast-1`). Users select a `Region` when creating resources and never see `Cell` or `Zone`. All cells within a region share the region's public domain namespace and R2 storage jurisdiction (`WEUR`, `ENAM`, `APAC`) for cold Neon storage layers and WAL archives.
+* **L2 — Cell (an independent Kubernetes cluster; capacity unit and blast radius).** One cell is one self-contained Kubernetes cluster running the full runtime stack (Neon Storage Controller / Pageserver / Safekeeper / Proxy, stateless function runtime, stateful actor runtime and dedicated Ingress). Cells cap single-cluster size (keeping `etcd` and the Kubernetes API server in their comfort zone), isolate failure blast radius (`c01` incidents do not affect `c02`), and enable zero-downtime Kubernetes/Neon major upgrades by standing up a new cell instead of upgrading in place.
+  * **Cell lifecycle states:** `provisioning` (initializing, no traffic), `active` (serving and accepting new placements), `full` / `sealed` (existing tenants keep running, no new placements), `draining` (migrating tenants to another cell prior to decommissioning).
+* **L3 — Zone (physical datacenter / availability zone).** The underlying power, cooling and network fault domain exposed to the Kubernetes scheduler via `topology.kubernetes.io/zone`.
+  * *Single-DC start (e.g. Hetzner `fsn1`):* a cell lives in one zone and uses Placement Groups + `kubernetes.io/hostname` anti-affinity to spread the three Neon Safekeepers across distinct physical hosts.
+  * *Multi-AZ cloud (AWS / GCP):* a cell spans `a / b / c` zones within the region and spreads Safekeepers across zones via `topologySpreadConstraints`.
+* **Metadata and placement.** Three global control-plane tables drive placement and routing:
+  * `regions`: `id`, `display_name`, `r2_jurisdiction`, `status`;
+  * `cells`: `id`, `region_id`, `provider`, `ingress_host`, `pg_proxy_host`, `capacity_score`, `accepting_new_projects`, `status`;
+  * tenant resources (`projects`, databases, …): `id`, `account_id`, `region_id`, `cell_id`, `r2_bucket_prefix`.
+  When a user creates a resource in a region, the control plane picks the lowest-utilization `active` cell with `accepting_new_projects = true` and binds the resource to it.
+* **Traffic routing and cell migration.**
+  * *HTTP / WebSocket (Functions & Actors):* public hostnames sit behind a thin Cloudflare Routing Worker that looks up `<app> -> <cell-origin>` in synced Cloudflare KV and proxies to the target cell's Ingress. Migrating a tenant from `c01` to `c02` updates only the KV entry — no user DNS or client changes.
+  * *PostgreSQL TCP (Neon Proxy):* routed by TLS SNI (`ep-<id>.<region>.db.<domain>`) or per-endpoint DNS CNAME to the cell's Neon Proxy, likewise allowing cross-cell migration without changing user connection strings.
+* **Disaster recovery.** Because Neon's durable layer files and WAL archives live in Cloudflare R2, local SSDs inside a cell act as a hot cache and write buffer. If a cell's datacenter is lost, a fresh cell in another zone of the same region can mount the same R2 bucket and rebuild Neon Pageservers to recover tenant databases.
+* **Local development and testing.** Local development and integration testing use **Docker Compose** (`deploy/compose/compose.yaml`), never Kubernetes.
+
 ---
 
 ## 4. Repository Structure

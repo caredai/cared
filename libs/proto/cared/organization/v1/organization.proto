@@ -1,0 +1,528 @@
+edition = "2023";
+
+package cared.organization.v1;
+
+import "buf/validate/validate.proto";
+import "cared/account/v1/account.proto";
+import "google/api/annotations.proto";
+import "google/api/field_behavior.proto";
+import "google/protobuf/timestamp.proto";
+
+// OrganizationService manages optional multi-account organizations: their
+// child accounts, members, organization-level groups, tokens and aggregated
+// audit logs.
+service OrganizationService {
+  // ListOrganizations lists the organizations the caller belongs to.
+  rpc ListOrganizations(ListOrganizationsRequest) returns (ListOrganizationsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/organizations"};
+  }
+
+  // GetOrganization returns one organization.
+  rpc GetOrganization(GetOrganizationRequest) returns (GetOrganizationResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/organizations/{organization_id}"};
+  }
+
+  // CreateOrganization creates a new flat organization.
+  rpc CreateOrganization(CreateOrganizationRequest) returns (CreateOrganizationResponse) {
+    option (google.api.http) = {
+      post: "/v1/organizations"
+      body: "*"
+    };
+  }
+
+  // UpdateOrganization updates an organization's name or security guardrails.
+  rpc UpdateOrganization(UpdateOrganizationRequest) returns (UpdateOrganizationResponse) {
+    option (google.api.http) = {
+      patch: "/v1/organizations/{organization_id}"
+      body: "*"
+    };
+  }
+
+  // DeleteOrganization deletes an organization that has no remaining child accounts.
+  rpc DeleteOrganization(DeleteOrganizationRequest) returns (DeleteOrganizationResponse) {
+    option (google.api.http) = {delete: "/v1/organizations/{organization_id}"};
+  }
+
+  // ListOrganizationAccounts lists the child accounts belonging to an organization.
+  rpc ListOrganizationAccounts(ListOrganizationAccountsRequest) returns (ListOrganizationAccountsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/organizations/{organization_id}/accounts"};
+  }
+
+  // LinkAccount links an existing standalone account into an organization.
+  rpc LinkAccount(LinkAccountRequest) returns (LinkAccountResponse) {
+    option (google.api.http) = {
+      post: "/v1/organizations/{organization_id}/accounts:link"
+      body: "*"
+    };
+  }
+
+  // UnlinkAccount detaches a child account from its organization back to standalone.
+  rpc UnlinkAccount(UnlinkAccountRequest) returns (UnlinkAccountResponse) {
+    option (google.api.http) = {
+      post: "/v1/organizations/{organization_id}/accounts/{account_id}:unlink"
+      body: "*"
+    };
+  }
+
+  // ListOrganizationMembers lists the members of an organization.
+  rpc ListOrganizationMembers(ListOrganizationMembersRequest) returns (ListOrganizationMembersResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/organizations/{organization_id}/members"};
+  }
+
+  // InviteOrganizationMember invites a user by email to an organization.
+  rpc InviteOrganizationMember(InviteOrganizationMemberRequest) returns (InviteOrganizationMemberResponse) {
+    option (google.api.http) = {
+      post: "/v1/organizations/{organization_id}/members"
+      body: "*"
+    };
+  }
+
+  // UpdateOrganizationMember changes a member's role in an organization.
+  rpc UpdateOrganizationMember(UpdateOrganizationMemberRequest) returns (UpdateOrganizationMemberResponse) {
+    option (google.api.http) = {
+      patch: "/v1/organizations/{organization_id}/members/{member_id}"
+      body: "*"
+    };
+  }
+
+  // RemoveOrganizationMember removes a member from an organization.
+  rpc RemoveOrganizationMember(RemoveOrganizationMemberRequest) returns (RemoveOrganizationMemberResponse) {
+    option (google.api.http) = {delete: "/v1/organizations/{organization_id}/members/{member_id}"};
+  }
+
+  // ListOrganizationGroups lists the organization-level user groups.
+  rpc ListOrganizationGroups(ListOrganizationGroupsRequest) returns (ListOrganizationGroupsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/organizations/{organization_id}/groups"};
+  }
+
+  // CreateOrganizationGroup creates an organization-level user group.
+  rpc CreateOrganizationGroup(CreateOrganizationGroupRequest) returns (CreateOrganizationGroupResponse) {
+    option (google.api.http) = {
+      post: "/v1/organizations/{organization_id}/groups"
+      body: "*"
+    };
+  }
+
+  // UpdateOrganizationGroup updates an organization-level user group.
+  rpc UpdateOrganizationGroup(UpdateOrganizationGroupRequest) returns (UpdateOrganizationGroupResponse) {
+    option (google.api.http) = {
+      patch: "/v1/organizations/{organization_id}/groups/{group_id}"
+      body: "*"
+    };
+  }
+
+  // DeleteOrganizationGroup deletes an organization-level user group.
+  rpc DeleteOrganizationGroup(DeleteOrganizationGroupRequest) returns (DeleteOrganizationGroupResponse) {
+    option (google.api.http) = {delete: "/v1/organizations/{organization_id}/groups/{group_id}"};
+  }
+
+  // ListOrganizationTokens lists organization-owned API tokens.
+  rpc ListOrganizationTokens(ListOrganizationTokensRequest) returns (ListOrganizationTokensResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/organizations/{organization_id}/tokens"};
+  }
+
+  // CreateOrganizationToken creates an organization-owned API token.
+  rpc CreateOrganizationToken(CreateOrganizationTokenRequest) returns (CreateOrganizationTokenResponse) {
+    option (google.api.http) = {
+      post: "/v1/organizations/{organization_id}/tokens"
+      body: "*"
+    };
+  }
+
+  // RevokeOrganizationToken revokes an organization-owned API token.
+  rpc RevokeOrganizationToken(RevokeOrganizationTokenRequest) returns (RevokeOrganizationTokenResponse) {
+    option (google.api.http) = {delete: "/v1/organizations/{organization_id}/tokens/{token_id}"};
+  }
+
+  // ListOrganizationAuditLogs lists aggregated audit logs across the organization and its accounts.
+  rpc ListOrganizationAuditLogs(ListOrganizationAuditLogsRequest) returns (ListOrganizationAuditLogsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/organizations/{organization_id}/audit-logs"};
+  }
+}
+
+// OrganizationRole is a predefined role within an organization.
+enum OrganizationRole {
+  // Unspecified role.
+  ORGANIZATION_ROLE_UNSPECIFIED = 0;
+  // Full control over the organization and implicit admin access to all child accounts.
+  ORGANIZATION_ROLE_OWNER = 1;
+  // Manages the organization and implicitly inherits admin access to all child accounts.
+  ORGANIZATION_ROLE_ADMIN = 2;
+  // Manages consolidated billing and usage across child accounts.
+  ORGANIZATION_ROLE_BILLING = 3;
+  // Read-only access to organization and child account audit logs.
+  ORGANIZATION_ROLE_AUDITOR = 4;
+  // Member of the organization directory with no automatic child account access.
+  ORGANIZATION_ROLE_MEMBER = 5;
+}
+
+// Organization is an optional flat governance and consolidated-billing layer above accounts.
+message Organization {
+  // The organization's ID (UUIDv7).
+  string id = 1 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // Display name of the organization.
+  string name = 2;
+  // Plan tier (e.g. "enterprise").
+  string plan = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // Whether 2FA is enforced across all child accounts (security guardrail floor).
+  bool enforce_two_factor = 4;
+  // Verified email domain for SSO/directory sync (optional).
+  string verified_domain = 5;
+  // Number of child accounts in this organization.
+  int32 account_count = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The caller's role in this organization.
+  OrganizationRole caller_role = 7 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // When the organization was created.
+  google.protobuf.Timestamp create_time = 8 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// OrganizationMember is a user's membership in an organization.
+message OrganizationMember {
+  // Membership ID (UUIDv7).
+  string id = 1 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // Organization ID.
+  string organization_id = 2 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // User ID (empty if invited before signing up).
+  string user_id = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // Member email.
+  string email = 4;
+  // Member display name.
+  string name = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // Organization role.
+  OrganizationRole role = 6;
+  // Status: "active" or "pending".
+  string status = 7 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // When the member joined or was invited.
+  google.protobuf.Timestamp create_time = 8 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// OrganizationGroup is a reusable user group defined in an organization.
+message OrganizationGroup {
+  // Group ID (UUIDv7).
+  string id = 1 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // Owning organization ID.
+  string organization_id = 2 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // Group name.
+  string name = 3;
+  // Optional description.
+  string description = 4;
+  // Member emails in this group.
+  repeated string member_emails = 5;
+  // Account IDs this group is granted access to (with account_role).
+  repeated string granted_account_ids = 6;
+  // Role granted on the selected child accounts.
+  cared.account.v1.AccountRole granted_account_role = 7;
+  // When the group was created.
+  google.protobuf.Timestamp create_time = 8 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// The request of ListOrganizations.
+message ListOrganizationsRequest {}
+
+// The response of ListOrganizations.
+message ListOrganizationsResponse {
+  // The organizations the caller belongs to.
+  repeated Organization organizations = 1;
+}
+
+// The request of GetOrganization.
+message GetOrganizationRequest {
+  // The organization ID.
+  string organization_id = 1 [(buf.validate.field).required = true];
+}
+
+// The response of GetOrganization.
+message GetOrganizationResponse {
+  // The organization.
+  Organization organization = 1;
+}
+
+// The request of CreateOrganization.
+message CreateOrganizationRequest {
+  // Display name of the organization.
+  string name = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 65
+  }];
+  // Optional verified email domain.
+  string verified_domain = 2;
+}
+
+// The response of CreateOrganization.
+message CreateOrganizationResponse {
+  // The created organization.
+  Organization organization = 1;
+}
+
+// The request of UpdateOrganization.
+message UpdateOrganizationRequest {
+  // The organization ID.
+  string organization_id = 1 [(buf.validate.field).required = true];
+  // Updated name.
+  string name = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 65
+  }];
+  // Whether 2FA is enforced as a floor across all child accounts.
+  bool enforce_two_factor = 3;
+  // Optional verified email domain.
+  string verified_domain = 4;
+}
+
+// The response of UpdateOrganization.
+message UpdateOrganizationResponse {
+  // The updated organization.
+  Organization organization = 1;
+}
+
+// The request of DeleteOrganization.
+message DeleteOrganizationRequest {
+  // The organization ID.
+  string organization_id = 1 [(buf.validate.field).required = true];
+}
+
+// The response of DeleteOrganization.
+message DeleteOrganizationResponse {}
+
+// The request of ListOrganizationAccounts.
+message ListOrganizationAccountsRequest {
+  // The organization ID.
+  string organization_id = 1 [(buf.validate.field).required = true];
+}
+
+// The response of ListOrganizationAccounts.
+message ListOrganizationAccountsResponse {
+  // Child accounts of the organization.
+  repeated cared.account.v1.Account accounts = 1;
+}
+
+// The request of LinkAccount.
+message LinkAccountRequest {
+  // The organization ID.
+  string organization_id = 1 [(buf.validate.field).required = true];
+  // The standalone account ID to link.
+  string account_id = 2 [(buf.validate.field).required = true];
+}
+
+// The response of LinkAccount.
+message LinkAccountResponse {
+  // The linked account.
+  cared.account.v1.Account account = 1;
+}
+
+// The request of UnlinkAccount.
+message UnlinkAccountRequest {
+  // The organization ID.
+  string organization_id = 1 [(buf.validate.field).required = true];
+  // The child account ID to unlink.
+  string account_id = 2 [(buf.validate.field).required = true];
+}
+
+// The response of UnlinkAccount.
+message UnlinkAccountResponse {
+  // The now-standalone account.
+  cared.account.v1.Account account = 1;
+}
+
+// The request of ListOrganizationMembers.
+message ListOrganizationMembersRequest {
+  // The organization ID.
+  string organization_id = 1 [(buf.validate.field).required = true];
+}
+
+// The response of ListOrganizationMembers.
+message ListOrganizationMembersResponse {
+  // Organization members.
+  repeated OrganizationMember members = 1;
+}
+
+// The request of InviteOrganizationMember.
+message InviteOrganizationMemberRequest {
+  // The organization ID.
+  string organization_id = 1 [(buf.validate.field).required = true];
+  // Email address to invite.
+  string email = 2 [(buf.validate.field).string.email = true];
+  // Role to grant.
+  OrganizationRole role = 3 [(buf.validate.field).enum = {
+    defined_only: true
+    not_in: [0]
+  }];
+}
+
+// The response of InviteOrganizationMember.
+message InviteOrganizationMemberResponse {
+  // Created membership.
+  OrganizationMember member = 1;
+}
+
+// The request of UpdateOrganizationMember.
+message UpdateOrganizationMemberRequest {
+  // The organization ID.
+  string organization_id = 1 [(buf.validate.field).required = true];
+  // Membership ID.
+  string member_id = 2 [(buf.validate.field).required = true];
+  // New role.
+  OrganizationRole role = 3 [(buf.validate.field).enum = {
+    defined_only: true
+    not_in: [0]
+  }];
+}
+
+// The response of UpdateOrganizationMember.
+message UpdateOrganizationMemberResponse {
+  // Updated membership.
+  OrganizationMember member = 1;
+}
+
+// The request of RemoveOrganizationMember.
+message RemoveOrganizationMemberRequest {
+  // The organization ID.
+  string organization_id = 1 [(buf.validate.field).required = true];
+  // Membership ID.
+  string member_id = 2 [(buf.validate.field).required = true];
+}
+
+// The response of RemoveOrganizationMember.
+message RemoveOrganizationMemberResponse {}
+
+// The request of ListOrganizationGroups.
+message ListOrganizationGroupsRequest {
+  // The organization ID.
+  string organization_id = 1 [(buf.validate.field).required = true];
+}
+
+// The response of ListOrganizationGroups.
+message ListOrganizationGroupsResponse {
+  // Organization-level groups.
+  repeated OrganizationGroup groups = 1;
+}
+
+// The request of CreateOrganizationGroup.
+message CreateOrganizationGroupRequest {
+  // The organization ID.
+  string organization_id = 1 [(buf.validate.field).required = true];
+  // Group name.
+  string name = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 65
+  }];
+  // Optional description.
+  string description = 3;
+  // Member emails.
+  repeated string member_emails = 4;
+  // Child account IDs to grant access to.
+  repeated string granted_account_ids = 5;
+  // Account role granted on the selected child accounts.
+  cared.account.v1.AccountRole granted_account_role = 6;
+}
+
+// The response of CreateOrganizationGroup.
+message CreateOrganizationGroupResponse {
+  // Created group.
+  OrganizationGroup group = 1;
+}
+
+// The request of UpdateOrganizationGroup.
+message UpdateOrganizationGroupRequest {
+  // The organization ID.
+  string organization_id = 1 [(buf.validate.field).required = true];
+  // Group ID.
+  string group_id = 2 [(buf.validate.field).required = true];
+  // Updated name.
+  string name = 3 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 65
+  }];
+  // Updated description.
+  string description = 4;
+  // Updated member emails.
+  repeated string member_emails = 5;
+  // Child account IDs to grant access to.
+  repeated string granted_account_ids = 6;
+  // Account role granted on the selected child accounts.
+  cared.account.v1.AccountRole granted_account_role = 7;
+}
+
+// The response of UpdateOrganizationGroup.
+message UpdateOrganizationGroupResponse {
+  // Updated group.
+  OrganizationGroup group = 1;
+}
+
+// The request of DeleteOrganizationGroup.
+message DeleteOrganizationGroupRequest {
+  // The organization ID.
+  string organization_id = 1 [(buf.validate.field).required = true];
+  // Group ID.
+  string group_id = 2 [(buf.validate.field).required = true];
+}
+
+// The response of DeleteOrganizationGroup.
+message DeleteOrganizationGroupResponse {}
+
+// The request of ListOrganizationTokens.
+message ListOrganizationTokensRequest {
+  // The organization ID.
+  string organization_id = 1 [(buf.validate.field).required = true];
+}
+
+// The response of ListOrganizationTokens.
+message ListOrganizationTokensResponse {
+  // Organization-owned tokens.
+  repeated cared.account.v1.ApiToken tokens = 1;
+}
+
+// The request of CreateOrganizationToken.
+message CreateOrganizationTokenRequest {
+  // The organization ID.
+  string organization_id = 1 [(buf.validate.field).required = true];
+  // Token display name.
+  string name = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 65
+  }];
+  // Resource scope (defaults to organization and all its child accounts).
+  string resource_scope = 3;
+  // Permission scopes granted to this token.
+  repeated string permission_scopes = 4 [(buf.validate.field).repeated.min_items = 1];
+  // Optional TTL in days (0 means no expiry).
+  int32 expire_days = 5;
+}
+
+// The response of CreateOrganizationToken.
+message CreateOrganizationTokenResponse {
+  // Created token metadata.
+  cared.account.v1.ApiToken token = 1;
+  // Secret token value, returned once on creation.
+  string secret = 2;
+}
+
+// The request of RevokeOrganizationToken.
+message RevokeOrganizationTokenRequest {
+  // The organization ID.
+  string organization_id = 1 [(buf.validate.field).required = true];
+  // Token ID.
+  string token_id = 2 [(buf.validate.field).required = true];
+}
+
+// The response of RevokeOrganizationToken.
+message RevokeOrganizationTokenResponse {}
+
+// The request of ListOrganizationAuditLogs.
+message ListOrganizationAuditLogsRequest {
+  // The organization ID.
+  string organization_id = 1 [(buf.validate.field).required = true];
+}
+
+// The response of ListOrganizationAuditLogs.
+message ListOrganizationAuditLogsResponse {
+  // Aggregated audit log entries across the organization and its child accounts, newest first.
+  repeated cared.account.v1.AuditLogEntry entries = 1;
+}

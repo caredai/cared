@@ -1,0 +1,582 @@
+edition = "2023";
+
+package cared.account.v1;
+
+import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
+import "google/api/field_behavior.proto";
+import "google/protobuf/timestamp.proto";
+
+// AccountService manages accounts (the primary self-contained tenant), their
+// members, groups, API tokens and audit logs, as well as personal API tokens.
+service AccountService {
+  // ListAccounts lists the accounts the caller can access.
+  rpc ListAccounts(ListAccountsRequest) returns (ListAccountsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/accounts"};
+  }
+
+  // GetAccount returns one account.
+  rpc GetAccount(GetAccountRequest) returns (GetAccountResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/accounts/{account_id}"};
+  }
+
+  // CreateAccount creates a standalone account (or a child account in an organization).
+  rpc CreateAccount(CreateAccountRequest) returns (CreateAccountResponse) {
+    option (google.api.http) = {
+      post: "/v1/accounts"
+      body: "*"
+    };
+  }
+
+  // UpdateAccount updates an account's name, tags or security settings.
+  rpc UpdateAccount(UpdateAccountRequest) returns (UpdateAccountResponse) {
+    option (google.api.http) = {
+      patch: "/v1/accounts/{account_id}"
+      body: "*"
+    };
+  }
+
+  // DeleteAccount deletes an account.
+  rpc DeleteAccount(DeleteAccountRequest) returns (DeleteAccountResponse) {
+    option (google.api.http) = {delete: "/v1/accounts/{account_id}"};
+  }
+
+  // ListAccountMembers lists the members of an account.
+  rpc ListAccountMembers(ListAccountMembersRequest) returns (ListAccountMembersResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/accounts/{account_id}/members"};
+  }
+
+  // InviteAccountMember adds or invites a user by email to an account.
+  rpc InviteAccountMember(InviteAccountMemberRequest) returns (InviteAccountMemberResponse) {
+    option (google.api.http) = {
+      post: "/v1/accounts/{account_id}/members"
+      body: "*"
+    };
+  }
+
+  // UpdateAccountMember changes a member's role in an account.
+  rpc UpdateAccountMember(UpdateAccountMemberRequest) returns (UpdateAccountMemberResponse) {
+    option (google.api.http) = {
+      patch: "/v1/accounts/{account_id}/members/{member_id}"
+      body: "*"
+    };
+  }
+
+  // RemoveAccountMember removes a member from an account.
+  rpc RemoveAccountMember(RemoveAccountMemberRequest) returns (RemoveAccountMemberResponse) {
+    option (google.api.http) = {delete: "/v1/accounts/{account_id}/members/{member_id}"};
+  }
+
+  // ListAccountGroups lists the account-level user groups of an account.
+  rpc ListAccountGroups(ListAccountGroupsRequest) returns (ListAccountGroupsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/accounts/{account_id}/groups"};
+  }
+
+  // CreateAccountGroup creates an account-level user group.
+  rpc CreateAccountGroup(CreateAccountGroupRequest) returns (CreateAccountGroupResponse) {
+    option (google.api.http) = {
+      post: "/v1/accounts/{account_id}/groups"
+      body: "*"
+    };
+  }
+
+  // UpdateAccountGroup updates an account-level user group's metadata or members.
+  rpc UpdateAccountGroup(UpdateAccountGroupRequest) returns (UpdateAccountGroupResponse) {
+    option (google.api.http) = {
+      patch: "/v1/accounts/{account_id}/groups/{group_id}"
+      body: "*"
+    };
+  }
+
+  // DeleteAccountGroup deletes an account-level user group.
+  rpc DeleteAccountGroup(DeleteAccountGroupRequest) returns (DeleteAccountGroupResponse) {
+    option (google.api.http) = {delete: "/v1/accounts/{account_id}/groups/{group_id}"};
+  }
+
+  // ListAccountTokens lists the account-owned API tokens of an account.
+  rpc ListAccountTokens(ListAccountTokensRequest) returns (ListAccountTokensResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/accounts/{account_id}/tokens"};
+  }
+
+  // CreateAccountToken creates an account-owned API token (service principal).
+  rpc CreateAccountToken(CreateAccountTokenRequest) returns (CreateAccountTokenResponse) {
+    option (google.api.http) = {
+      post: "/v1/accounts/{account_id}/tokens"
+      body: "*"
+    };
+  }
+
+  // RevokeAccountToken revokes an account-owned API token.
+  rpc RevokeAccountToken(RevokeAccountTokenRequest) returns (RevokeAccountTokenResponse) {
+    option (google.api.http) = {delete: "/v1/accounts/{account_id}/tokens/{token_id}"};
+  }
+
+  // ListUserTokens lists the calling user's personal API tokens.
+  rpc ListUserTokens(ListUserTokensRequest) returns (ListUserTokensResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/users/me/tokens"};
+  }
+
+  // CreateUserToken creates a personal API token bounded by the user's permissions.
+  rpc CreateUserToken(CreateUserTokenRequest) returns (CreateUserTokenResponse) {
+    option (google.api.http) = {
+      post: "/v1/users/me/tokens"
+      body: "*"
+    };
+  }
+
+  // RevokeUserToken revokes one of the calling user's personal API tokens.
+  rpc RevokeUserToken(RevokeUserTokenRequest) returns (RevokeUserTokenResponse) {
+    option (google.api.http) = {delete: "/v1/users/me/tokens/{token_id}"};
+  }
+
+  // ListAccountAuditLogs lists recent audit log entries for an account.
+  rpc ListAccountAuditLogs(ListAccountAuditLogsRequest) returns (ListAccountAuditLogsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/accounts/{account_id}/audit-logs"};
+  }
+}
+
+// AccountRole is a predefined role within an account.
+enum AccountRole {
+  // Unspecified role.
+  ACCOUNT_ROLE_UNSPECIFIED = 0;
+  // Full control over the account, including billing, members and deletion.
+  ACCOUNT_ROLE_OWNER = 1;
+  // Full control over account resources and settings, excluding billing and ownership transfer.
+  ACCOUNT_ROLE_ADMIN = 2;
+  // Manages billing, plans and usage.
+  ACCOUNT_ROLE_BILLING = 3;
+  // Read-only access to audit logs and account metadata.
+  ACCOUNT_ROLE_AUDITOR = 4;
+  // Base membership with no default resource write access; receives explicit resource roles.
+  ACCOUNT_ROLE_MEMBER = 5;
+}
+
+// BillingMode indicates whether an account is billed on its own or through an organization.
+enum BillingMode {
+  // Unspecified billing mode.
+  BILLING_MODE_UNSPECIFIED = 0;
+  // Standalone account with its own plan and invoices.
+  BILLING_MODE_STANDALONE = 1;
+  // Consolidated under its parent organization's billing and contract.
+  BILLING_MODE_ORGANIZATION = 2;
+}
+
+// Account is the primary self-contained tenant where product resources live.
+message Account {
+  // The account's ID (UUIDv7).
+  string id = 1 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The account's display name.
+  string name = 2;
+  // The optional organization ID when the account is linked to an organization.
+  string organization_id = 3;
+  // The organization's name, populated when organization_id is set.
+  string organization_name = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The plan tier (e.g. "free", "pro", "enterprise").
+  string plan = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // Whether the account is billed standalone or consolidated under an organization.
+  BillingMode billing_mode = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // Optional tags used to organize accounts (especially within an organization).
+  map<string, string> tags = 7;
+  // Whether 2FA is enforced for members of this account.
+  bool enforce_two_factor = 8;
+  // The caller's effective role in this account.
+  AccountRole caller_role = 9 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // Whether the caller's access is inherited from an organization role.
+  bool inherited_from_organization = 10 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // When the account was created.
+  google.protobuf.Timestamp create_time = 11 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// AccountMember is a user's membership in an account.
+message AccountMember {
+  // The membership ID (UUIDv7).
+  string id = 1 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The account ID.
+  string account_id = 2 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The member's user ID (empty if invited before signing up).
+  string user_id = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The member's email address.
+  string email = 4;
+  // The member's display name.
+  string name = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The member's role in the account.
+  AccountRole role = 6;
+  // Status: "active" or "pending".
+  string status = 7 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // When the member joined or was invited.
+  google.protobuf.Timestamp create_time = 8 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// AccountGroup is a named set of users scoped to one account.
+message AccountGroup {
+  // The group ID (UUIDv7).
+  string id = 1 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The owning account ID.
+  string account_id = 2 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The group's name.
+  string name = 3;
+  // Optional description.
+  string description = 4;
+  // The default role granted to members of this group in the account.
+  AccountRole role = 5;
+  // Member emails in this group.
+  repeated string member_emails = 6;
+  // When the group was created.
+  google.protobuf.Timestamp create_time = 7 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// ApiToken represents a user-owned or account-owned API token (without secret).
+message ApiToken {
+  // The token ID (UUIDv7).
+  string id = 1 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // Display name of the token.
+  string name = 2;
+  // Owner kind: "user" or "account".
+  string owner_type = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // Owning user or account ID.
+  string owner_id = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // Token prefix for identification (e.g. "crd_ut_xxxx").
+  string prefix = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // Resource scope (e.g. "account:<id>" or "all").
+  string resource_scope = 6;
+  // Fine-grained permission scopes (e.g. "accounts:read", "members:write").
+  repeated string permission_scopes = 7;
+  // Optional expiration time.
+  google.protobuf.Timestamp expire_time = 8;
+  // When the token was created.
+  google.protobuf.Timestamp create_time = 9 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// AuditLogEntry records a control-plane action.
+message AuditLogEntry {
+  // The entry ID (UUIDv7).
+  string id = 1 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The account ID affected.
+  string account_id = 2 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // Optional organization ID if the account belongs to an organization.
+  string organization_id = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The actor's email or service principal identifier.
+  string actor = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // Action name (e.g. "account.created", "member.invited", "token.created").
+  string action = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // Target resource description.
+  string target = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // When the action occurred.
+  google.protobuf.Timestamp create_time = 7 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// The request of ListAccounts.
+message ListAccountsRequest {}
+
+// The response of ListAccounts.
+message ListAccountsResponse {
+  // The accounts the caller can access.
+  repeated Account accounts = 1;
+}
+
+// The request of GetAccount.
+message GetAccountRequest {
+  // The account ID.
+  string account_id = 1 [(buf.validate.field).required = true];
+}
+
+// The response of GetAccount.
+message GetAccountResponse {
+  // The account.
+  Account account = 1;
+}
+
+// The request of CreateAccount.
+message CreateAccountRequest {
+  // The account's display name.
+  string name = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 65
+  }];
+  // Optional organization ID to create this account inside an organization.
+  string organization_id = 2;
+  // Optional tags for the account.
+  map<string, string> tags = 3;
+}
+
+// The response of CreateAccount.
+message CreateAccountResponse {
+  // The created account.
+  Account account = 1;
+}
+
+// The request of UpdateAccount.
+message UpdateAccountRequest {
+  // The account ID.
+  string account_id = 1 [(buf.validate.field).required = true];
+  // The updated name.
+  string name = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 65
+  }];
+  // Updated tags.
+  map<string, string> tags = 3;
+  // Whether 2FA is enforced for members of this account.
+  bool enforce_two_factor = 4;
+}
+
+// The response of UpdateAccount.
+message UpdateAccountResponse {
+  // The updated account.
+  Account account = 1;
+}
+
+// The request of DeleteAccount.
+message DeleteAccountRequest {
+  // The account ID.
+  string account_id = 1 [(buf.validate.field).required = true];
+}
+
+// The response of DeleteAccount.
+message DeleteAccountResponse {}
+
+// The request of ListAccountMembers.
+message ListAccountMembersRequest {
+  // The account ID.
+  string account_id = 1 [(buf.validate.field).required = true];
+}
+
+// The response of ListAccountMembers.
+message ListAccountMembersResponse {
+  // The members of the account.
+  repeated AccountMember members = 1;
+}
+
+// The request of InviteAccountMember.
+message InviteAccountMemberRequest {
+  // The account ID.
+  string account_id = 1 [(buf.validate.field).required = true];
+  // The email address to invite.
+  string email = 2 [(buf.validate.field).string.email = true];
+  // The role to grant.
+  AccountRole role = 3 [(buf.validate.field).enum = {
+    defined_only: true
+    not_in: [0]
+  }];
+}
+
+// The response of InviteAccountMember.
+message InviteAccountMemberResponse {
+  // The created membership.
+  AccountMember member = 1;
+}
+
+// The request of UpdateAccountMember.
+message UpdateAccountMemberRequest {
+  // The account ID.
+  string account_id = 1 [(buf.validate.field).required = true];
+  // The membership ID.
+  string member_id = 2 [(buf.validate.field).required = true];
+  // The new role.
+  AccountRole role = 3 [(buf.validate.field).enum = {
+    defined_only: true
+    not_in: [0]
+  }];
+}
+
+// The response of UpdateAccountMember.
+message UpdateAccountMemberResponse {
+  // The updated membership.
+  AccountMember member = 1;
+}
+
+// The request of RemoveAccountMember.
+message RemoveAccountMemberRequest {
+  // The account ID.
+  string account_id = 1 [(buf.validate.field).required = true];
+  // The membership ID.
+  string member_id = 2 [(buf.validate.field).required = true];
+}
+
+// The response of RemoveAccountMember.
+message RemoveAccountMemberResponse {}
+
+// The request of ListAccountGroups.
+message ListAccountGroupsRequest {
+  // The account ID.
+  string account_id = 1 [(buf.validate.field).required = true];
+}
+
+// The response of ListAccountGroups.
+message ListAccountGroupsResponse {
+  // The account-level groups.
+  repeated AccountGroup groups = 1;
+}
+
+// The request of CreateAccountGroup.
+message CreateAccountGroupRequest {
+  // The account ID.
+  string account_id = 1 [(buf.validate.field).required = true];
+  // The group's name.
+  string name = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 65
+  }];
+  // Optional description.
+  string description = 3;
+  // Role granted to the group in this account.
+  AccountRole role = 4 [(buf.validate.field).enum = {
+    defined_only: true
+    not_in: [0]
+  }];
+  // Initial member emails.
+  repeated string member_emails = 5;
+}
+
+// The response of CreateAccountGroup.
+message CreateAccountGroupResponse {
+  // The created group.
+  AccountGroup group = 1;
+}
+
+// The request of UpdateAccountGroup.
+message UpdateAccountGroupRequest {
+  // The account ID.
+  string account_id = 1 [(buf.validate.field).required = true];
+  // The group ID.
+  string group_id = 2 [(buf.validate.field).required = true];
+  // Updated name.
+  string name = 3 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 65
+  }];
+  // Updated description.
+  string description = 4;
+  // Updated role.
+  AccountRole role = 5 [(buf.validate.field).enum = {
+    defined_only: true
+    not_in: [0]
+  }];
+  // Updated member emails.
+  repeated string member_emails = 6;
+}
+
+// The response of UpdateAccountGroup.
+message UpdateAccountGroupResponse {
+  // The updated group.
+  AccountGroup group = 1;
+}
+
+// The request of DeleteAccountGroup.
+message DeleteAccountGroupRequest {
+  // The account ID.
+  string account_id = 1 [(buf.validate.field).required = true];
+  // The group ID.
+  string group_id = 2 [(buf.validate.field).required = true];
+}
+
+// The response of DeleteAccountGroup.
+message DeleteAccountGroupResponse {}
+
+// The request of ListAccountTokens.
+message ListAccountTokensRequest {
+  // The account ID.
+  string account_id = 1 [(buf.validate.field).required = true];
+}
+
+// The response of ListAccountTokens.
+message ListAccountTokensResponse {
+  // The account-owned tokens.
+  repeated ApiToken tokens = 1;
+}
+
+// The request of CreateAccountToken.
+message CreateAccountTokenRequest {
+  // The account ID.
+  string account_id = 1 [(buf.validate.field).required = true];
+  // Token display name.
+  string name = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 65
+  }];
+  // Optional resource scope inside the account (defaults to whole account).
+  string resource_scope = 3;
+  // Permission scopes granted to this token.
+  repeated string permission_scopes = 4 [(buf.validate.field).repeated.min_items = 1];
+  // Optional TTL in days (0 means no expiry).
+  int32 expire_days = 5;
+}
+
+// The response of CreateAccountToken.
+message CreateAccountTokenResponse {
+  // The created token metadata.
+  ApiToken token = 1;
+  // The secret token value, returned once on creation.
+  string secret = 2;
+}
+
+// The request of RevokeAccountToken.
+message RevokeAccountTokenRequest {
+  // The account ID.
+  string account_id = 1 [(buf.validate.field).required = true];
+  // The token ID.
+  string token_id = 2 [(buf.validate.field).required = true];
+}
+
+// The response of RevokeAccountToken.
+message RevokeAccountTokenResponse {}
+
+// The request of ListUserTokens.
+message ListUserTokensRequest {}
+
+// The response of ListUserTokens.
+message ListUserTokensResponse {
+  // The calling user's personal tokens.
+  repeated ApiToken tokens = 1;
+}
+
+// The request of CreateUserToken.
+message CreateUserTokenRequest {
+  // Token display name.
+  string name = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 65
+  }];
+  // Resource scope (e.g. "all" or "account:<id>").
+  string resource_scope = 2;
+  // Permission scopes granted to this token.
+  repeated string permission_scopes = 3 [(buf.validate.field).repeated.min_items = 1];
+  // Optional TTL in days (0 means no expiry).
+  int32 expire_days = 4;
+}
+
+// The response of CreateUserToken.
+message CreateUserTokenResponse {
+  // The created token metadata.
+  ApiToken token = 1;
+  // The secret token value, returned once on creation.
+  string secret = 2;
+}
+
+// The request of RevokeUserToken.
+message RevokeUserTokenRequest {
+  // The token ID.
+  string token_id = 1 [(buf.validate.field).required = true];
+}
+
+// The response of RevokeUserToken.
+message RevokeUserTokenResponse {}
+
+// The request of ListAccountAuditLogs.
+message ListAccountAuditLogsRequest {
+  // The account ID.
+  string account_id = 1 [(buf.validate.field).required = true];
+}
+
+// The response of ListAccountAuditLogs.
+message ListAccountAuditLogsResponse {
+  // Audit log entries, newest first.
+  repeated AuditLogEntry entries = 1;
+}

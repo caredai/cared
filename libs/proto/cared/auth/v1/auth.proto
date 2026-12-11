@@ -1,0 +1,112 @@
+edition = "2023";
+
+package cared.auth.v1;
+
+import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
+import "google/api/field_behavior.proto";
+import "google/protobuf/timestamp.proto";
+
+// AuthService manages user sign-up, sign-in, sign-out and session inspection.
+service AuthService {
+  // SignUp registers a new user and creates their first standalone account.
+  rpc SignUp(SignUpRequest) returns (SignUpResponse) {
+    option (google.api.http) = {
+      post: "/v1/auth/signup"
+      body: "*"
+    };
+  }
+
+  // SignIn authenticates a user with email and password.
+  rpc SignIn(SignInRequest) returns (SignInResponse) {
+    option (google.api.http) = {
+      post: "/v1/auth/signin"
+      body: "*"
+    };
+  }
+
+  // SignOut ends the current session.
+  rpc SignOut(SignOutRequest) returns (SignOutResponse) {
+    option (google.api.http) = {
+      post: "/v1/auth/signout"
+      body: "*"
+    };
+  }
+
+  // GetSession returns the currently authenticated user, if any.
+  rpc GetSession(GetSessionRequest) returns (GetSessionResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/auth/session"};
+  }
+}
+
+// User is a login identity. A user owns no resources directly and reaches
+// resources through account and organization memberships.
+message User {
+  // The user's ID (UUIDv7).
+  string id = 1 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The user's primary email address.
+  string email = 2 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The user's display name.
+  string name = 3;
+  // When the user was created.
+  google.protobuf.Timestamp create_time = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// The request of SignUp.
+message SignUpRequest {
+  // The user's email address.
+  string email = 1 [(buf.validate.field).string.email = true];
+  // The user's password.
+  string password = 2 [(buf.validate.field).string = {
+    min_len: 8
+    max_len: 128
+  }];
+  // The user's display name.
+  string name = 3 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 100
+  }];
+}
+
+// The response of SignUp.
+message SignUpResponse {
+  // The created user.
+  User user = 1;
+  // The ID of the standalone account created for the user.
+  string default_account_id = 2;
+}
+
+// The request of SignIn.
+message SignInRequest {
+  // The user's email address.
+  string email = 1 [(buf.validate.field).string.email = true];
+  // The user's password.
+  string password = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 128
+  }];
+}
+
+// The response of SignIn.
+message SignInResponse {
+  // The authenticated user.
+  User user = 1;
+}
+
+// The request of SignOut.
+message SignOutRequest {}
+
+// The response of SignOut.
+message SignOutResponse {}
+
+// The request of GetSession.
+message GetSessionRequest {}
+
+// The response of GetSession.
+message GetSessionResponse {
+  // Whether the caller has an active session.
+  bool authenticated = 1;
+  // The authenticated user, populated when authenticated is true.
+  User user = 2;
+}

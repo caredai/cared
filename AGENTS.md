@@ -38,6 +38,11 @@ Every Go module also works without Nx: `cd libs/core && go test ./...`.
 * `libs/proto` is the single source of truth for every API and every boundary between processes; change the contract first, then the implementation.
 * Generated code (`libs/proto/gen`, `descriptor`) is committed; CI checks that it is up to date.
 
+## Pre-Release Compatibility
+
+* Before the first formal release, do **not** preserve backwards compatibility in any design or implementation — change contracts, schemas, APIs and code cleanly instead of keeping shims or legacy paths.
+* Database migration history may be kept during development, and will be squashed into a single initial migration at the formal release.
+
 ## Documentation
 
 * Documents are written in English in `*.md`; each has a Simplified Chinese counterpart in `*.zh-CN.md` for reference, linked from a language switch line under the title.

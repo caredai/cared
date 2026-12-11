@@ -176,6 +176,56 @@
   * *缓解办法。* 公开读取经过 Cache API，命中缓存时只付 Worker 请求费，不读 R2。私有下载仍可签发预签名 URL，绕过 Worker；只有使用 cared 凭证的 S3 API、上传与管理操作经过它。
   * *尚未核实。* 网关在哪种套餐下运行（普通 Workers 套餐，还是放进计费方式不同的 Workers for Platforms namespace），以及随套餐而定的请求体大小上限，这意味着大文件上传要用 multipart upload。
   * *自托管。* 网关运行在 Cloudflare 上。使用 RustFS、没有 Cloudflare 账号的安装需要在别处运行同样的网关逻辑，或者只提供预签名 URL。
+
+### 3.5 拓扑架构：Global、Region、Cell 与 Zone
+
+结合 Cloudflare 边缘、Kubernetes 集群、开源 Neon（Serverless PostgreSQL）、无状态函数与有状态 Actor，cared 采用四层 **Global → Region → Cell (K8s) → Zone（机房）** 的 Cell-based 架构：
+
+```text
+[ 全球用户 ]
+      │
+      ▼
+┌──────────────────────────────────────────────────────────┐
+│  Cloudflare 边缘层 (CDN / R2 / Web 前端 Workers / 橙云代理) │
+└─────────────────────┬────────────────────┬───────────────┘
+                      │ (管理/调度)         │ (业务流量/路由)
+                      ▼                    ▼
+          [ Global Control Plane ]    ┌───┴───────────────────────────────┐
+          (账号/账单/项目元数据/        │  Region: eu-central-1 (对外暴露)  │
+           Cell 注册表与路由表)        │                                   │
+                                      │  ┌─────────────────────────────┐  │
+                                      │  │ Cell: eu-central-1-c01 (K8s)│  │
+                                      │  │  ├─ Neon (Storage/Compute)  │  │
+                                      │  │  ├─ Stateless Functions     │  │
+                                      │  │  ├─ Stateful Actors         │  │
+                                      │  │  └─ Cell Ingress / Proxy    │  │
+                                      │  │  [Zone: eu-central-1a]      │  │
+                                      │  └─────────────────────────────┘  │
+                                      │  ┌─────────────────────────────┐  │
+                                      │  │ Cell: eu-central-1-c02 (K8s)│  │
+                                      │  │  (扩容/灰度/大版本升级新集群) │  │
+                                      │  └─────────────────────────────┘  │
+                                      └───────────────────────────────────┘
+```
+
+* **L0 — Global Control Plane（全局控制面）。** 管理账号与组织体系、计费与消费封顶、资源元数据、全局 `regions` / `cells` 注册表与路由表同步（推送至 Cloudflare KV / DNS）。**不承载任何业务数据面流量**：即便全局控制面短暂维护，各 Cell 内的用户数据库、函数与 Actor 依然正常运行。
+* **L1 — Region（地理区域，对外唯一暴露的地理概念）。** 面向用户的延迟边界与数据合规边界（如 `eu-central-1`、`us-east-1`、`ap-southeast-1`）。用户创建资源时只选择 `Region`，看不到 `Cell` 与 `Zone`。同一 Region 下的所有 Cell 共享对外域名体系与 R2 存储区域策略（如 `WEUR` / `ENAM` / `APAC`，就近存放该区 Neon 冷数据层与 WAL 归档）。
+* **L2 — Cell（独立 K8s 集群，容量单元与故障爆炸半径）。** 1 个 Cell = 1 套完全独立的 K8s 集群与完整运行栈（Neon Storage Controller / Pageserver / Safekeeper / Proxy + 无状态函数运行时 + 有状态 Actor 运行时 + 独立 Ingress）。Cell 用于锁定单 K8s 集群规模上限（保持 `etcd` 与 API Server 处于舒适区）、隔离故障爆炸半径（`c01` 故障不影响 `c02`），并通过拉起新 Cell 实现 K8s / Neon 大版本无痛灰度升级。
+  * **Cell 状态机**：`provisioning`（初始化中，不接流量）、`active`（正常运行并承接新调度）、`full` / `sealed`（不再分配新租户，已有业务正常运行）、`draining`（平滑迁移租户准备下线）。
+* **L3 — Zone（物理机房 / 可用区，底层物理故障域）。** 供电、制冷与物理网络独立的机房，通过 K8s 标准标签 `topology.kubernetes.io/zone` 服务于调度器与云盘挂载。
+  * *初期单机房（如 Hetzner `fsn1`）*：1 个 Cell 落在 1 个 Zone 内，通过 Placement Group 与 `kubernetes.io/hostname` 反亲和性将 3 个 Neon Safekeeper 打散到不同物理宿主机。
+  * *未来多 AZ 云（AWS / GCP）*：1 个 Cell 横跨同 Region 下 `a / b / c` 三个 Zone，通过 `topologySpreadConstraints` 将 Safekeeper 打散到 3 个机房。
+* **元数据与调度。** 全局控制面通过三张核心表驱动调度与路由：
+  * `regions`：`id`、`display_name`、`r2_jurisdiction`、`status`；
+  * `cells`：`id`、`region_id`、`provider`、`ingress_host`、`pg_proxy_host`、`capacity_score`、`accepting_new_projects`、`status`；
+  * 租户资源（`projects`、数据库等）：`id`、`account_id`、`region_id`、`cell_id`、`r2_bucket_prefix`。
+  用户在某 Region 创建资源时，控制面选取该 Region 下 `status = 'active'` 且 `accepting_new_projects = true`、水位最低的 Cell 并绑定。
+* **流量路由与无感迁移。**
+  * *HTTP / WebSocket（Function & Actor）*：对外提供统一域名，Cloudflare 边缘极薄的 Routing Worker 读取同步的 Cloudflare KV 路由表（`<app> -> <cell-origin>`），橙云回源至目标 Cell 的 Ingress。跨 Cell 迁移租户只需更新 KV 指向，用户域名与客户端无需改动。
+  * *PostgreSQL TCP（Neon Proxy）*：通过 TLS SNI（`ep-<id>.<region>.db.<domain>`）或指向目标 Cell Neon Proxy 的 DNS CNAME 路由，同样支持跨 Cell 迁移而不改连接串。
+* **容灾与重建。** Neon 的持久化层（Layer files）与 WAL 归档均落在 Cloudflare R2 上，Cell 内的本地 SSD 实质上是热缓存与实时写缓冲。即使整个机房遭遇极端灾难，也可在同 Region 的另一 Zone 拉起新 Cell，挂载同一 R2 Bucket 恢复所有租户数据库。
+* **本地开发与测试。** 本地开发与集成测试统一使用 **Docker Compose**（`deploy/compose/compose.yaml`），不使用 Kubernetes。
+
 ---
 
 ## 4. 仓库结构

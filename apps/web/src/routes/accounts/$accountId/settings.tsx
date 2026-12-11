@@ -1,0 +1,259 @@
+import { BillingMode } from "@cared/proto/cared/account/v1/account_pb";
+import { Badge, Banner, Button, Input, Surface, Switch } from "@cloudflare/kumo";
+import { BuildingsIcon, TrashIcon } from "@phosphor-icons/react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { type FormEvent, useEffect, useState } from "react";
+import { ConsoleShell } from "~/components/ConsoleShell.tsx";
+import {
+  accountClient,
+  billingModeLabel,
+  errorMessage,
+  organizationClient,
+  queryKeys,
+  useOrganizations,
+} from "~/lib/clients.ts";
+
+export const Route = createFileRoute("/accounts/$accountId/settings")({
+  component: AccountSettingsPage,
+});
+
+function AccountSettingsPage() {
+  const { accountId } = Route.useParams();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  const { data: acctRes } = useQuery({
+    queryKey: queryKeys.account(accountId),
+    queryFn: () => accountClient.getAccount({ accountId }),
+  });
+  const { data: orgsRes } = useOrganizations(true);
+
+  const account = acctRes?.account;
+  const organizations = orgsRes?.organizations ?? [];
+
+  const [name, setName] = useState("");
+  const [tagsText, setTagsText] = useState("");
+  const [enforce2FA, setEnforce2FA] = useState(false);
+  const [linkOrgId, setLinkOrgId] = useState("");
+  const [err, setErr] = useState<string | null>(null);
+  const [savedMsg, setSavedMsg] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (account) {
+      setName(account.name);
+      setEnforce2FA(account.enforceTwoFactor);
+      setTagsText(
+        Object.entries(account.tags)
+          .map(([k, v]) => `${k}=${v}`)
+          .join(", "),
+      );
+    }
+  }, [account]);
+
+  const handleSave = async (e: FormEvent) => {
+    e.preventDefault();
+    setErr(null);
+    setSavedMsg(null);
+    setSaving(true);
+    try {
+      const tags: Record<string, string> = {};
+      for (const pair of tagsText.split(",")) {
+        const [k, v] = pair.split("=").map((s) => s.trim());
+        if (k && v) tags[k] = v;
+      }
+      await accountClient.updateAccount({
+        accountId,
+        name: name.trim(),
+        tags,
+        enforceTwoFactor: enforce2FA,
+      });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.account(accountId) });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.accounts });
+      setSavedMsg("Account settings saved.");
+    } catch (e) {
+      setErr(errorMessage(e));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <ConsoleShell
+      accountId={accountId}
+      title={`${account?.name ?? "Account"} · Settings & Billing`}
+      description="Manage account identity, tags, security policies, billing mode, and organization linkage."
+    >
+      <div className="space-y-6">
+        {err && <Banner variant="error">{err}</Banner>}
+        {savedMsg && <Banner>{savedMsg}</Banner>}
+
+        {/* General & Security Settings */}
+        <Surface className="rounded-xl border border-kumo-line p-5">
+          <h2 className="text-sm font-semibold">General & Security</h2>
+          <form onSubmit={handleSave} className="mt-4 space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="a-name">
+                  Account name
+                </label>
+                <Input id="a-name" value={name} onChange={(e) => setName(e.target.value)} required />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="a-tags">
+                  Tags (key=value, comma-separated)
+                </label>
+                <Input
+                  id="a-tags"
+                  value={tagsText}
+                  onChange={(e) => setTagsText(e.target.value)}
+                  placeholder="env=prod, bu=core"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between rounded-lg border border-kumo-line p-3.5">
+              <div>
+                <div className="text-sm font-medium">Enforce Two-Factor Authentication (2FA)</div>
+                <div className="text-xs text-kumo-subtle">
+                  {account?.organizationId
+                    ? "When enabled at the organization level, child accounts cannot weaken this guardrail."
+                    : "Require all members of this standalone account to enable 2FA."}
+                </div>
+              </div>
+              <Switch checked={enforce2FA} onCheckedChange={setEnforce2FA} />
+            </div>
+
+            <Button type="submit" variant="primary" size="sm" loading={saving}>
+              Save changes
+            </Button>
+          </form>
+        </Surface>
+
+        {/* Billing & Organization Linkage */}
+        <Surface className="rounded-xl border border-kumo-line p-5">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h2 className="text-sm font-semibold">Plan, Billing & Organization</h2>
+              <p className="mt-1 text-xs text-kumo-subtle">
+                Standalone accounts carry their own plan and invoices. Linking an account into an organization rolls its
+                billing up into the organization&apos;s consolidated invoice.
+              </p>
+            </div>
+            {account && <Badge variant="secondary">{account.plan}</Badge>}
+          </div>
+
+          <div className="mt-4 rounded-lg border border-kumo-line bg-kumo-elevated/40 p-4 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="text-xs text-kumo-subtle">Billing mode</div>
+                <div className="font-medium">{account ? billingModeLabel(account.billingMode) : "—"}</div>
+              </div>
+
+              {account?.billingMode === BillingMode.ORGANIZATION && account.organizationId ? (
+                <div className="flex items-center gap-2">
+                  <Link to="/organizations/$orgId/accounts" params={{ orgId: account.organizationId }}>
+                    <Button variant="secondary" size="sm">
+                      <BuildingsIcon size={14} />
+                      {account.organizationName || "View Organization"}
+                    </Button>
+                  </Link>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={async () => {
+                      setErr(null);
+                      try {
+                        await organizationClient.unlinkAccount({
+                          organizationId: account.organizationId,
+                          accountId,
+                        });
+                        await queryClient.invalidateQueries({
+                          queryKey: queryKeys.account(accountId),
+                        });
+                        await queryClient.invalidateQueries({ queryKey: queryKeys.accounts });
+                      } catch (e) {
+                        setErr(errorMessage(e));
+                      }
+                    }}
+                  >
+                    Unlink to standalone
+                  </Button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <select
+                    aria-label="Select organization"
+                    value={linkOrgId}
+                    onChange={(e) => setLinkOrgId(e.target.value)}
+                    className="h-8 rounded-md border border-kumo-line bg-kumo-base px-2 text-xs"
+                  >
+                    <option value="">Link to organization…</option>
+                    {organizations.map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.name}
+                      </option>
+                    ))}
+                  </select>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={!linkOrgId}
+                    onClick={async () => {
+                      setErr(null);
+                      try {
+                        await organizationClient.linkAccount({
+                          organizationId: linkOrgId,
+                          accountId,
+                        });
+                        setLinkOrgId("");
+                        await queryClient.invalidateQueries({
+                          queryKey: queryKeys.account(accountId),
+                        });
+                        await queryClient.invalidateQueries({ queryKey: queryKeys.accounts });
+                      } catch (e) {
+                        setErr(errorMessage(e));
+                      }
+                    }}
+                  >
+                    Link account
+                  </Button>
+                </div>
+              )}
+            </div>
+          </div>
+        </Surface>
+
+        {/* Danger Zone */}
+        <Surface className="rounded-xl border border-red-500/30 p-5">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <h2 className="text-sm font-semibold text-red-600 dark:text-red-400">Delete account</h2>
+              <p className="mt-1 text-xs text-kumo-subtle">
+                Permanently deletes this account, its members, groups, and account-owned API tokens.
+              </p>
+            </div>
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={async () => {
+                setErr(null);
+                try {
+                  await accountClient.deleteAccount({ accountId });
+                  await queryClient.invalidateQueries({ queryKey: queryKeys.accounts });
+                  void navigate({ to: "/" });
+                } catch (e) {
+                  setErr(errorMessage(e));
+                }
+              }}
+            >
+              <TrashIcon size={14} />
+              Delete account
+            </Button>
+          </div>
+        </Surface>
+      </div>
+    </ConsoleShell>
+  );
+}

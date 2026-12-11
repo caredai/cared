@@ -10,33 +10,254 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as HomeRouteImport } from './routes/home'
+import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as AuthLoginRouteImport } from './routes/auth/login'
+import { Route as AuthSignupRouteImport } from './routes/auth/signup'
+import { Route as OrganizationsIndexRouteImport } from './routes/organizations/index'
+import { Route as AccountsAccountIdAuditLogRouteImport } from './routes/accounts/$accountId/audit-log'
+import { Route as AccountsAccountIdGroupsRouteImport } from './routes/accounts/$accountId/groups'
+import { Route as AccountsAccountIdMembersRouteImport } from './routes/accounts/$accountId/members'
+import { Route as AccountsAccountIdSettingsRouteImport } from './routes/accounts/$accountId/settings'
+import { Route as AccountsAccountIdTokensRouteImport } from './routes/accounts/$accountId/tokens'
+import { Route as OrganizationsOrgIdAccountsRouteImport } from './routes/organizations/$orgId/accounts'
+import { Route as OrganizationsOrgIdAuditLogRouteImport } from './routes/organizations/$orgId/audit-log'
+import { Route as OrganizationsOrgIdGroupsRouteImport } from './routes/organizations/$orgId/groups'
+import { Route as OrganizationsOrgIdMembersRouteImport } from './routes/organizations/$orgId/members'
+import { Route as OrganizationsOrgIdSettingsRouteImport } from './routes/organizations/$orgId/settings'
+import { Route as OrganizationsOrgIdTokensRouteImport } from './routes/organizations/$orgId/tokens'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HomeRoute = HomeRouteImport.update({
+  id: '/home',
+  path: '/home',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthLoginRoute = AuthLoginRouteImport.update({
+  id: '/auth/login',
+  path: '/auth/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthSignupRoute = AuthSignupRouteImport.update({
+  id: '/auth/signup',
+  path: '/auth/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrganizationsIndexRoute = OrganizationsIndexRouteImport.update({
+  id: '/organizations/',
+  path: '/organizations/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountsAccountIdAuditLogRoute =
+  AccountsAccountIdAuditLogRouteImport.update({
+    id: '/accounts/$accountId/audit-log',
+    path: '/accounts/$accountId/audit-log',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AccountsAccountIdGroupsRoute = AccountsAccountIdGroupsRouteImport.update({
+  id: '/accounts/$accountId/groups',
+  path: '/accounts/$accountId/groups',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountsAccountIdMembersRoute =
+  AccountsAccountIdMembersRouteImport.update({
+    id: '/accounts/$accountId/members',
+    path: '/accounts/$accountId/members',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AccountsAccountIdSettingsRoute =
+  AccountsAccountIdSettingsRouteImport.update({
+    id: '/accounts/$accountId/settings',
+    path: '/accounts/$accountId/settings',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AccountsAccountIdTokensRoute = AccountsAccountIdTokensRouteImport.update({
+  id: '/accounts/$accountId/tokens',
+  path: '/accounts/$accountId/tokens',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrganizationsOrgIdAccountsRoute =
+  OrganizationsOrgIdAccountsRouteImport.update({
+    id: '/organizations/$orgId/accounts',
+    path: '/organizations/$orgId/accounts',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const OrganizationsOrgIdAuditLogRoute =
+  OrganizationsOrgIdAuditLogRouteImport.update({
+    id: '/organizations/$orgId/audit-log',
+    path: '/organizations/$orgId/audit-log',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const OrganizationsOrgIdGroupsRoute =
+  OrganizationsOrgIdGroupsRouteImport.update({
+    id: '/organizations/$orgId/groups',
+    path: '/organizations/$orgId/groups',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const OrganizationsOrgIdMembersRoute =
+  OrganizationsOrgIdMembersRouteImport.update({
+    id: '/organizations/$orgId/members',
+    path: '/organizations/$orgId/members',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const OrganizationsOrgIdSettingsRoute =
+  OrganizationsOrgIdSettingsRouteImport.update({
+    id: '/organizations/$orgId/settings',
+    path: '/organizations/$orgId/settings',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const OrganizationsOrgIdTokensRoute =
+  OrganizationsOrgIdTokensRouteImport.update({
+    id: '/organizations/$orgId/tokens',
+    path: '/organizations/$orgId/tokens',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/home': typeof HomeRoute
+  '/profile': typeof ProfileRoute
+  '/auth/login': typeof AuthLoginRoute
+  '/auth/signup': typeof AuthSignupRoute
+  '/organizations/': typeof OrganizationsIndexRoute
+  '/accounts/$accountId/audit-log': typeof AccountsAccountIdAuditLogRoute
+  '/accounts/$accountId/groups': typeof AccountsAccountIdGroupsRoute
+  '/accounts/$accountId/members': typeof AccountsAccountIdMembersRoute
+  '/accounts/$accountId/settings': typeof AccountsAccountIdSettingsRoute
+  '/accounts/$accountId/tokens': typeof AccountsAccountIdTokensRoute
+  '/organizations/$orgId/accounts': typeof OrganizationsOrgIdAccountsRoute
+  '/organizations/$orgId/audit-log': typeof OrganizationsOrgIdAuditLogRoute
+  '/organizations/$orgId/groups': typeof OrganizationsOrgIdGroupsRoute
+  '/organizations/$orgId/members': typeof OrganizationsOrgIdMembersRoute
+  '/organizations/$orgId/settings': typeof OrganizationsOrgIdSettingsRoute
+  '/organizations/$orgId/tokens': typeof OrganizationsOrgIdTokensRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/home': typeof HomeRoute
+  '/profile': typeof ProfileRoute
+  '/auth/login': typeof AuthLoginRoute
+  '/auth/signup': typeof AuthSignupRoute
+  '/organizations': typeof OrganizationsIndexRoute
+  '/accounts/$accountId/audit-log': typeof AccountsAccountIdAuditLogRoute
+  '/accounts/$accountId/groups': typeof AccountsAccountIdGroupsRoute
+  '/accounts/$accountId/members': typeof AccountsAccountIdMembersRoute
+  '/accounts/$accountId/settings': typeof AccountsAccountIdSettingsRoute
+  '/accounts/$accountId/tokens': typeof AccountsAccountIdTokensRoute
+  '/organizations/$orgId/accounts': typeof OrganizationsOrgIdAccountsRoute
+  '/organizations/$orgId/audit-log': typeof OrganizationsOrgIdAuditLogRoute
+  '/organizations/$orgId/groups': typeof OrganizationsOrgIdGroupsRoute
+  '/organizations/$orgId/members': typeof OrganizationsOrgIdMembersRoute
+  '/organizations/$orgId/settings': typeof OrganizationsOrgIdSettingsRoute
+  '/organizations/$orgId/tokens': typeof OrganizationsOrgIdTokensRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/home': typeof HomeRoute
+  '/profile': typeof ProfileRoute
+  '/auth/login': typeof AuthLoginRoute
+  '/auth/signup': typeof AuthSignupRoute
+  '/organizations/': typeof OrganizationsIndexRoute
+  '/accounts/$accountId/audit-log': typeof AccountsAccountIdAuditLogRoute
+  '/accounts/$accountId/groups': typeof AccountsAccountIdGroupsRoute
+  '/accounts/$accountId/members': typeof AccountsAccountIdMembersRoute
+  '/accounts/$accountId/settings': typeof AccountsAccountIdSettingsRoute
+  '/accounts/$accountId/tokens': typeof AccountsAccountIdTokensRoute
+  '/organizations/$orgId/accounts': typeof OrganizationsOrgIdAccountsRoute
+  '/organizations/$orgId/audit-log': typeof OrganizationsOrgIdAuditLogRoute
+  '/organizations/$orgId/groups': typeof OrganizationsOrgIdGroupsRoute
+  '/organizations/$orgId/members': typeof OrganizationsOrgIdMembersRoute
+  '/organizations/$orgId/settings': typeof OrganizationsOrgIdSettingsRoute
+  '/organizations/$orgId/tokens': typeof OrganizationsOrgIdTokensRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/home'
+    | '/profile'
+    | '/auth/login'
+    | '/auth/signup'
+    | '/organizations/'
+    | '/accounts/$accountId/audit-log'
+    | '/accounts/$accountId/groups'
+    | '/accounts/$accountId/members'
+    | '/accounts/$accountId/settings'
+    | '/accounts/$accountId/tokens'
+    | '/organizations/$orgId/accounts'
+    | '/organizations/$orgId/audit-log'
+    | '/organizations/$orgId/groups'
+    | '/organizations/$orgId/members'
+    | '/organizations/$orgId/settings'
+    | '/organizations/$orgId/tokens'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/home'
+    | '/profile'
+    | '/auth/login'
+    | '/auth/signup'
+    | '/organizations'
+    | '/accounts/$accountId/audit-log'
+    | '/accounts/$accountId/groups'
+    | '/accounts/$accountId/members'
+    | '/accounts/$accountId/settings'
+    | '/accounts/$accountId/tokens'
+    | '/organizations/$orgId/accounts'
+    | '/organizations/$orgId/audit-log'
+    | '/organizations/$orgId/groups'
+    | '/organizations/$orgId/members'
+    | '/organizations/$orgId/settings'
+    | '/organizations/$orgId/tokens'
+  id:
+    | '__root__'
+    | '/'
+    | '/home'
+    | '/profile'
+    | '/auth/login'
+    | '/auth/signup'
+    | '/organizations/'
+    | '/accounts/$accountId/audit-log'
+    | '/accounts/$accountId/groups'
+    | '/accounts/$accountId/members'
+    | '/accounts/$accountId/settings'
+    | '/accounts/$accountId/tokens'
+    | '/organizations/$orgId/accounts'
+    | '/organizations/$orgId/audit-log'
+    | '/organizations/$orgId/groups'
+    | '/organizations/$orgId/members'
+    | '/organizations/$orgId/settings'
+    | '/organizations/$orgId/tokens'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  HomeRoute: typeof HomeRoute
+  ProfileRoute: typeof ProfileRoute
+  AuthLoginRoute: typeof AuthLoginRoute
+  AuthSignupRoute: typeof AuthSignupRoute
+  OrganizationsIndexRoute: typeof OrganizationsIndexRoute
+  AccountsAccountIdAuditLogRoute: typeof AccountsAccountIdAuditLogRoute
+  AccountsAccountIdGroupsRoute: typeof AccountsAccountIdGroupsRoute
+  AccountsAccountIdMembersRoute: typeof AccountsAccountIdMembersRoute
+  AccountsAccountIdSettingsRoute: typeof AccountsAccountIdSettingsRoute
+  AccountsAccountIdTokensRoute: typeof AccountsAccountIdTokensRoute
+  OrganizationsOrgIdAccountsRoute: typeof OrganizationsOrgIdAccountsRoute
+  OrganizationsOrgIdAuditLogRoute: typeof OrganizationsOrgIdAuditLogRoute
+  OrganizationsOrgIdGroupsRoute: typeof OrganizationsOrgIdGroupsRoute
+  OrganizationsOrgIdMembersRoute: typeof OrganizationsOrgIdMembersRoute
+  OrganizationsOrgIdSettingsRoute: typeof OrganizationsOrgIdSettingsRoute
+  OrganizationsOrgIdTokensRoute: typeof OrganizationsOrgIdTokensRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +269,139 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/home': {
+      id: '/home'
+      path: '/home'
+      fullPath: '/home'
+      preLoaderRoute: typeof HomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/login': {
+      id: '/auth/login'
+      path: '/auth/login'
+      fullPath: '/auth/login'
+      preLoaderRoute: typeof AuthLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/signup': {
+      id: '/auth/signup'
+      path: '/auth/signup'
+      fullPath: '/auth/signup'
+      preLoaderRoute: typeof AuthSignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/organizations/': {
+      id: '/organizations/'
+      path: '/organizations'
+      fullPath: '/organizations/'
+      preLoaderRoute: typeof OrganizationsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounts/$accountId/audit-log': {
+      id: '/accounts/$accountId/audit-log'
+      path: '/accounts/$accountId/audit-log'
+      fullPath: '/accounts/$accountId/audit-log'
+      preLoaderRoute: typeof AccountsAccountIdAuditLogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounts/$accountId/groups': {
+      id: '/accounts/$accountId/groups'
+      path: '/accounts/$accountId/groups'
+      fullPath: '/accounts/$accountId/groups'
+      preLoaderRoute: typeof AccountsAccountIdGroupsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounts/$accountId/members': {
+      id: '/accounts/$accountId/members'
+      path: '/accounts/$accountId/members'
+      fullPath: '/accounts/$accountId/members'
+      preLoaderRoute: typeof AccountsAccountIdMembersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounts/$accountId/settings': {
+      id: '/accounts/$accountId/settings'
+      path: '/accounts/$accountId/settings'
+      fullPath: '/accounts/$accountId/settings'
+      preLoaderRoute: typeof AccountsAccountIdSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounts/$accountId/tokens': {
+      id: '/accounts/$accountId/tokens'
+      path: '/accounts/$accountId/tokens'
+      fullPath: '/accounts/$accountId/tokens'
+      preLoaderRoute: typeof AccountsAccountIdTokensRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/organizations/$orgId/accounts': {
+      id: '/organizations/$orgId/accounts'
+      path: '/organizations/$orgId/accounts'
+      fullPath: '/organizations/$orgId/accounts'
+      preLoaderRoute: typeof OrganizationsOrgIdAccountsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/organizations/$orgId/audit-log': {
+      id: '/organizations/$orgId/audit-log'
+      path: '/organizations/$orgId/audit-log'
+      fullPath: '/organizations/$orgId/audit-log'
+      preLoaderRoute: typeof OrganizationsOrgIdAuditLogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/organizations/$orgId/groups': {
+      id: '/organizations/$orgId/groups'
+      path: '/organizations/$orgId/groups'
+      fullPath: '/organizations/$orgId/groups'
+      preLoaderRoute: typeof OrganizationsOrgIdGroupsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/organizations/$orgId/members': {
+      id: '/organizations/$orgId/members'
+      path: '/organizations/$orgId/members'
+      fullPath: '/organizations/$orgId/members'
+      preLoaderRoute: typeof OrganizationsOrgIdMembersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/organizations/$orgId/settings': {
+      id: '/organizations/$orgId/settings'
+      path: '/organizations/$orgId/settings'
+      fullPath: '/organizations/$orgId/settings'
+      preLoaderRoute: typeof OrganizationsOrgIdSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/organizations/$orgId/tokens': {
+      id: '/organizations/$orgId/tokens'
+      path: '/organizations/$orgId/tokens'
+      fullPath: '/organizations/$orgId/tokens'
+      preLoaderRoute: typeof OrganizationsOrgIdTokensRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  HomeRoute: HomeRoute,
+  ProfileRoute: ProfileRoute,
+  AuthLoginRoute: AuthLoginRoute,
+  AuthSignupRoute: AuthSignupRoute,
+  OrganizationsIndexRoute: OrganizationsIndexRoute,
+  AccountsAccountIdAuditLogRoute: AccountsAccountIdAuditLogRoute,
+  AccountsAccountIdGroupsRoute: AccountsAccountIdGroupsRoute,
+  AccountsAccountIdMembersRoute: AccountsAccountIdMembersRoute,
+  AccountsAccountIdSettingsRoute: AccountsAccountIdSettingsRoute,
+  AccountsAccountIdTokensRoute: AccountsAccountIdTokensRoute,
+  OrganizationsOrgIdAccountsRoute: OrganizationsOrgIdAccountsRoute,
+  OrganizationsOrgIdAuditLogRoute: OrganizationsOrgIdAuditLogRoute,
+  OrganizationsOrgIdGroupsRoute: OrganizationsOrgIdGroupsRoute,
+  OrganizationsOrgIdMembersRoute: OrganizationsOrgIdMembersRoute,
+  OrganizationsOrgIdSettingsRoute: OrganizationsOrgIdSettingsRoute,
+  OrganizationsOrgIdTokensRoute: OrganizationsOrgIdTokensRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
