@@ -24,7 +24,9 @@ pnpm nx run proto:generate                               # 修改 .proto 后重�
 * 模块路径为 `github.com/caredai/cared/<dir>`；新模块需加入 `go.work`，仓库内依赖在 `go.mod` 中用 `v0.0.0` + `replace` 指向相对路径（`tidy-check` 以 `GOWORK=off` 运行）。
 * 遵守架构文档 §4.2 的依赖方向（depguard 强制）：apps 互不导入；数据面（edge、agent）不导入 store、jobs；`core` 不导入仓库内模块。
 * 二进制要求 `CGO_ENABLED=0`；agent 通过 API 与可执行文件驱动 containerd 和 gVisor，从不经由 cgo。
-* 错误用 `%w` 包装；日志用 `log/slog`；库只依赖 OpenTelemetry API。
+* 错误用 `%w` 包装；日志用 `log/slog`；库只依赖 OpenTelemetry API。控制面 metrics 不得携带 `account_id`、`project_id`、`deployment_id` 等高基数标签。
+* 显式 SQL、不用 ORM：修改 `libs/store` 的 Atlas schema 后，生成版本化迁移并运行 `sqlc generate`，将生成结果一并提交。依赖外部服务（PostgreSQL、Kratos、SpiceDB 等）的测试通过环境变量触发，确保默认 `go test ./...` 在任意环境均可运行。
+* 本地开发与集成测试统一使用 **Docker Compose**（`deploy/compose/compose.yaml`），不使用 Kubernetes。
 
 ## TypeScript 约定
 
@@ -45,5 +47,16 @@ pnpm nx run proto:generate                               # 修改 .proto 后重�
 
 ## 文档
 
-* 文档以英文写在 `*.md` 中；每篇都有简体中文对照版 `*.zh-CN.md`，标题下方的语言切换行互相链接。
-* 修改文档时在同一次提交中同时更新两个版本；以英文版为准。
+* **双语同步。** 文档以英文写在 `*.md` 中；每篇都有简体中文对照版 `*.zh-CN.md`，在标题下方的语言切换行互相链接，并保持**相同的标题结构**（标题数量与顺序）、表格、链接与代码块。修改文档时在同一次提交中同时更新两个版本；以英文版为准。
+* 使用绝对日期（`YYYY-MM-DD`），不要使用“最近”“下个月”；对照上游仓库或规范核实的事实应注明核实日期（必要时附 commit/tag）。
+* 不要为迁就 cared 的设计而修改 `docs/research/**`——调研文档只客观记录外部平台的做法；cared 自身的设计决策写在 `docs/architecture.zh-CN.md` 等设计文档中。
+
+## Git 与安全
+
+* **每个逻辑检查点主动 commit**，无需等待询问（例如完成文档修改、一个可构建通过的功能或修复）。**未经要求不要 push。**
+* **直接在 `main` 上提交**，不为本仓库创建 feature branch 或 pull request。
+* **禁止 `Co-Authored-By:` trailer**，也不要在 commit message 或描述中添加任何 AI / 工具署名行；此规则覆盖工具的默认行为。
+* commit message 使用 Conventional Commits（如 `feat(auth): ...`、`docs: ...`、`chore: ...`）。
+* 绝不提交密钥、kubeconfig、`.env` 文件或临时调试/构建产物。
+* 执行大体积网络下载，以及任何创建或变更外部云资源的操作前，先询问确认。
+* 维护者使用中文沟通，除非另有要求否则用中文回复；代码、标识符、权威文档与 commit message 保持英文。

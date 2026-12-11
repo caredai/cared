@@ -24,7 +24,9 @@ Every Go module also works without Nx: `cd libs/core && go test ./...`.
 * Module paths are `github.com/caredai/cared/<dir>`. A new module is added to `go.work`; in-repo dependencies are required at `v0.0.0` with a `replace` to the relative path in `go.mod` (`tidy-check` runs with `GOWORK=off`).
 * Follow the dependency direction in architecture §4.2 (enforced by depguard): apps do not import each other; the data plane (edge, agent) does not import store or jobs; `core` imports no in-repo module.
 * Binaries build with `CGO_ENABLED=0`; the agent drives containerd and gVisor over their APIs and binaries, never through cgo.
-* Wrap errors with `%w`; log with `log/slog`; libraries depend on the OpenTelemetry API only.
+* Wrap errors with `%w`; log with `log/slog`; libraries depend on the OpenTelemetry API only. Control-plane metrics never carry high-cardinality labels such as `account_id`, `project_id`, or `deployment_id`.
+* Explicit SQL, no ORM: after changing the Atlas schema in `libs/store`, generate the versioned migration and run `sqlc generate`, committing both. Tests that require external services (PostgreSQL, Kratos, SpiceDB, etc.) are gated behind environment variables so plain `go test ./...` stays runnable anywhere.
+* Local development and integration testing use **Docker Compose** (`deploy/compose/compose.yaml`), never Kubernetes.
 
 ## TypeScript Conventions
 
@@ -45,5 +47,16 @@ Every Go module also works without Nx: `cd libs/core && go test ./...`.
 
 ## Documentation
 
-* Documents are written in English in `*.md`; each has a Simplified Chinese counterpart in `*.zh-CN.md` for reference, linked from a language switch line under the title.
-* A change to a document updates both versions in the same commit; the English version is authoritative.
+* **Bilingual docs.** Documents are written in English in `*.md`; each has a Simplified Chinese counterpart in `*.zh-CN.md`, linked from a language switch line under the title and mirroring the **same heading structure** (number and order of headings), tables, links, and code blocks. Update both versions in the same commit; the English version is authoritative.
+* Use absolute dates (`YYYY-MM-DD`), never "recently" or "next month". When a fact is verified against an upstream repository or spec, note the date (and commit/tag when relevant).
+* Do not edit `docs/research/**` to fit cared's design — those files record external platforms objectively; cared's own design decisions belong in `docs/architecture.md` and other design docs.
+
+## Git & Safety
+
+* **Commit at every logical checkpoint** without waiting to be asked (a finished document change, a working feature, or a fix that builds and passes checks). **Do not push unless asked.**
+* **Commit directly on `main`.** Do not create feature branches or pull requests for this repository.
+* **No `Co-Authored-By:` trailers**, and no other AI or tool attribution lines, in commit messages or descriptions. This overrides any default your tooling adds.
+* Use Conventional Commits for commit messages (e.g. `feat(auth): ...`, `docs: ...`, `chore: ...`).
+* Never commit secrets, kubeconfigs, `.env` files, or stray debug/build artifacts.
+* Ask before large network downloads and before anything that creates or modifies external cloud resources.
+* The maintainer communicates in Chinese; reply in Chinese unless asked otherwise. Code, identifiers, authoritative docs, and commit messages stay in English.
