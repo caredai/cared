@@ -5,7 +5,7 @@ import { useI18n, useT } from "@cared/ui/i18n";
 import { LanguageSelect, LOCALE_NAMES } from "@cared/ui/language-toggle";
 import { CaredLogo } from "@cared/ui/logo";
 import { locales } from "@cared/ui/strings";
-import { Badge, Button, Loader, Popover } from "@cloudflare/kumo";
+import { Badge, Banner, Button, Dialog, Input, Loader, Popover } from "@cloudflare/kumo";
 import {
   ArrowLeftIcon,
   BookOpenIcon,
@@ -32,19 +32,37 @@ import {
 } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { type ReactNode, useEffect, useState } from "react";
-import { authClient, queryKeys, useAccounts, useOrganizations, useSession } from "~/lib/clients.ts";
+import { type FormEvent, type ReactNode, useEffect, useState } from "react";
+import {
+  accountClient,
+  authClient,
+  errorMessage,
+  queryKeys,
+  useAccounts,
+  useOrganizations,
+  useSession,
+} from "~/lib/clients.ts";
+import { pickActiveAccount, readLastAccountId, saveLastAccountCookie } from "~/lib/prefs.ts";
 
 interface ConsoleShellProps {
   title: string;
   description?: string;
+  mode?: "dashboard" | "settings";
   accountId?: string;
   organizationId?: string;
   actions?: ReactNode;
   children: ReactNode;
 }
 
-export function ConsoleShell({ title, description, accountId, organizationId, actions, children }: ConsoleShellProps) {
+export function ConsoleShell({
+  title,
+  description,
+  mode,
+  accountId,
+  organizationId,
+  actions,
+  children,
+}: ConsoleShellProps) {
   const t = useT();
   const { locale, setLocale } = useI18n();
   const navigate = useNavigate();
@@ -59,19 +77,31 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
   const accounts = accountsRes?.accounts ?? [];
   const organizations = orgsRes?.organizations ?? [];
 
-  const activeAccount: Account | undefined = accounts.find((a) => a.id === accountId) ?? accounts[0];
+  const activeAccount: Account | undefined = pickActiveAccount(accounts, accountId ?? readLastAccountId());
   const activeOrg: Organization | undefined = organizations.find((o) => o.id === organizationId);
+  const effectiveOrg: Organization | undefined =
+    activeOrg ??
+    (activeAccount?.organizationId ? organizations.find((o) => o.id === activeAccount.organizationId) : undefined);
 
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [langSubmenuOpen, setLangSubmenuOpen] = useState(false);
+  const [newAcctOpen, setNewAcctOpen] = useState(false);
+  const [newAcctName, setNewAcctName] = useState("");
+  const [creatingAcct, setCreatingAcct] = useState(false);
+  const [newAcctErr, setNewAcctErr] = useState<string | null>(null);
 
   const isOrgsList = pathname === "/organizations";
   const isProfile = pathname.startsWith("/profile");
-  const isSettingsMode = Boolean(accountId || organizationId) || isProfile || pathname.startsWith("/settings");
+  const isSettingsMode = mode ? mode === "settings" : true;
 
+  const dashboardHref = activeAccount ? `/accounts/${activeAccount.id}` : "/";
   const settingsHref = activeAccount ? `/accounts/${activeAccount.id}/settings` : "/profile";
+
+  useEffect(() => {
+    if (accountId) saveLastAccountCookie(accountId);
+  }, [accountId]);
 
   useEffect(() => {
     if (pathname) {
@@ -113,6 +143,27 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
     void navigate({ to: "/" });
   };
 
+  const handleCreateAccount = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!newAcctName.trim()) return;
+    setNewAcctErr(null);
+    setCreatingAcct(true);
+    try {
+      const res = await accountClient.createAccount({ name: newAcctName.trim(), organizationId: "" });
+      setNewAcctName("");
+      setNewAcctOpen(false);
+      await queryClient.invalidateQueries({ queryKey: queryKeys.accounts });
+      if (res.account?.id) {
+        saveLastAccountCookie(res.account.id);
+        void navigate({ to: "/accounts/$accountId", params: { accountId: res.account.id } });
+      }
+    } catch (e) {
+      setNewAcctErr(errorMessage(e));
+    } finally {
+      setCreatingAcct(false);
+    }
+  };
+
   const navItemClass = (active: boolean) =>
     `flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-base focus-visible:outline-2 focus-visible:outline-kumo-focus ${
       active
@@ -127,104 +178,30 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
     if (!isSettingsMode) {
       return (
         <div className="space-y-0.5">
-          <Link to="/" className={navItemClass(pathname === "/")}>
-            <HouseIcon size={15} />
-            {t("nav.overview")}
-          </Link>
-          <Link to="/organizations" className={navItemClass(pathname === "/organizations")}>
-            <BuildingsIcon size={15} />
-            {t("nav.organizations")}
-          </Link>
-        </div>
-      );
-    }
-
-    if (activeOrg) {
-      return (
-        <>
-          <div>
-            <Link to="/" className={navItemClass(false)}>
-              <ArrowLeftIcon size={15} />
-              {t("nav.backToDashboard")}
+          {activeAccount && (
+            <Link
+              to="/accounts/$accountId"
+              params={{ accountId: activeAccount.id }}
+              className={navItemClass(pathname === `/accounts/${activeAccount.id}`)}
+            >
+              <HouseIcon size={15} />
+              {t("nav.overview")}
             </Link>
-          </div>
-
-          <div>
-            <div className="mb-1.5 px-2.5 text-xs font-medium text-kumo-subtle">{t("nav.orgSettings")}</div>
-            <div className="space-y-0.5">
-              <Link
-                to="/organizations/$orgId/accounts"
-                params={{ orgId: activeOrg.id }}
-                className={navItemClass(pathname === `/organizations/${activeOrg.id}/accounts`)}
-              >
-                <BuildingsIcon size={15} />
-                {t("nav.accounts")}
-              </Link>
-              <Link
-                to="/organizations/$orgId/members"
-                params={{ orgId: activeOrg.id }}
-                className={navItemClass(pathname === `/organizations/${activeOrg.id}/members`)}
-              >
-                <UsersIcon size={15} />
-                {t("nav.members")}
-              </Link>
-              <Link
-                to="/organizations/$orgId/groups"
-                params={{ orgId: activeOrg.id }}
-                className={navItemClass(pathname === `/organizations/${activeOrg.id}/groups`)}
-              >
-                <UsersThreeIcon size={15} />
-                {t("nav.userGroups")}
-              </Link>
-              <Link
-                to="/organizations/$orgId/tokens"
-                params={{ orgId: activeOrg.id }}
-                className={navItemClass(pathname === `/organizations/${activeOrg.id}/tokens`)}
-              >
-                <KeyIcon size={15} />
-                {t("nav.apiTokens")}
-              </Link>
-              <Link
-                to="/organizations/$orgId/audit-log"
-                params={{ orgId: activeOrg.id }}
-                className={navItemClass(pathname === `/organizations/${activeOrg.id}/audit-log`)}
-              >
-                <ClipboardTextIcon size={15} />
-                {t("nav.auditLog")}
-              </Link>
-              <Link
-                to="/organizations/$orgId/settings"
-                params={{ orgId: activeOrg.id }}
-                className={navItemClass(pathname === `/organizations/${activeOrg.id}/settings`)}
-              >
-                <GearSixIcon size={15} />
-                {t("nav.generalAndBilling")}
-              </Link>
-            </div>
-          </div>
-
-          <div>
-            <div className="mb-1.5 px-2.5 text-xs font-medium text-kumo-subtle">{t("nav.userSettings")}</div>
-            <div className="space-y-0.5">
-              <Link to="/profile" className={navItemClass(isProfile)}>
-                <UserCircleIcon size={15} />
-                {t("nav.profileAndTokens")}
-              </Link>
-            </div>
-          </div>
-        </>
+          )}
+        </div>
       );
     }
 
     return (
       <>
         <div>
-          <Link to="/" className={navItemClass(false)}>
+          <Link to={dashboardHref} className={navItemClass(false)}>
             <ArrowLeftIcon size={15} />
             {t("nav.backToDashboard")}
           </Link>
         </div>
 
+        {/* 1. Account settings menu */}
         {activeAccount && (
           <div>
             <div className="mb-1.5 px-2.5 text-xs font-medium text-kumo-subtle">{t("nav.accountSettings")}</div>
@@ -273,6 +250,70 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
           </div>
         )}
 
+        {/* 2. Organization menu */}
+        <div>
+          <div className="mb-1.5 px-2.5 text-xs font-medium text-kumo-subtle">{t("nav.orgSettings")}</div>
+          <div className="space-y-0.5">
+            <Link to="/organizations" className={navItemClass(isOrgsList)}>
+              <BuildingsIcon size={15} />
+              {t("nav.allOrganizations")}
+            </Link>
+            {effectiveOrg && (
+              <>
+                <Link
+                  to="/organizations/$orgId/accounts"
+                  params={{ orgId: effectiveOrg.id }}
+                  className={navItemClass(pathname === `/organizations/${effectiveOrg.id}/accounts`)}
+                >
+                  <HouseIcon size={15} />
+                  {t("nav.accounts")}
+                </Link>
+                <Link
+                  to="/organizations/$orgId/members"
+                  params={{ orgId: effectiveOrg.id }}
+                  className={navItemClass(pathname === `/organizations/${effectiveOrg.id}/members`)}
+                >
+                  <UsersIcon size={15} />
+                  {t("nav.members")}
+                </Link>
+                <Link
+                  to="/organizations/$orgId/groups"
+                  params={{ orgId: effectiveOrg.id }}
+                  className={navItemClass(pathname === `/organizations/${effectiveOrg.id}/groups`)}
+                >
+                  <UsersThreeIcon size={15} />
+                  {t("nav.userGroups")}
+                </Link>
+                <Link
+                  to="/organizations/$orgId/tokens"
+                  params={{ orgId: effectiveOrg.id }}
+                  className={navItemClass(pathname === `/organizations/${effectiveOrg.id}/tokens`)}
+                >
+                  <KeyIcon size={15} />
+                  {t("nav.apiTokens")}
+                </Link>
+                <Link
+                  to="/organizations/$orgId/audit-log"
+                  params={{ orgId: effectiveOrg.id }}
+                  className={navItemClass(pathname === `/organizations/${effectiveOrg.id}/audit-log`)}
+                >
+                  <ClipboardTextIcon size={15} />
+                  {t("nav.auditLog")}
+                </Link>
+                <Link
+                  to="/organizations/$orgId/settings"
+                  params={{ orgId: effectiveOrg.id }}
+                  className={navItemClass(pathname === `/organizations/${effectiveOrg.id}/settings`)}
+                >
+                  <GearSixIcon size={15} />
+                  {t("nav.generalAndBilling")}
+                </Link>
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* 3. User menu */}
         <div>
           <div className="mb-1.5 px-2.5 text-xs font-medium text-kumo-subtle">{t("nav.userSettings")}</div>
           <div className="space-y-0.5">
@@ -422,7 +463,7 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
           >
             {mobileNavOpen ? <XIcon size={16} /> : <ListIcon size={16} />}
           </Button>
-          <Link to="/" className="flex shrink-0 items-center gap-2 font-semibold text-kumo-strong">
+          <Link to={dashboardHref} className="flex shrink-0 items-center gap-2 font-semibold text-kumo-strong">
             <CaredLogo size={24} />
             <span className="hidden sm:inline">Cared</span>
           </Link>
@@ -476,9 +517,12 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
                 standaloneAccounts.map((a) => (
                   <Link
                     key={a.id}
-                    to="/accounts/$accountId/settings"
+                    to="/accounts/$accountId"
                     params={{ accountId: a.id }}
-                    onClick={() => setSwitcherOpen(false)}
+                    onClick={() => {
+                      saveLastAccountCookie(a.id);
+                      setSwitcherOpen(false);
+                    }}
                     className="flex items-center justify-between rounded-md px-2 py-1.5 text-base hover:bg-kumo-tint"
                   >
                     <span className="truncate font-medium">{a.name}</span>
@@ -520,9 +564,12 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
                         {childrenAccts.map((child) => (
                           <Link
                             key={child.id}
-                            to="/accounts/$accountId/settings"
+                            to="/accounts/$accountId"
                             params={{ accountId: child.id }}
-                            onClick={() => setSwitcherOpen(false)}
+                            onClick={() => {
+                              saveLastAccountCookie(child.id);
+                              setSwitcherOpen(false);
+                            }}
                             className="flex items-center justify-between rounded-md py-1 pr-2 pl-7 text-xs text-kumo-subtle hover:bg-kumo-tint hover:text-kumo-default"
                           >
                             <span className="truncate">{child.name}</span>
@@ -536,14 +583,17 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
               </div>
 
               <div className="mt-2 flex gap-1.5 border-t border-kumo-hairline pt-2">
-                <Link
-                  to="/"
-                  onClick={() => setSwitcherOpen(false)}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSwitcherOpen(false);
+                    setNewAcctOpen(true);
+                  }}
                   className="flex flex-1 items-center justify-center gap-1 rounded-md border border-kumo-line px-2 py-1.5 text-xs font-medium hover:bg-kumo-tint"
                 >
                   <PlusIcon size={12} />
-                  {t("nav.allAccounts")}
-                </Link>
+                  {t("nav.newAccount")}
+                </button>
                 <Link
                   to="/organizations"
                   onClick={() => setSwitcherOpen(false)}
@@ -601,6 +651,50 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
           </div>
         </main>
       </div>
+
+      {/* Always mounted (never conditionally rendered) per Kumo dialog-rendering rule */}
+      <Dialog.Root
+        open={newAcctOpen}
+        onOpenChange={(open) => {
+          setNewAcctOpen(open);
+          if (!open) setNewAcctErr(null);
+        }}
+      >
+        <Dialog className="p-6">
+          <Dialog.Title className="text-lg font-semibold">{t("console.createStandaloneTitle")}</Dialog.Title>
+          <Dialog.Description className="mt-1 text-sm text-kumo-subtle">
+            {t("console.createStandaloneDescription")}
+          </Dialog.Description>
+          {newAcctErr && (
+            <div className="mt-3">
+              <Banner variant="error">{newAcctErr}</Banner>
+            </div>
+          )}
+          <form onSubmit={handleCreateAccount} className="mt-4 space-y-4">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="new-acct-name">
+                {t("console.accountNameLabel")}
+              </label>
+              <Input
+                id="new-acct-name"
+                value={newAcctName}
+                onChange={(e) => setNewAcctName(e.target.value)}
+                placeholder={t("console.newAccountPlaceholder")}
+                className="w-full"
+                required
+              />
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="secondary" size="sm" onClick={() => setNewAcctOpen(false)}>
+                {t("common.cancel")}
+              </Button>
+              <Button type="submit" variant="primary" size="sm" loading={creatingAcct}>
+                {t("console.createAccountButton")}
+              </Button>
+            </div>
+          </form>
+        </Dialog>
+      </Dialog.Root>
     </div>
   );
 }

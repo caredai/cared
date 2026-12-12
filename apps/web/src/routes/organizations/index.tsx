@@ -1,5 +1,5 @@
 import { useT } from "@cared/ui/i18n";
-import { Badge, Banner, Button, Empty, Input, LinkButton, Surface } from "@cloudflare/kumo";
+import { Badge, Banner, Button, Dialog, Empty, Input, LinkButton, Surface } from "@cloudflare/kumo";
 import { ArrowRightIcon, BuildingsIcon, PlusIcon } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
@@ -17,6 +17,7 @@ function OrganizationsIndexPage() {
   const { data: orgsRes, isLoading } = useOrganizations(true);
   const organizations = orgsRes?.organizations ?? [];
 
+  const [createOpen, setCreateOpen] = useState(false);
   const [name, setName] = useState("");
   const [verifiedDomain, setVerifiedDomain] = useState("");
   const [creating, setCreating] = useState(false);
@@ -34,6 +35,7 @@ function OrganizationsIndexPage() {
       });
       setName("");
       setVerifiedDomain("");
+      setCreateOpen(false);
       await queryClient.invalidateQueries({ queryKey: queryKeys.organizations });
     } catch (e) {
       setErr(errorMessage(e));
@@ -43,48 +45,17 @@ function OrganizationsIndexPage() {
   };
 
   return (
-    <ConsoleShell title={t("console.orgsTitle")} description={t("console.orgsDescription")}>
+    <ConsoleShell
+      title={t("console.orgsTitle")}
+      description={t("console.orgsDescription")}
+      actions={
+        <Button type="button" variant="primary" size="sm" onClick={() => setCreateOpen(true)}>
+          <PlusIcon size={14} />
+          {t("console.newOrgButton")}
+        </Button>
+      }
+    >
       <div className="space-y-6">
-        {err && <Banner variant="error">{err}</Banner>}
-
-        <Surface className="rounded-xl px-5 py-4">
-          <div className="grid gap-1">
-            <h2 className="text-base font-semibold">{t("console.createOrgTitle")}</h2>
-            <p className="text-xs text-kumo-subtle">{t("console.createOrgDescription")}</p>
-          </div>
-          <form onSubmit={handleCreate} className="mt-4 flex flex-wrap items-end gap-3">
-            <div className="min-w-56 flex-1">
-              <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="org-name">
-                {t("console.orgNameLabel")}
-              </label>
-              <Input
-                id="org-name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder={t("console.orgNamePlaceholder")}
-                className="w-full"
-                required
-              />
-            </div>
-            <div className="min-w-52 flex-1">
-              <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="org-dom">
-                {t("console.verifiedDomainOptional")}
-              </label>
-              <Input
-                id="org-dom"
-                value={verifiedDomain}
-                onChange={(e) => setVerifiedDomain(e.target.value)}
-                placeholder={t("console.verifiedDomainPlaceholder")}
-                className="w-full"
-              />
-            </div>
-            <Button type="submit" variant="primary" loading={creating}>
-              <PlusIcon size={14} />
-              {t("console.createOrgButton")}
-            </Button>
-          </form>
-        </Surface>
-
         {isLoading ? (
           <div className="text-base text-kumo-subtle">{t("console.loadingOrgs")}</div>
         ) : organizations.length === 0 ? (
@@ -125,6 +96,62 @@ function OrganizationsIndexPage() {
           </div>
         )}
       </div>
+
+      {/* Always mounted (never conditionally rendered) per Kumo dialog-rendering rule */}
+      <Dialog.Root
+        open={createOpen}
+        onOpenChange={(open) => {
+          setCreateOpen(open);
+          if (!open) setErr(null);
+        }}
+      >
+        <Dialog className="p-6">
+          <Dialog.Title className="text-lg font-semibold">{t("console.createOrgTitle")}</Dialog.Title>
+          <Dialog.Description className="mt-1 text-sm text-kumo-subtle">
+            {t("console.createOrgDescription")}
+          </Dialog.Description>
+          {err && (
+            <div className="mt-3">
+              <Banner variant="error">{err}</Banner>
+            </div>
+          )}
+          <form onSubmit={handleCreate} className="mt-4 space-y-4">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="org-name">
+                {t("console.orgNameLabel")}
+              </label>
+              <Input
+                id="org-name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder={t("console.orgNamePlaceholder")}
+                className="w-full"
+                required
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="org-dom">
+                {t("console.verifiedDomainOptional")}
+              </label>
+              <Input
+                id="org-dom"
+                value={verifiedDomain}
+                onChange={(e) => setVerifiedDomain(e.target.value)}
+                placeholder={t("console.verifiedDomainPlaceholder")}
+                className="w-full"
+              />
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="secondary" size="sm" onClick={() => setCreateOpen(false)}>
+                {t("common.cancel")}
+              </Button>
+              <Button type="submit" variant="primary" size="sm" loading={creating}>
+                {t("console.createOrgButton")}
+              </Button>
+            </div>
+          </form>
+        </Dialog>
+      </Dialog.Root>
     </ConsoleShell>
   );
 }

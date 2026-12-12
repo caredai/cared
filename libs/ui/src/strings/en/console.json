@@ -1,4 +1,9 @@
 {
+  "console.accountHomeTitle": "Account overview",
+  "console.accountHomeDesc": "Workspace for your applications, deployments, functions, and storage.",
+  "console.accountHomeEmptyTitle": "Workspace coming soon",
+  "console.accountHomeEmptyDesc": "Projects, deployments, serverless functions, and storage for this account will appear here.",
+  "console.newOrgButton": "New organization",
   "console.homeTitle": "Account home",
   "console.homeDescription": "Select an account to manage members, user groups, API tokens, audit logs, and billing.",
   "console.orgsButton": "Organizations ({count})",

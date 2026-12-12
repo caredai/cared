@@ -2,6 +2,7 @@ import { Loader } from "@cloudflare/kumo";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useAccounts, useSession } from "~/lib/clients.ts";
+import { pickActiveAccount, readLastAccountId } from "~/lib/prefs.ts";
 
 export const Route = createFileRoute("/settings")({
   component: SettingsRedirectPage,
@@ -20,11 +21,11 @@ function SettingsRedirectPage() {
       return;
     }
     if (accountsLoading) return;
-    const first = accountsRes?.accounts?.[0];
-    if (first) {
+    const target = pickActiveAccount(accountsRes?.accounts ?? [], readLastAccountId());
+    if (target) {
       void navigate({
         to: "/accounts/$accountId/settings",
-        params: { accountId: first.id },
+        params: { accountId: target.id },
         replace: true,
       });
     } else {

@@ -1,4 +1,9 @@
 {
+  "console.accountHomeTitle": "账户主页",
+  "console.accountHomeDesc": "用于管理该账户下的应用、部署、函数与存储。",
+  "console.accountHomeEmptyTitle": "业务功能即将上线",
+  "console.accountHomeEmptyDesc": "该账户下的项目、部署、Serverless 函数与存储将展示在这里。",
+  "console.newOrgButton": "新建组织",
   "console.homeTitle": "账户概览",
   "console.homeDescription": "选择一个账户来管理成员、用户组、API 令牌、审计日志与账单。",
   "console.orgsButton": "组织（{count}）",

@@ -6,6 +6,7 @@ import { getRequest } from "@tanstack/react-start/server";
 import { pathLocale } from "./locale-path.ts";
 
 export const localeCookie = "cared_locale";
+export const lastAccountCookie = "cared_last_account";
 
 function readCookie(header: string | null | undefined, name: string): string | undefined {
   for (const part of (header ?? "").split(";")) {
@@ -71,4 +72,32 @@ export function saveLocaleCookie(locale: Locale) {
   const secure = typeof location !== "undefined" && location.protocol === "https:" ? "; Secure" : "";
   // biome-ignore lint/suspicious/noDocumentCookie: SSR reads this plain preference cookie.
   document.cookie = `${localeCookie}=${encodeURIComponent(locale)}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
+}
+
+/** Reads the last visited account ID from cookie (isomorphic for SSR and browser). */
+export const readLastAccountId = createIsomorphicFn()
+  .server((): string | undefined => {
+    const request = getRequest();
+    return readCookie(request.headers.get("cookie"), lastAccountCookie) || undefined;
+  })
+  .client((): string | undefined => readCookie(document.cookie, lastAccountCookie) || undefined);
+
+/** Persists the last visited account ID in a cookie for one year. */
+export function saveLastAccountCookie(accountId: string) {
+  if (!accountId || typeof document === "undefined") return;
+  const secure = typeof location !== "undefined" && location.protocol === "https:" ? "; Secure" : "";
+  // biome-ignore lint/suspicious/noDocumentCookie: SSR and client read this plain preference cookie.
+  document.cookie = `${lastAccountCookie}=${encodeURIComponent(accountId)}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
+}
+
+/** Picks the last visited account if still accessible, otherwise falls back to the first account. */
+export function pickActiveAccount<T extends { id: string }>(
+  accounts: readonly T[],
+  lastAccountId?: string,
+): T | undefined {
+  if (lastAccountId) {
+    const found = accounts.find((a) => a.id === lastAccountId);
+    if (found) return found;
+  }
+  return accounts[0];
 }
