@@ -164,13 +164,3 @@ Kumo 默认内置了 Cloudflare 蓝色主色（`--color-kumo-brand`）和橙色�
 2. **键盘导航**：所有交互控件（含上下文切换器、菜单、弹窗、表格操作）均须支持 `Tab` / 方向键到达，并可通过 `Enter` / `Space` / `Escape` 操作。优先使用 Kumo / Base UI 原语，避免手写可点击 `<div>`。
 3. **焦点可见性**：禁止在未提供替代样式的情况下移除焦点轮廓（统一使用 `focus-visible:ring-2 focus-visible:ring-kumo-brand`）。
 4. **语义地标与标签**：合理使用 `<header>`、`<nav>`、`<main>`、`<section>`；纯图标按钮必须提供 `aria-label`；每个表单控件必须通过 `<Field>` 或 `htmlFor` 关联 `<label>`。
-
----
-
-## 7. 本地开发与验证
-
-- **基础依赖服务**通过 Docker Compose 启动（`docker compose -f deploy/compose/compose.yaml up -d`）；`cared-server` 与 `cared-web` 置于 `--profile app` 下，开发时默认不启容器。
-- **前端开发**直接在宿主机运行 Vite HMR（`pnpm --filter @cared/web dev`）连接宿主机 `cared-server`，样式、布局与组件改动即时热更新。
-- **提交前自动检查**：
-  - `pnpm nx run-many -p ui,cared-web -t build test lint`（Biome 格式化与静态检查、TypeScript 严格类型检查、Vite 生产与 SSR 构建）。
-  - 确认 `apps/web/src` 与 `libs/ui/src` 中不存在原始 Tailwind 颜色类名与 `dark:` 变体。

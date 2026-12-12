@@ -164,13 +164,3 @@ Every page and component must meet **WCAG 2.1 AA** in both light and dark modes:
 2. **Keyboard Navigation**: every interactive control (including context switchers, menus, dialogs, and table actions) must be reachable via `Tab` / arrow keys and operable via `Enter` / `Space` / `Escape`. Prefer Kumo / Base UI primitives over custom `<div>` click handlers.
 3. **Focus Visibility**: never remove focus outlines without a visible replacement (`focus-visible:ring-2 focus-visible:ring-kumo-brand`).
 4. **Landmarks & Labels**: use semantic `<header>`, `<nav>`, `<main>`, and `<section>` elements; every icon-only button must carry an explicit `aria-label`; every form control must be associated with a `<label>` (via `<Field>` or `htmlFor`).
-
----
-
-## 7. Local Development & Verification
-
-- **Backing services** run via Docker Compose (`docker compose -f deploy/compose/compose.yaml up -d`); `cared-server` and `cared-web` are gated behind `--profile app` so they do not start in containers by default.
-- **Frontend development** runs directly on the host with Vite HMR (`pnpm --filter @cared/web dev`) against a host `cared-server`, enabling instant feedback for theme, layout, and component changes.
-- **Automated checks** before every commit:
-  - `pnpm nx run-many -p ui,cared-web -t build test lint` (Biome formatting/linting, TypeScript strict check, Vite production + SSR build).
-  - Verify zero raw Tailwind color utilities and zero `dark:` classes in `apps/web/src` and `libs/ui/src`.
