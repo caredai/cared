@@ -10,3 +10,44 @@
 
 /* Kumo switches themes on data-mode="dark"; make Tailwind's dark: variant follow it. */
 @custom-variant dark (&:where([data-mode="dark"], [data-mode="dark"] *));
+
+/*
+ * Vercel-style monochrome high-contrast theme overrides on top of Kumo's semantic tokens.
+ * Light mode uses near-black (#171717) primary accents; dark mode inverts them to crisp
+ * near-white (#ededed) while keeping Kumo's semantic status colors (danger/success/warning).
+ */
+@layer base {
+  :root,
+  [data-theme="kumo"] {
+    --color-kumo-brand: oklch(17% 0 0);
+    --color-kumo-brand-hover: oklch(28% 0 0);
+    --text-color-kumo-brand: oklch(14.5% 0 0);
+    --text-color-kumo-link: oklch(20.5% 0 0);
+  }
+
+  :root[data-mode="dark"],
+  [data-mode="dark"]:not([data-theme]),
+  [data-mode="dark"] [data-theme="kumo"],
+  [data-theme="kumo"][data-mode="dark"],
+  [data-theme="kumo"] [data-mode="dark"] {
+    --color-kumo-brand: oklch(95% 0 0);
+    --color-kumo-brand-hover: oklch(86% 0 0);
+    --text-color-kumo-brand: oklch(98.5% 0 0);
+    --text-color-kumo-link: oklch(95% 0 0);
+  }
+}
+
+/*
+ * Kumo's primary Button hardcodes !text-white and mixes --color-kumo-brand with white
+ * for hover/gradient. In dark mode, where --color-kumo-brand is near-white (Vercel style),
+ * invert primary button foreground to dark text and darken hover slightly without touching
+ * destructive buttons (which reference --color-kumo-danger).
+ */
+[data-mode="dark"] button[style*="--color-kumo-brand"],
+[data-mode="dark"] a[style*="--color-kumo-brand"] {
+  color: var(--text-color-kumo-inverse) !important;
+  --kumo-button-emphasis-bg: oklch(86% 0 0) !important;
+  --kumo-button-emphasis-gradient-start: oklch(97% 0 0) !important;
+  --kumo-button-emphasis-gradient-end: oklch(92% 0 0) !important;
+  --kumo-button-emphasis-ring: oklch(100% 0 0 / 0.2) !important;
+}
