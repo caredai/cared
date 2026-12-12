@@ -1,6 +1,6 @@
-import { ColorModeToggle } from "@cared/ui/color-mode";
+import { ThemeSelect } from "@cared/ui/color-mode";
 import { useT } from "@cared/ui/i18n";
-import { LanguageToggle } from "@cared/ui/language-toggle";
+import { LanguageSelect } from "@cared/ui/language-toggle";
 import { CaredLogo } from "@cared/ui/logo";
 import { Badge, LinkButton, Surface } from "@cloudflare/kumo";
 import { ArrowRightIcon, BuildingsIcon, ShieldCheckIcon, UsersThreeIcon } from "@phosphor-icons/react";
@@ -8,10 +8,9 @@ import { Link } from "@tanstack/react-router";
 
 interface HomePageProps {
   authenticated: boolean;
-  userEmail?: string;
 }
 
-export function HomePage({ authenticated, userEmail }: HomePageProps) {
+export function HomePage({ authenticated }: HomePageProps) {
   const t = useT();
 
   return (
@@ -23,17 +22,14 @@ export function HomePage({ authenticated, userEmail }: HomePageProps) {
             <span>Cared</span>
           </Link>
 
-          <div className="flex items-center gap-2 sm:gap-3">
-            <LanguageToggle />
-            <ColorModeToggle />
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <LanguageSelect />
+            <ThemeSelect />
             {authenticated ? (
-              <>
-                {userEmail && <span className="hidden text-xs text-kumo-subtle sm:inline">{userEmail}</span>}
-                <LinkButton href="/" variant="primary" size="sm">
-                  {t("home.openConsole")}
-                  <ArrowRightIcon size={14} />
-                </LinkButton>
-              </>
+              <LinkButton href="/" variant="primary" size="sm">
+                {t("home.dashboard")}
+                <ArrowRightIcon size={14} />
+              </LinkButton>
             ) : (
               <>
                 <LinkButton href="/auth/login" variant="ghost" size="sm">
@@ -58,7 +54,7 @@ export function HomePage({ authenticated, userEmail }: HomePageProps) {
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             {authenticated ? (
               <LinkButton href="/" variant="primary" size="lg">
-                {t("home.goToConsole")}
+                {t("home.dashboard")}
                 <ArrowRightIcon size={16} />
               </LinkButton>
             ) : (
@@ -68,7 +64,7 @@ export function HomePage({ authenticated, userEmail }: HomePageProps) {
                   <ArrowRightIcon size={16} />
                 </LinkButton>
                 <LinkButton href="/auth/login" variant="secondary" size="lg">
-                  {t("home.signInToConsole")}
+                  {t("home.signInToDashboard")}
                 </LinkButton>
               </>
             )}

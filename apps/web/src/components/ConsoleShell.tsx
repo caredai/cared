@@ -1,14 +1,19 @@
 import type { Account } from "@cared/proto/cared/account/v1/account_pb";
 import type { Organization } from "@cared/proto/cared/organization/v1/organization_pb";
-import { ColorModeToggle } from "@cared/ui/color-mode";
-import { useT } from "@cared/ui/i18n";
-import { LanguageToggle } from "@cared/ui/language-toggle";
+import { ThemeButtons, ThemeSelect } from "@cared/ui/color-mode";
+import { useI18n, useT } from "@cared/ui/i18n";
+import { LanguageSelect, LOCALE_NAMES } from "@cared/ui/language-toggle";
 import { CaredLogo } from "@cared/ui/logo";
+import { locales } from "@cared/ui/strings";
 import { Badge, Button, Loader, Popover } from "@cloudflare/kumo";
 import {
   ArrowLeftIcon,
+  BookOpenIcon,
   BuildingsIcon,
   CaretDownIcon,
+  CaretRightIcon,
+  CaretUpDownIcon,
+  CheckIcon,
   ClipboardTextIcon,
   GearSixIcon,
   GlobeIcon,
@@ -16,7 +21,9 @@ import {
   KeyIcon,
   ListIcon,
   PlusIcon,
+  QuestionIcon,
   SignOutIcon,
+  SparkleIcon,
   UserCircleIcon,
   UsersIcon,
   UsersThreeIcon,
@@ -38,6 +45,7 @@ interface ConsoleShellProps {
 
 export function ConsoleShell({ title, description, accountId, organizationId, actions, children }: ConsoleShellProps) {
   const t = useT();
+  const { locale, setLocale } = useI18n();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -55,6 +63,8 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
 
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [langSubmenuOpen, setLangSubmenuOpen] = useState(false);
 
   const isOrgsList = pathname === "/organizations";
   const isProfile = pathname.startsWith("/profile");
@@ -63,7 +73,11 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
   const settingsHref = activeAccount ? `/accounts/${activeAccount.id}/settings` : "/profile";
 
   useEffect(() => {
-    if (pathname) setMobileNavOpen(false);
+    if (pathname) {
+      setMobileNavOpen(false);
+      setAccountMenuOpen(false);
+      setLangSubmenuOpen(false);
+    }
   }, [pathname]);
 
   useEffect(() => {
@@ -91,6 +105,7 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
   }
 
   const handleSignOut = async () => {
+    setAccountMenuOpen(false);
     await authClient.signOut({});
     await queryClient.invalidateQueries({ queryKey: queryKeys.session });
     queryClient.clear();
@@ -103,6 +118,9 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
         ? "bg-kumo-tint font-medium text-kumo-default"
         : "text-kumo-subtle hover:bg-kumo-tint hover:text-kumo-default"
     }`;
+
+  const menuItemClass =
+    "flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-sm text-kumo-default hover:bg-kumo-tint focus-visible:outline-2 focus-visible:outline-kumo-focus";
 
   const renderSidebarNav = () => {
     if (!isSettingsMode) {
@@ -126,7 +144,7 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
           <div>
             <Link to="/" className={navItemClass(false)}>
               <ArrowLeftIcon size={15} />
-              {t("nav.backToConsole")}
+              {t("nav.backToDashboard")}
             </Link>
           </div>
 
@@ -202,7 +220,7 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
         <div>
           <Link to="/" className={navItemClass(false)}>
             <ArrowLeftIcon size={15} />
-            {t("nav.backToConsole")}
+            {t("nav.backToDashboard")}
           </Link>
         </div>
 
@@ -269,21 +287,119 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
 
   const renderSidebarFooter = () => (
     <div className="mt-4 border-t border-kumo-hairline pt-2.5">
-      <Link
-        to={settingsHref}
-        aria-label={t("nav.openSettings")}
-        className={`flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-xs focus-visible:outline-2 focus-visible:outline-kumo-focus ${
-          isSettingsMode
-            ? "bg-kumo-tint text-kumo-default"
-            : "text-kumo-subtle hover:bg-kumo-tint hover:text-kumo-default"
-        }`}
+      <Popover
+        open={accountMenuOpen}
+        onOpenChange={(open) => {
+          setAccountMenuOpen(open);
+          if (!open) setLangSubmenuOpen(false);
+        }}
       >
-        <div className="min-w-0">
-          <div className="truncate font-medium text-kumo-default">{session?.user?.name}</div>
-          <div className="truncate text-kumo-subtle">{session?.user?.email}</div>
-        </div>
-        <GearSixIcon size={15} className="shrink-0 text-kumo-subtle" />
-      </Link>
+        <Popover.Trigger
+          render={
+            <button
+              type="button"
+              aria-label={t("nav.openAccountMenu")}
+              className="flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-2 text-left text-sm font-medium text-kumo-default hover:bg-kumo-tint focus-visible:outline-2 focus-visible:outline-kumo-focus"
+            >
+              <span className="flex min-w-0 items-center gap-2">
+                <UserCircleIcon size={17} className="shrink-0 text-kumo-subtle" />
+                <span className="truncate">{session?.user?.name || session?.user?.email}</span>
+              </span>
+              <CaretUpDownIcon size={14} className="shrink-0 text-kumo-subtle" />
+            </button>
+          }
+        />
+        <Popover.Content side="top" align="start" sideOffset={8} className="w-60 p-1.5">
+          {/* Top identity row with Settings button */}
+          <Link
+            to={settingsHref}
+            onClick={() => setAccountMenuOpen(false)}
+            aria-label={t("nav.openSettings")}
+            className="flex items-center justify-between gap-2 rounded-md px-2.5 py-2 hover:bg-kumo-tint focus-visible:outline-2 focus-visible:outline-kumo-focus"
+          >
+            <div className="min-w-0">
+              <div className="truncate text-sm font-medium text-kumo-default">{session?.user?.name}</div>
+              <div className="truncate text-xs text-kumo-subtle">{session?.user?.email}</div>
+            </div>
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-md text-kumo-subtle">
+              <GearSixIcon size={16} />
+            </span>
+          </Link>
+
+          <div className="my-1.5 border-t border-kumo-hairline" />
+
+          {/* Theme segmented control (System / Light / Dark) */}
+          <div className="flex items-center justify-between gap-2 px-2.5 py-1.5">
+            <span className="text-sm text-kumo-default">{t("nav.theme")}</span>
+            <ThemeButtons />
+          </div>
+
+          {/* Language submenu trigger */}
+          <Popover open={langSubmenuOpen} onOpenChange={setLangSubmenuOpen}>
+            <Popover.Trigger
+              render={
+                <button type="button" className={`${menuItemClass} justify-between`}>
+                  <span className="flex items-center gap-2.5">
+                    <GlobeIcon size={15} className="text-kumo-subtle" />
+                    <span>{t("nav.language")}</span>
+                  </span>
+                  <span className="flex items-center gap-1 text-xs text-kumo-subtle">
+                    <span>{LOCALE_NAMES[locale]}</span>
+                    <CaretRightIcon size={12} />
+                  </span>
+                </button>
+              }
+            />
+            <Popover.Content side="right" align="start" sideOffset={6} className="w-36 p-1">
+              {locales.map((loc) => {
+                const active = locale === loc;
+                return (
+                  <button
+                    key={loc}
+                    type="button"
+                    lang={loc}
+                    onClick={() => {
+                      setLocale?.(loc);
+                      setLangSubmenuOpen(false);
+                      setAccountMenuOpen(false);
+                    }}
+                    className={`flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-sm focus-visible:outline-2 focus-visible:outline-kumo-focus ${
+                      active
+                        ? "bg-kumo-tint font-medium text-kumo-default"
+                        : "text-kumo-subtle hover:bg-kumo-tint hover:text-kumo-default"
+                    }`}
+                  >
+                    <span>{LOCALE_NAMES[loc]}</span>
+                    {active && <CheckIcon size={13} className="text-kumo-brand" />}
+                  </button>
+                );
+              })}
+            </Popover.Content>
+          </Popover>
+
+          {/* Intro -> /home */}
+          <Link to="/home" onClick={() => setAccountMenuOpen(false)} className={menuItemClass}>
+            <SparkleIcon size={15} className="text-kumo-subtle" />
+            <span>{t("nav.intro")}</span>
+          </Link>
+
+          <div className="my-1.5 border-t border-kumo-hairline" />
+
+          {/* Help, Docs, Sign out */}
+          <Link to="/home" hash="help" onClick={() => setAccountMenuOpen(false)} className={menuItemClass}>
+            <QuestionIcon size={15} className="text-kumo-subtle" />
+            <span>{t("nav.help")}</span>
+          </Link>
+          <Link to="/home" hash="docs" onClick={() => setAccountMenuOpen(false)} className={menuItemClass}>
+            <BookOpenIcon size={15} className="text-kumo-subtle" />
+            <span>{t("nav.docs")}</span>
+          </Link>
+          <button type="button" onClick={handleSignOut} className={menuItemClass}>
+            <SignOutIcon size={15} className="text-kumo-subtle" />
+            <span>{t("nav.signOut")}</span>
+          </button>
+        </Popover.Content>
+      </Popover>
     </div>
   );
 
@@ -438,26 +554,16 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
           </Popover>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <Link
-            to="/home"
-            className="hidden items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs text-kumo-subtle hover:bg-kumo-tint hover:text-kumo-default sm:flex"
-          >
-            <GlobeIcon size={14} />
-            {t("nav.website")}
-          </Link>
-          <LanguageToggle />
-          <ColorModeToggle />
-          <Button variant="ghost" size="sm" shape="square" onClick={handleSignOut} aria-label={t("nav.signOut")}>
-            <SignOutIcon size={15} />
-          </Button>
+        <div className="flex shrink-0 items-center gap-1">
+          <LanguageSelect />
+          <ThemeSelect />
         </div>
       </header>
 
       {mobileNavOpen && (
         <div className="fixed inset-x-0 top-13 bottom-0 z-40 flex md:hidden">
           <div className="flex w-64 max-w-[80vw] flex-col justify-between overflow-y-auto border-r border-kumo-hairline bg-kumo-elevated p-3">
-            <nav aria-label="Mobile console navigation" className="space-y-5">
+            <nav aria-label="Mobile dashboard navigation" className="space-y-5">
               {renderSidebarNav()}
             </nav>
             {renderSidebarFooter()}
@@ -473,7 +579,7 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
 
       <div className="flex flex-1">
         <aside className="sticky top-13 hidden h-[calc(100dvh-3.25rem)] w-60 shrink-0 overflow-y-auto border-r border-kumo-hairline bg-kumo-elevated p-3 md:flex md:flex-col md:justify-between">
-          <nav aria-label={isSettingsMode ? "Settings navigation" : "Console navigation"} className="space-y-5">
+          <nav aria-label={isSettingsMode ? "Settings navigation" : "Dashboard navigation"} className="space-y-5">
             {renderSidebarNav()}
           </nav>
           {renderSidebarFooter()}

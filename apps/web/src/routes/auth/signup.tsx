@@ -1,6 +1,6 @@
-import { ColorModeToggle } from "@cared/ui/color-mode";
+import { ThemeSelect } from "@cared/ui/color-mode";
 import { useT } from "@cared/ui/i18n";
-import { LanguageToggle } from "@cared/ui/language-toggle";
+import { LanguageSelect } from "@cared/ui/language-toggle";
 import { CaredLogo } from "@cared/ui/logo";
 import { Banner, Button, Input, Surface } from "@cloudflare/kumo";
 import { useQueryClient } from "@tanstack/react-query";
@@ -45,8 +45,8 @@ function SignUpPage() {
   return (
     <div className="relative flex min-h-dvh flex-col items-center justify-center bg-kumo-canvas px-4 py-12 text-base text-kumo-default">
       <div className="absolute top-4 right-4 flex items-center gap-1.5">
-        <LanguageToggle />
-        <ColorModeToggle />
+        <LanguageSelect />
+        <ThemeSelect />
       </div>
       <Link to="/home" className="mb-6 flex items-center gap-2.5 font-semibold text-kumo-strong">
         <CaredLogo size={28} />

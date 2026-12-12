@@ -1,7 +1,7 @@
 {
   "nav.overview": "概览",
   "nav.organizations": "组织",
-  "nav.backToConsole": "返回控制台",
+  "nav.backToDashboard": "返回控制台",
   "nav.accountSettings": "账户设置",
   "nav.orgSettings": "组织设置",
   "nav.userSettings": "用户设置",
@@ -12,10 +12,13 @@
   "nav.apiTokens": "API 令牌",
   "nav.auditLog": "审计日志",
   "nav.profileAndTokens": "个人资料与 API 令牌",
-  "nav.website": "官网",
+  "nav.intro": "产品介绍",
+  "nav.help": "帮助",
+  "nav.docs": "文档",
   "nav.signOut": "退出登录",
   "nav.openMenu": "打开导航菜单",
   "nav.closeMenu": "关闭导航菜单",
+  "nav.openAccountMenu": "打开账号菜单",
   "nav.openSettings": "打开账户与用户设置",
   "nav.switchContext": "切换账户或组织",
   "nav.standaloneAccounts": "独立账户",
@@ -25,7 +28,9 @@
   "nav.allAccounts": "所有账户",
   "nav.orgBadge": "组织",
   "nav.acctsCount": "{count, plural, other {# 个账户}}",
-  "nav.switchToLight": "切换到浅色模式",
-  "nav.switchToDark": "切换到深色模式",
-  "nav.switchLanguage": "切换语言"
+  "nav.theme": "主题",
+  "nav.themeSystem": "跟随系统",
+  "nav.themeLight": "浅色",
+  "nav.themeDark": "深色",
+  "nav.language": "语言"
 }

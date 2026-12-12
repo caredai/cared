@@ -1,7 +1,7 @@
 {
   "nav.overview": "Overview",
   "nav.organizations": "Organizations",
-  "nav.backToConsole": "Back to console",
+  "nav.backToDashboard": "Back to dashboard",
   "nav.accountSettings": "Account settings",
   "nav.orgSettings": "Organization settings",
   "nav.userSettings": "User settings",
@@ -12,10 +12,13 @@
   "nav.apiTokens": "API tokens",
   "nav.auditLog": "Audit log",
   "nav.profileAndTokens": "Profile & API tokens",
-  "nav.website": "Website",
+  "nav.intro": "Intro",
+  "nav.help": "Help",
+  "nav.docs": "Docs",
   "nav.signOut": "Sign out",
   "nav.openMenu": "Open navigation menu",
   "nav.closeMenu": "Close navigation menu",
+  "nav.openAccountMenu": "Open account menu",
   "nav.openSettings": "Open account and user settings",
   "nav.switchContext": "Switch account or organization",
   "nav.standaloneAccounts": "Standalone accounts",
@@ -25,7 +28,9 @@
   "nav.allAccounts": "All accounts",
   "nav.orgBadge": "Org",
   "nav.acctsCount": "{count, plural, one {# acct} other {# accts}}",
-  "nav.switchToLight": "Switch to light mode",
-  "nav.switchToDark": "Switch to dark mode",
-  "nav.switchLanguage": "Switch language"
+  "nav.theme": "Theme",
+  "nav.themeSystem": "System",
+  "nav.themeLight": "Light",
+  "nav.themeDark": "Dark",
+  "nav.language": "Language"
 }

@@ -6,5 +6,5 @@ export const Route = createFileRoute("/home")({ component: PublicHomeRoute });
 
 function PublicHomeRoute() {
   const { data: session } = useSession();
-  return <HomePage authenticated={Boolean(session?.authenticated)} userEmail={session?.user?.email} />;
+  return <HomePage authenticated={Boolean(session?.authenticated)} />;
 }
