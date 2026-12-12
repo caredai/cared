@@ -81,21 +81,6 @@ function LoginPage() {
           </Button>
         </form>
 
-        <div className="mt-4 border-t border-kumo-line pt-4">
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            className="w-full"
-            onClick={() => {
-              setEmail("demo@cared.dev");
-              setPassword("password123");
-            }}
-          >
-            Fill local demo credentials (demo@cared.dev)
-          </Button>
-        </div>
-
         <p className="mt-5 text-center text-xs text-kumo-subtle">
           New to Cared?{" "}
           <Link to="/auth/signup" className="font-medium text-orange-600 hover:underline dark:text-orange-400">

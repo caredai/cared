@@ -19,7 +19,6 @@ services:
       CARED_SPICEDB_ADDR: "spicedb:50051"
       CARED_SPICEDB_KEY: "dev"
       CARED_KRATOS_PUBLIC_URL: "http://kratos:4433"
-      CARED_SEED_DEMO: "${CARED_SEED_DEMO:-1}"
     ports: ["${CARED_SERVER_PORT:-8180}:8080"]
     depends_on:
       postgres: { condition: service_healthy }

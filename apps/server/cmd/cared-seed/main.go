@@ -1,25 +1,96 @@
-package api
+// Command cared-seed populates local PostgreSQL, Ory Kratos and SpiceDB with
+// sample test data on demand. Run it against a running Compose stack:
+//
+//	go run ./apps/server/cmd/cared-seed
+package main
 
 import (
 	"context"
+	"errors"
+	"flag"
+	"fmt"
 	"log/slog"
+	"os"
 	"time"
 
 	"github.com/caredai/cared/libs/auth"
+	"github.com/caredai/cared/libs/authz"
 	"github.com/caredai/cared/libs/core"
+	"github.com/caredai/cared/libs/store"
 )
 
-// SeedDemo populates a ready-to-explore local dataset (demo@cared.dev / password123)
-// showing both a standalone account and an enterprise organization with child accounts.
-func SeedDemo(ctx context.Context, authSvc *auth.Service, st core.Store) {
-	user, personalAcct, _, err := authSvc.SignUp(ctx, "demo@cared.dev", "password123", "Alex Chen")
+func main() {
+	if err := run(); err != nil {
+		slog.Error("cared-seed", "err", err)
+		os.Exit(1)
+	}
+}
+
+func envOr(key, fallback string) string {
+	if v := os.Getenv(key); v != "" {
+		return v
+	}
+	return fallback
+}
+
+func run() error {
+	var (
+		dsn        = flag.String("database-url", envOr("CARED_DATABASE_URL", "postgres://cared:cared@127.0.0.1:5432/cared?sslmode=disable"), "PostgreSQL DSN")
+		kratosURL  = flag.String("kratos-url", envOr("CARED_KRATOS_PUBLIC_URL", "http://127.0.0.1:4433"), "Ory Kratos public URL (empty to use local passwords)")
+		spicedb    = flag.String("spicedb-addr", envOr("CARED_SPICEDB_ADDR", "127.0.0.1:50051"), "SpiceDB gRPC address (empty to skip)")
+		spicedbKey = flag.String("spicedb-key", envOr("CARED_SPICEDB_KEY", "dev"), "SpiceDB preshared key")
+		email      = flag.String("email", "demo@cared.dev", "Seed user email")
+		password   = flag.String("password", "password123", "Seed user password")
+		name       = flag.String("name", "Alex Chen", "Seed user display name")
+		orgName    = flag.String("org", "Acme Corp", "Seed organization name")
+	)
+	flag.Parse()
+
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+
+	pg, err := store.OpenPostgres(ctx, *dsn)
 	if err != nil {
-		slog.Warn("seed demo user failed", "err", err)
-		return
+		return fmt.Errorf("open postgres: %w", err)
+	}
+	defer pg.Close()
+
+	authSvc := auth.NewService(pg)
+	if *kratosURL != "" {
+		kc := auth.NewKratosClient(*kratosURL)
+		if err := kc.Ready(ctx); err != nil {
+			return fmt.Errorf("kratos not ready: %w", err)
+		}
+		authSvc.WithKratos(kc)
+	}
+
+	if _, err := pg.GetUserByEmail(ctx, *email); err == nil {
+		slog.Info("seed user already exists, skipping creation", "email", *email)
+	} else if !errors.Is(err, core.ErrNotFound) {
+		return err
+	} else {
+		if err := seedDataset(ctx, authSvc, pg, *email, *password, *name, *orgName); err != nil {
+			return err
+		}
+		slog.Info("seeded test data", "email", *email, "org", *orgName)
+	}
+
+	if *spicedb != "" {
+		if _, err := authz.NewSpiceDB(ctx, *spicedb, *spicedbKey, pg); err != nil {
+			return fmt.Errorf("sync spicedb: %w", err)
+		}
+		slog.Info("synced SpiceDB schema and relationships", "addr", *spicedb)
+	}
+	return nil
+}
+
+func seedDataset(ctx context.Context, authSvc *auth.Service, st core.Store, email, password, name, orgName string) error {
+	user, personalAcct, _, err := authSvc.SignUp(ctx, email, password, name)
+	if err != nil {
+		return fmt.Errorf("signup seed user: %w", err)
 	}
 	now := time.Now().UTC()
 
-	// Add a collaborator and a group to the standalone personal account.
 	_ = st.CreateAccountMember(ctx, core.AccountMember{
 		ID:        auth.NewID(),
 		AccountID: personalAcct.ID,
@@ -40,16 +111,17 @@ func SeedDemo(ctx context.Context, authSvc *auth.Service, st core.Store) {
 		CreatedAt:    now,
 	})
 
-	// Create an optional enterprise organization with two child accounts.
 	org := core.Organization{
 		ID:               auth.NewID(),
-		Name:             "Acme Corp",
+		Name:             orgName,
 		Plan:             "enterprise",
 		EnforceTwoFactor: true,
 		VerifiedDomain:   "acme.dev",
 		CreatedAt:        now,
 	}
-	_ = st.CreateOrganization(ctx, org)
+	if err := st.CreateOrganization(ctx, org); err != nil {
+		return err
+	}
 	_ = st.CreateOrganizationMember(ctx, core.OrganizationMember{
 		ID:             auth.NewID(),
 		OrganizationID: org.ID,
@@ -72,7 +144,7 @@ func SeedDemo(ctx context.Context, authSvc *auth.Service, st core.Store) {
 
 	prod := core.Account{
 		ID:               auth.NewID(),
-		Name:             "Acme Production",
+		Name:             orgName + " Production",
 		OrganizationID:   org.ID,
 		Plan:             org.Plan,
 		BillingMode:      core.BillingModeOrganization,
@@ -82,7 +154,7 @@ func SeedDemo(ctx context.Context, authSvc *auth.Service, st core.Store) {
 	}
 	staging := core.Account{
 		ID:               auth.NewID(),
-		Name:             "Acme Staging",
+		Name:             orgName + " Staging",
 		OrganizationID:   org.ID,
 		Plan:             org.Plan,
 		BillingMode:      core.BillingModeOrganization,
@@ -122,4 +194,5 @@ func SeedDemo(ctx context.Context, authSvc *auth.Service, st core.Store) {
 		Target:         prod.Name,
 		CreatedAt:      now,
 	})
+	return nil
 }

@@ -27,6 +27,7 @@ Every Go module also works without Nx: `cd libs/core && go test ./...`.
 * Wrap errors with `%w`; log with `log/slog`; libraries depend on the OpenTelemetry API only. Control-plane metrics never carry high-cardinality labels such as `account_id`, `project_id`, or `deployment_id`.
 * Explicit SQL, no ORM: after changing the Atlas schema in `libs/store`, generate the versioned migration and run `sqlc generate`, committing both. Tests that require external services (PostgreSQL, Kratos, SpiceDB, etc.) are gated behind environment variables so plain `go test ./...` stays runnable anywhere.
 * Local development and integration testing use **Docker Compose** (`deploy/compose/compose.yaml`), never Kubernetes.
+* Never hardcode or auto-run seed/demo data inside server startup code or UI; provide standalone seed tools (e.g. `apps/server/cmd/cared-seed`) so test data can be populated into PostgreSQL, Kratos and SpiceDB on demand.
 
 ## TypeScript Conventions
 

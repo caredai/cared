@@ -27,6 +27,7 @@ pnpm nx run proto:generate                               # 修改 .proto 后重�
 * 错误用 `%w` 包装；日志用 `log/slog`；库只依赖 OpenTelemetry API。控制面 metrics 不得携带 `account_id`、`project_id`、`deployment_id` 等高基数标签。
 * 显式 SQL、不用 ORM：修改 `libs/store` 的 Atlas schema 后，生成版本化迁移并运行 `sqlc generate`，将生成结果一并提交。依赖外部服务（PostgreSQL、Kratos、SpiceDB 等）的测试通过环境变量触发，确保默认 `go test ./...` 在任意环境均可运行。
 * 本地开发与集成测试统一使用 **Docker Compose**（`deploy/compose/compose.yaml`），不使用 Kubernetes。
+* 不要在服务端启动代码或前端界面中写死或自动写入 seed / 演示数据；应编写独立的 seed 工具（如 `apps/server/cmd/cared-seed`），以便随时按需向 PostgreSQL、Kratos、SpiceDB 等填充测试数据。
 
 ## TypeScript 约定
 

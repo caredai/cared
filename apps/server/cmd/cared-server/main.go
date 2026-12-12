@@ -70,14 +70,7 @@ func run() error {
 		slog.Info("connected to Ory Kratos for identity and sessions", "url", kratosURL)
 	}
 
-	// 3. Demo seed (idempotent: skipped if demo@cared.dev already exists).
-	if os.Getenv("CARED_SEED_DEMO") != "0" {
-		if _, err := st.GetUserByEmail(ctx, "demo@cared.dev"); errors.Is(err, core.ErrNotFound) {
-			api.SeedDemo(ctx, authSvc, st)
-		}
-	}
-
-	// 4. Authorization: SpiceDB when CARED_SPICEDB_ADDR is set, else in-memory evaluator.
+	// 3. Authorization: SpiceDB when CARED_SPICEDB_ADDR is set, else in-memory evaluator.
 	var az core.Authorizer
 	if spicedbAddr := strings.TrimSpace(os.Getenv("CARED_SPICEDB_ADDR")); spicedbAddr != "" {
 		spicedbKey := os.Getenv("CARED_SPICEDB_KEY")

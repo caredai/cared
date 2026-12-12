@@ -1,12 +1,5 @@
 import { Badge, Button, Surface } from "@cloudflare/kumo";
-import {
-  ArrowRightIcon,
-  BuildingsIcon,
-  CloudIcon,
-  KeyIcon,
-  ShieldCheckIcon,
-  UsersThreeIcon,
-} from "@phosphor-icons/react";
+import { ArrowRightIcon, BuildingsIcon, CloudIcon, ShieldCheckIcon, UsersThreeIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 
 interface HomePageProps {
@@ -126,27 +119,6 @@ export function HomePage({ authenticated, userEmail }: HomePageProps) {
               resource and permission scopes.
             </p>
           </Surface>
-        </section>
-
-        <section className="mt-16 rounded-xl border border-kumo-line bg-kumo-elevated p-6 sm:p-8">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <div className="flex items-start gap-3">
-              <KeyIcon size={22} className="mt-0.5 shrink-0 text-orange-500" />
-              <div>
-                <h3 className="text-sm font-semibold">Try the local demo workspace</h3>
-                <p className="mt-1 text-sm text-kumo-subtle">
-                  Sign in with <code className="font-mono text-xs">demo@cared.dev</code> /{" "}
-                  <code className="font-mono text-xs">password123</code> or register a fresh user to explore standalone
-                  accounts and organizations.
-                </p>
-              </div>
-            </div>
-            <Link to={authenticated ? "/" : "/auth/login"}>
-              <Button variant="secondary" size="sm">
-                {authenticated ? "Open Console" : "Sign in"}
-              </Button>
-            </Link>
-          </div>
         </section>
       </main>
     </div>
