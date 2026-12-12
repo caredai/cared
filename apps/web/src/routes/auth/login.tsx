@@ -1,6 +1,6 @@
 import { ColorModeToggle } from "@cared/ui/color-mode";
+import { CaredLogo } from "@cared/ui/logo";
 import { Banner, Button, Input, Surface } from "@cloudflare/kumo";
-import { CloudIcon } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { type FormEvent, useEffect, useState } from "react";
@@ -43,10 +43,8 @@ function LoginPage() {
       <div className="absolute top-4 right-4">
         <ColorModeToggle />
       </div>
-      <Link to="/home" className="mb-6 flex items-center gap-2 font-semibold">
-        <span className="flex size-8 items-center justify-center rounded-md bg-kumo-brand text-kumo-inverse">
-          <CloudIcon size={18} weight="fill" />
-        </span>
+      <Link to="/home" className="mb-6 flex items-center gap-2.5 font-semibold text-kumo-strong">
+        <CaredLogo size={28} />
         <span className="text-lg">Cared</span>
       </Link>
 

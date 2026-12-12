@@ -1,13 +1,13 @@
 import type { Account } from "@cared/proto/cared/account/v1/account_pb";
 import type { Organization } from "@cared/proto/cared/organization/v1/organization_pb";
 import { ColorModeToggle } from "@cared/ui/color-mode";
+import { CaredLogo } from "@cared/ui/logo";
 import { Badge, Button, Loader, Popover } from "@cloudflare/kumo";
 import {
   ArrowLeftIcon,
   BuildingsIcon,
   CaretDownIcon,
   ClipboardTextIcon,
-  CloudIcon,
   GearSixIcon,
   GlobeIcon,
   HouseIcon,
@@ -115,10 +115,8 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
           >
             {mobileNavOpen ? <XIcon size={16} /> : <ListIcon size={16} />}
           </Button>
-          <Link to="/" className="flex shrink-0 items-center gap-2 font-semibold">
-            <span className="flex size-7 items-center justify-center rounded-md bg-kumo-brand text-kumo-inverse">
-              <CloudIcon size={16} weight="fill" />
-            </span>
+          <Link to="/" className="flex shrink-0 items-center gap-2 font-semibold text-kumo-strong">
+            <CaredLogo size={24} />
             <span className="hidden sm:inline">Cared</span>
           </Link>
 

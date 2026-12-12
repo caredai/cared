@@ -1,6 +1,7 @@
 import { ColorModeToggle } from "@cared/ui/color-mode";
+import { CaredLogo } from "@cared/ui/logo";
 import { Badge, LinkButton, Surface } from "@cloudflare/kumo";
-import { ArrowRightIcon, BuildingsIcon, CloudIcon, ShieldCheckIcon, UsersThreeIcon } from "@phosphor-icons/react";
+import { ArrowRightIcon, BuildingsIcon, ShieldCheckIcon, UsersThreeIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 
 interface HomePageProps {
@@ -13,10 +14,8 @@ export function HomePage({ authenticated, userEmail }: HomePageProps) {
     <div className="min-h-dvh bg-kumo-canvas text-base text-kumo-default">
       <header className="sticky top-0 z-20 border-b border-kumo-hairline bg-kumo-base">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
-          <Link to="/home" className="flex items-center gap-2 font-semibold">
-            <span className="flex size-7 items-center justify-center rounded-md bg-kumo-brand text-kumo-inverse">
-              <CloudIcon size={16} weight="fill" />
-            </span>
+          <Link to="/home" className="flex items-center gap-2 font-semibold text-kumo-strong">
+            <CaredLogo size={24} />
             <span>Cared</span>
           </Link>
 
