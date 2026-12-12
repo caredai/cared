@@ -77,7 +77,7 @@ export function TokenManager({
 
       {err && <Banner variant="error">{err}</Banner>}
 
-      <Surface className="rounded-xl border border-kumo-hairline px-5 py-4">
+      <Surface className="rounded-xl px-5 py-4">
         <div className="grid gap-1">
           <h2 className="text-base font-semibold">{heading}</h2>
           <p className="text-xs text-kumo-subtle">{subtitle}</p>
@@ -94,6 +94,7 @@ export function TokenManager({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="CI deploy token"
+                className="w-full"
                 required
               />
             </div>
@@ -106,6 +107,7 @@ export function TokenManager({
                 value={resourceScope}
                 onChange={(e) => setResourceScope(e.target.value)}
                 placeholder={defaultResourceScope}
+                className="w-full"
               />
             </div>
             <div>
@@ -118,6 +120,7 @@ export function TokenManager({
                 min={0}
                 value={expireDays}
                 onChange={(e) => setExpireDays(e.target.value)}
+                className="w-full"
               />
             </div>
           </div>
@@ -157,7 +160,7 @@ export function TokenManager({
         </form>
       </Surface>
 
-      <Surface className="overflow-hidden rounded-xl border border-kumo-hairline">
+      <Surface className="overflow-hidden rounded-xl">
         {isLoading ? (
           <div className="px-5 py-4 text-base text-kumo-subtle">Loading tokens…</div>
         ) : tokens.length === 0 ? (

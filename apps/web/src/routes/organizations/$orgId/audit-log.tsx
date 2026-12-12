@@ -31,7 +31,7 @@ function OrganizationAuditLogPage() {
     >
       {error && <Banner variant="error">{errorMessage(error)}</Banner>}
 
-      <Surface className="overflow-hidden rounded-xl border border-kumo-hairline">
+      <Surface className="overflow-hidden rounded-xl">
         {isLoading ? (
           <div className="px-5 py-4 text-base text-kumo-subtle">Loading audit log…</div>
         ) : entries.length === 0 ? (

@@ -93,7 +93,7 @@ function AccountSettingsPage() {
         {savedMsg && <Banner>{savedMsg}</Banner>}
 
         {/* General & security settings */}
-        <Surface className="rounded-xl border border-kumo-hairline px-5 py-4">
+        <Surface className="rounded-xl px-5 py-4">
           <h2 className="text-base font-semibold">General & security</h2>
           <form onSubmit={handleSave} className="mt-4 space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
@@ -101,7 +101,7 @@ function AccountSettingsPage() {
                 <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="a-name">
                   Account name
                 </label>
-                <Input id="a-name" value={name} onChange={(e) => setName(e.target.value)} required />
+                <Input id="a-name" value={name} onChange={(e) => setName(e.target.value)} className="w-full" required />
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="a-tags">
@@ -112,6 +112,7 @@ function AccountSettingsPage() {
                   value={tagsText}
                   onChange={(e) => setTagsText(e.target.value)}
                   placeholder="env=prod, bu=core"
+                  className="w-full"
                 />
               </div>
             </div>
@@ -135,7 +136,7 @@ function AccountSettingsPage() {
         </Surface>
 
         {/* Billing & organization linkage */}
-        <Surface className="rounded-xl border border-kumo-hairline px-5 py-4">
+        <Surface className="rounded-xl px-5 py-4">
           <div className="flex items-start justify-between gap-4">
             <div className="grid gap-1">
               <h2 className="text-base font-semibold">Plan, billing & organization</h2>

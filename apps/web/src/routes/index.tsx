@@ -93,7 +93,7 @@ function ConsoleHome() {
         {err && <Banner variant="error">{err}</Banner>}
 
         {/* Quick create standalone account */}
-        <Surface className="rounded-xl border border-kumo-hairline px-5 py-4">
+        <Surface className="rounded-xl px-5 py-4">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div className="grid gap-1">
               <h2 className="text-base font-semibold">Create a standalone account</h2>
@@ -125,10 +125,7 @@ function ConsoleHome() {
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
             {accounts.map((acct) => (
-              <Surface
-                key={acct.id}
-                className="flex flex-col justify-between rounded-xl border border-kumo-hairline px-5 py-4"
-              >
+              <Surface key={acct.id} className="flex flex-col justify-between rounded-xl px-5 py-4">
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div className="grid gap-1">
@@ -211,7 +208,7 @@ function ConsoleHome() {
 
         {/* Organizations Summary Strip */}
         {organizations.length > 0 && (
-          <Surface className="rounded-xl border border-kumo-hairline px-5 py-4">
+          <Surface className="rounded-xl px-5 py-4">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-base font-semibold">Your organizations</h2>
               <Link

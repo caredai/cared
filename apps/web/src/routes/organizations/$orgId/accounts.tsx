@@ -77,7 +77,7 @@ function OrganizationAccountsPage() {
         {err && <Banner variant="error">{err}</Banner>}
 
         <div className="grid gap-4 lg:grid-cols-2">
-          <Surface className="rounded-xl border border-kumo-hairline px-5 py-4">
+          <Surface className="rounded-xl px-5 py-4">
             <h2 className="text-base font-semibold">Create child account</h2>
             <form onSubmit={handleCreateChild} className="mt-3 space-y-3">
               <Input
@@ -85,6 +85,7 @@ function OrganizationAccountsPage() {
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 placeholder="e.g. Acme EU Production"
+                className="w-full"
                 required
               />
               <Input
@@ -92,6 +93,7 @@ function OrganizationAccountsPage() {
                 value={newTags}
                 onChange={(e) => setNewTags(e.target.value)}
                 placeholder="Tags: env=prod, region=eu"
+                className="w-full"
               />
               <Button type="submit" variant="primary" size="sm" loading={creating}>
                 <PlusIcon size={14} />
@@ -100,7 +102,7 @@ function OrganizationAccountsPage() {
             </form>
           </Surface>
 
-          <Surface className="rounded-xl border border-kumo-hairline px-5 py-4">
+          <Surface className="rounded-xl px-5 py-4">
             <div className="grid gap-1">
               <h2 className="text-base font-semibold">Link existing standalone account</h2>
               <p className="text-xs text-kumo-subtle">
@@ -147,7 +149,7 @@ function OrganizationAccountsPage() {
           </Surface>
         </div>
 
-        <Surface className="overflow-hidden rounded-xl border border-kumo-hairline">
+        <Surface className="overflow-hidden rounded-xl">
           {isLoading ? (
             <div className="px-5 py-4 text-base text-kumo-subtle">Loading child accounts…</div>
           ) : childAccounts.length === 0 ? (

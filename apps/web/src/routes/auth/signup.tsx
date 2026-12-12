@@ -40,7 +40,7 @@ function SignUpPage() {
         <span className="text-lg">Cared</span>
       </Link>
 
-      <Surface className="w-full max-w-md rounded-xl border border-kumo-hairline px-6 py-5">
+      <Surface className="w-full max-w-md rounded-xl px-6 py-5">
         <div className="grid gap-1">
           <h1 className="text-lg font-semibold">Create your Cared account</h1>
           <p className="text-base text-kumo-subtle">
@@ -64,6 +64,7 @@ function SignUpPage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Ada Lovelace"
+              className="w-full"
               required
             />
           </div>
@@ -77,6 +78,7 @@ function SignUpPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="ada@example.com"
+              className="w-full"
               required
             />
           </div>
@@ -91,10 +93,11 @@ function SignUpPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
+              className="w-full"
               required
             />
           </div>
-          <Button type="submit" variant="primary" className="w-full" loading={loading}>
+          <Button type="submit" variant="primary" className="w-full justify-center" loading={loading}>
             Create account
           </Button>
         </form>

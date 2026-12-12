@@ -70,7 +70,7 @@ function AccountGroupsPage() {
       <div className="space-y-6">
         {err && <Banner variant="error">{err}</Banner>}
 
-        <Surface className="rounded-xl border border-kumo-hairline px-5 py-4">
+        <Surface className="rounded-xl px-5 py-4">
           <h2 className="text-base font-semibold">Create account group</h2>
           <form onSubmit={handleCreate} className="mt-4 space-y-4">
             <div className="grid gap-4 sm:grid-cols-3">
@@ -83,6 +83,7 @@ function AccountGroupsPage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Billing Reviewers"
+                  className="w-full"
                   required
                 />
               </div>
@@ -112,6 +113,7 @@ function AccountGroupsPage() {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Optional description"
+                  className="w-full"
                 />
               </div>
             </div>
@@ -125,6 +127,7 @@ function AccountGroupsPage() {
                 value={emailsText}
                 onChange={(e) => setEmailsText(e.target.value)}
                 placeholder="alice@company.com, bob@company.com"
+                className="w-full"
               />
             </div>
 
@@ -135,7 +138,7 @@ function AccountGroupsPage() {
           </form>
         </Surface>
 
-        <Surface className="overflow-hidden rounded-xl border border-kumo-hairline">
+        <Surface className="overflow-hidden rounded-xl">
           {isLoading ? (
             <div className="px-5 py-4 text-base text-kumo-subtle">Loading groups…</div>
           ) : groups.length === 0 ? (

@@ -48,7 +48,7 @@ function OrganizationsIndexPage() {
       <div className="space-y-6">
         {err && <Banner variant="error">{err}</Banner>}
 
-        <Surface className="rounded-xl border border-kumo-hairline px-5 py-4">
+        <Surface className="rounded-xl px-5 py-4">
           <div className="grid gap-1">
             <h2 className="text-base font-semibold">Create an organization</h2>
             <p className="text-xs text-kumo-subtle">
@@ -66,6 +66,7 @@ function OrganizationsIndexPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Acme Corp"
+                className="w-full"
                 required
               />
             </div>
@@ -78,6 +79,7 @@ function OrganizationsIndexPage() {
                 value={verifiedDomain}
                 onChange={(e) => setVerifiedDomain(e.target.value)}
                 placeholder="acme.dev"
+                className="w-full"
               />
             </div>
             <Button type="submit" variant="primary" size="sm" loading={creating}>
@@ -90,7 +92,7 @@ function OrganizationsIndexPage() {
         {isLoading ? (
           <div className="text-base text-kumo-subtle">Loading organizations…</div>
         ) : organizations.length === 0 ? (
-          <Surface className="rounded-xl border border-kumo-hairline p-8">
+          <Surface className="rounded-xl p-8">
             <Empty
               icon={<BuildingsIcon size={28} />}
               title="No organizations"

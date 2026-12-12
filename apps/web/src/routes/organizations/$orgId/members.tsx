@@ -60,7 +60,7 @@ function OrganizationMembersPage() {
       <div className="space-y-6">
         {err && <Banner variant="error">{err}</Banner>}
 
-        <Surface className="rounded-xl border border-kumo-hairline px-5 py-4">
+        <Surface className="rounded-xl px-5 py-4">
           <h2 className="text-base font-semibold">Invite organization member</h2>
           <form onSubmit={handleInvite} className="mt-4 flex flex-wrap items-end gap-3">
             <div className="min-w-60 flex-1">
@@ -73,6 +73,7 @@ function OrganizationMembersPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="security@acme.dev"
+                className="w-full"
                 required
               />
             </div>
@@ -100,7 +101,7 @@ function OrganizationMembersPage() {
           </form>
         </Surface>
 
-        <Surface className="overflow-hidden rounded-xl border border-kumo-hairline">
+        <Surface className="overflow-hidden rounded-xl">
           {isLoading ? (
             <div className="px-5 py-4 text-base text-kumo-subtle">Loading members…</div>
           ) : (

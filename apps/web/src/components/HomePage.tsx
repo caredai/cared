@@ -87,7 +87,7 @@ export function HomePage({ authenticated, userEmail }: HomePageProps) {
         </section>
 
         <section className="mt-20 grid gap-5 md:grid-cols-3">
-          <Surface className="rounded-xl border border-kumo-hairline px-5 py-4">
+          <Surface className="rounded-xl px-5 py-4">
             <div className="grid gap-3">
               <div className="flex size-9 items-center justify-center rounded-lg bg-kumo-tint text-kumo-brand">
                 <UsersThreeIcon size={20} />
@@ -102,7 +102,7 @@ export function HomePage({ authenticated, userEmail }: HomePageProps) {
             </div>
           </Surface>
 
-          <Surface className="rounded-xl border border-kumo-hairline px-5 py-4">
+          <Surface className="rounded-xl px-5 py-4">
             <div className="grid gap-3">
               <div className="flex size-9 items-center justify-center rounded-lg bg-kumo-tint text-kumo-brand">
                 <BuildingsIcon size={20} />
@@ -117,7 +117,7 @@ export function HomePage({ authenticated, userEmail }: HomePageProps) {
             </div>
           </Surface>
 
-          <Surface className="rounded-xl border border-kumo-hairline px-5 py-4">
+          <Surface className="rounded-xl px-5 py-4">
             <div className="grid gap-3">
               <div className="flex size-9 items-center justify-center rounded-lg bg-kumo-tint text-kumo-brand">
                 <ShieldCheckIcon size={20} />

@@ -71,7 +71,7 @@ function OrganizationSettingsPage() {
         {err && <Banner variant="error">{err}</Banner>}
         {savedMsg && <Banner>{savedMsg}</Banner>}
 
-        <Surface className="rounded-xl border border-kumo-hairline px-5 py-4">
+        <Surface className="rounded-xl px-5 py-4">
           <h2 className="text-base font-semibold">General & security guardrails</h2>
           <form onSubmit={handleSave} className="mt-4 space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
@@ -79,7 +79,7 @@ function OrganizationSettingsPage() {
                 <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="os-n">
                   Organization name
                 </label>
-                <Input id="os-n" value={name} onChange={(e) => setName(e.target.value)} required />
+                <Input id="os-n" value={name} onChange={(e) => setName(e.target.value)} className="w-full" required />
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="os-d">
@@ -90,6 +90,7 @@ function OrganizationSettingsPage() {
                   value={verifiedDomain}
                   onChange={(e) => setVerifiedDomain(e.target.value)}
                   placeholder="acme.dev"
+                  className="w-full"
                 />
               </div>
             </div>
@@ -110,7 +111,7 @@ function OrganizationSettingsPage() {
           </form>
         </Surface>
 
-        <Surface className="rounded-xl border border-kumo-hairline px-5 py-4">
+        <Surface className="rounded-xl px-5 py-4">
           <div className="flex items-center justify-between">
             <div className="grid gap-1">
               <h2 className="text-base font-semibold">Consolidated billing</h2>

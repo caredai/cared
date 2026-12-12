@@ -64,7 +64,7 @@ function AccountMembersPage() {
           </Banner>
         )}
 
-        <Surface className="rounded-xl border border-kumo-hairline px-5 py-4">
+        <Surface className="rounded-xl px-5 py-4">
           <div className="grid gap-1">
             <h2 className="text-base font-semibold">Invite member</h2>
             <p className="text-xs text-kumo-subtle">
@@ -83,6 +83,7 @@ function AccountMembersPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="colleague@company.com"
+                className="w-full"
                 required
               />
             </div>
@@ -110,7 +111,7 @@ function AccountMembersPage() {
           </form>
         </Surface>
 
-        <Surface className="overflow-hidden rounded-xl border border-kumo-hairline">
+        <Surface className="overflow-hidden rounded-xl">
           {isLoading ? (
             <div className="px-5 py-4 text-base text-kumo-subtle">Loading members…</div>
           ) : members.length === 0 ? (

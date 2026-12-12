@@ -22,7 +22,7 @@ function ProfilePage() {
       description="Your login identity owns no resources directly and reaches accounts through memberships."
     >
       <div className="space-y-6">
-        <Surface className="rounded-xl border border-kumo-hairline px-5 py-4">
+        <Surface className="rounded-xl px-5 py-4">
           <h2 className="text-base font-semibold">Identity</h2>
           <dl className="mt-3 grid gap-3 text-base sm:grid-cols-3">
             <div>
