@@ -1,4 +1,4 @@
-import { Badge, Banner, Button, Empty, Input, Surface, Table } from "@cloudflare/kumo";
+import { Badge, Banner, Button, Empty, Input, LinkButton, Select, Surface, Table } from "@cloudflare/kumo";
 import { BuildingsIcon, LinkBreakIcon, LinkIcon, PlusIcon } from "@phosphor-icons/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -111,22 +111,24 @@ function OrganizationAccountsPage() {
               </p>
             </div>
             <div className="mt-3 flex items-center gap-2">
-              <select
-                aria-label="Standalone account to link"
-                value={linkId}
-                onChange={(e) => setLinkId(e.target.value)}
-                className="h-9 flex-1 rounded-md border border-kumo-line bg-kumo-base px-2.5 text-base focus-visible:outline-2 focus-visible:outline-kumo-focus"
-              >
-                <option value="">Select standalone account…</option>
-                {standaloneAccounts.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.name}
-                  </option>
-                ))}
-              </select>
+              <div className="min-w-0 flex-1">
+                <Select
+                  aria-label="Standalone account to link"
+                  placeholder="Select standalone account…"
+                  value={linkId || null}
+                  onValueChange={(v) => setLinkId(v ?? "")}
+                  items={standaloneAccounts.map((a) => ({ label: a.name, value: a.id }))}
+                  className="w-full"
+                >
+                  {standaloneAccounts.map((a) => (
+                    <Select.Option key={a.id} value={a.id}>
+                      {a.name}
+                    </Select.Option>
+                  ))}
+                </Select>
+              </div>
               <Button
                 variant="secondary"
-                size="sm"
                 disabled={!linkId}
                 onClick={async () => {
                   setErr(null);
@@ -149,18 +151,16 @@ function OrganizationAccountsPage() {
           </Surface>
         </div>
 
-        <Surface className="overflow-hidden rounded-xl">
-          {isLoading ? (
-            <div className="px-5 py-4 text-base text-kumo-subtle">Loading child accounts…</div>
-          ) : childAccounts.length === 0 ? (
-            <div className="p-8">
-              <Empty
-                icon={<BuildingsIcon size={28} />}
-                title="No child accounts yet"
-                description="Create a child account or link an existing standalone account above."
-              />
-            </div>
-          ) : (
+        {isLoading ? (
+          <Surface className="rounded-xl px-5 py-4 text-base text-kumo-subtle">Loading child accounts…</Surface>
+        ) : childAccounts.length === 0 ? (
+          <Empty
+            icon={<BuildingsIcon size={28} />}
+            title="No child accounts yet"
+            description="Create a child account or link an existing standalone account above."
+          />
+        ) : (
+          <Surface className="overflow-hidden rounded-xl">
             <div className="overflow-x-auto">
               <Table>
                 <Table.Header>
@@ -186,11 +186,15 @@ function OrganizationAccountsPage() {
                       </Table.Cell>
                       <Table.Cell>
                         <div className="flex flex-wrap gap-1">
-                          {Object.entries(a.tags).map(([k, v]) => (
-                            <Badge key={k} variant="outline">
-                              {k}={v}
-                            </Badge>
-                          ))}
+                          {Object.entries(a.tags).length === 0 ? (
+                            <span className="text-xs text-kumo-subtle">—</span>
+                          ) : (
+                            Object.entries(a.tags).map(([k, v]) => (
+                              <Badge key={k} variant="outline">
+                                {k}={v}
+                              </Badge>
+                            ))
+                          )}
                         </div>
                       </Table.Cell>
                       <Table.Cell>
@@ -198,11 +202,9 @@ function OrganizationAccountsPage() {
                       </Table.Cell>
                       <Table.Cell className="text-right">
                         <div className="flex justify-end gap-2">
-                          <Link to="/accounts/$accountId/members" params={{ accountId: a.id }}>
-                            <Button variant="secondary" size="sm">
-                              Open
-                            </Button>
-                          </Link>
+                          <LinkButton href={`/accounts/${a.id}/members`} variant="secondary" size="sm">
+                            Open
+                          </LinkButton>
                           <Button
                             variant="ghost"
                             size="sm"
@@ -229,8 +231,8 @@ function OrganizationAccountsPage() {
                 </Table.Body>
               </Table>
             </div>
-          )}
-        </Surface>
+          </Surface>
+        )}
       </div>
     </ConsoleShell>
   );

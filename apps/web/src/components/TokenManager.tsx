@@ -85,7 +85,7 @@ export function TokenManager({
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           <div className="grid gap-4 sm:grid-cols-3">
-            <div>
+            <div className="sm:col-span-2">
               <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="tok-name">
                 Token name
               </label>
@@ -96,18 +96,6 @@ export function TokenManager({
                 placeholder="CI deploy token"
                 className="w-full"
                 required
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="tok-scope">
-                Resource scope
-              </label>
-              <Input
-                id="tok-scope"
-                value={resourceScope}
-                onChange={(e) => setResourceScope(e.target.value)}
-                placeholder={defaultResourceScope}
-                className="w-full"
               />
             </div>
             <div>
@@ -123,6 +111,19 @@ export function TokenManager({
                 className="w-full"
               />
             </div>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="tok-scope">
+              Resource scope
+            </label>
+            <Input
+              id="tok-scope"
+              value={resourceScope}
+              onChange={(e) => setResourceScope(e.target.value)}
+              placeholder={defaultResourceScope}
+              className="w-full font-mono text-[0.9em]"
+            />
           </div>
 
           <div>
@@ -160,18 +161,16 @@ export function TokenManager({
         </form>
       </Surface>
 
-      <Surface className="overflow-hidden rounded-xl">
-        {isLoading ? (
-          <div className="px-5 py-4 text-base text-kumo-subtle">Loading tokens…</div>
-        ) : tokens.length === 0 ? (
-          <div className="p-8">
-            <Empty
-              icon={<KeyIcon size={28} />}
-              title="No API tokens"
-              description="Create a scoped API token above for CLI or CI/CD automation."
-            />
-          </div>
-        ) : (
+      {isLoading ? (
+        <Surface className="rounded-xl px-5 py-4 text-base text-kumo-subtle">Loading tokens…</Surface>
+      ) : tokens.length === 0 ? (
+        <Empty
+          icon={<KeyIcon size={28} />}
+          title="No API tokens"
+          description="Create a scoped API token above for CLI or CI/CD automation."
+        />
+      ) : (
+        <Surface className="overflow-hidden rounded-xl">
           <div className="overflow-x-auto">
             <Table>
               <Table.Header>
@@ -203,29 +202,31 @@ export function TokenManager({
                     </Table.Cell>
                     <Table.Cell className="text-xs text-kumo-subtle">{formatTimestamp(t.createTime)}</Table.Cell>
                     <Table.Cell className="text-right">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={async () => {
-                          setErr(null);
-                          try {
-                            await onRevoke(t.id);
-                          } catch (e) {
-                            setErr(errorMessage(e));
-                          }
-                        }}
-                      >
-                        <TrashIcon size={14} />
-                        Revoke
-                      </Button>
+                      <div className="flex justify-end">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={async () => {
+                            setErr(null);
+                            try {
+                              await onRevoke(t.id);
+                            } catch (e) {
+                              setErr(errorMessage(e));
+                            }
+                          }}
+                        >
+                          <TrashIcon size={14} />
+                          Revoke
+                        </Button>
+                      </div>
                     </Table.Cell>
                   </Table.Row>
                 ))}
               </Table.Body>
             </Table>
           </div>
-        )}
-      </Surface>
+        </Surface>
+      )}
     </div>
   );
 }

@@ -31,18 +31,16 @@ function AccountAuditLogPage() {
     >
       {error && <Banner variant="error">{errorMessage(error)}</Banner>}
 
-      <Surface className="overflow-hidden rounded-xl">
-        {isLoading ? (
-          <div className="px-5 py-4 text-base text-kumo-subtle">Loading audit log…</div>
-        ) : entries.length === 0 ? (
-          <div className="p-8">
-            <Empty
-              icon={<ClipboardTextIcon size={28} />}
-              title="No audit events yet"
-              description="Mutations performed on this account will appear here."
-            />
-          </div>
-        ) : (
+      {isLoading ? (
+        <Surface className="rounded-xl px-5 py-4 text-base text-kumo-subtle">Loading audit log…</Surface>
+      ) : entries.length === 0 ? (
+        <Empty
+          icon={<ClipboardTextIcon size={28} />}
+          title="No audit events yet"
+          description="Mutations performed on this account will appear here."
+        />
+      ) : (
+        <Surface className="overflow-hidden rounded-xl">
           <div className="overflow-x-auto">
             <Table>
               <Table.Header>
@@ -69,8 +67,8 @@ function AccountAuditLogPage() {
               </Table.Body>
             </Table>
           </div>
-        )}
-      </Surface>
+        </Surface>
+      )}
     </ConsoleShell>
   );
 }

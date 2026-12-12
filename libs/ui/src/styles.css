@@ -47,16 +47,19 @@
 }
 
 /*
- * Kumo's primary Button hardcodes !text-white and mixes --color-kumo-brand with white
- * for hover/gradient. In dark mode, where --color-kumo-brand is near-white (Vercel style),
- * invert primary button foreground to dark text and darken hover slightly without touching
- * destructive buttons (which reference --color-kumo-danger).
+ * Kumo's primary Button hardcodes !text-white (inside @layer utilities) and mixes
+ * --color-kumo-brand with white for hover/gradient. In CSS Cascade Layers, !important
+ * reverses layer precedence (base !important > utilities !important > unlayered !important),
+ * so placing this dark-mode override inside @layer base cleanly beats !text-white without
+ * touching destructive buttons (which reference --color-kumo-danger).
  */
-[data-mode="dark"] button[style*="--color-kumo-brand"],
-[data-mode="dark"] a[style*="--color-kumo-brand"] {
-  color: var(--text-color-kumo-inverse) !important;
-  --kumo-button-emphasis-bg: oklch(86% 0 0) !important;
-  --kumo-button-emphasis-gradient-start: oklch(97% 0 0) !important;
-  --kumo-button-emphasis-gradient-end: oklch(92% 0 0) !important;
-  --kumo-button-emphasis-ring: oklch(100% 0 0 / 0.2) !important;
+@layer base {
+  [data-mode="dark"] button[style*="--color-kumo-brand"],
+  [data-mode="dark"] a[style*="--color-kumo-brand"] {
+    color: var(--text-color-kumo-inverse) !important;
+    --kumo-button-emphasis-bg: oklch(86% 0 0) !important;
+    --kumo-button-emphasis-gradient-start: oklch(97% 0 0) !important;
+    --kumo-button-emphasis-gradient-end: oklch(92% 0 0) !important;
+    --kumo-button-emphasis-ring: oklch(100% 0 0 / 0.2) !important;
+  }
 }

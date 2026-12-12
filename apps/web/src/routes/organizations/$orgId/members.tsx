@@ -1,5 +1,5 @@
 import { OrganizationRole } from "@cared/proto/cared/organization/v1/organization_pb";
-import { Badge, Banner, Button, Input, Surface, Table } from "@cloudflare/kumo";
+import { Badge, Banner, Button, Input, Select, Surface, Table } from "@cloudflare/kumo";
 import { PlusIcon, TrashIcon } from "@phosphor-icons/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
@@ -81,20 +81,23 @@ function OrganizationMembersPage() {
               <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="om-role">
                 Role
               </label>
-              <select
+              <Select
                 id="om-role"
-                value={role}
-                onChange={(e) => setRole(Number(e.target.value) as OrganizationRole)}
-                className="h-9 w-full rounded-md border border-kumo-line bg-kumo-base px-2.5 text-base focus-visible:outline-2 focus-visible:outline-kumo-focus"
+                value={String(role)}
+                onValueChange={(v) => {
+                  if (v) setRole(Number(v) as OrganizationRole);
+                }}
+                items={ORG_ROLE_OPTIONS.map((opt) => ({ label: opt.label, value: String(opt.value) }))}
+                className="w-full"
               >
                 {ORG_ROLE_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
+                  <Select.Option key={opt.value} value={String(opt.value)}>
                     {opt.label}
-                  </option>
+                  </Select.Option>
                 ))}
-              </select>
+              </Select>
             </div>
-            <Button type="submit" variant="primary" size="sm" loading={submitting}>
+            <Button type="submit" variant="primary" loading={submitting}>
               <PlusIcon size={14} />
               Invite
             </Button>
@@ -127,56 +130,65 @@ function OrganizationMembersPage() {
                         <Badge variant={m.status === "active" ? "secondary" : "outline"}>{m.status}</Badge>
                       </Table.Cell>
                       <Table.Cell>
-                        <select
-                          aria-label={`Organization role for ${m.email}`}
-                          value={m.role}
-                          onChange={async (e) => {
-                            setErr(null);
-                            try {
-                              await organizationClient.updateOrganizationMember({
-                                organizationId: orgId,
-                                memberId: m.id,
-                                role: Number(e.target.value) as OrganizationRole,
-                              });
-                              await queryClient.invalidateQueries({
-                                queryKey: queryKeys.organizationMembers(orgId),
-                              });
-                            } catch (err) {
-                              setErr(errorMessage(err));
-                            }
-                          }}
-                          className="h-8 rounded-md border border-kumo-line bg-kumo-base px-2 text-xs focus-visible:outline-2 focus-visible:outline-kumo-focus"
-                        >
-                          {ORG_ROLE_OPTIONS.map((opt) => (
-                            <option key={opt.value} value={opt.value}>
-                              {opt.label}
-                            </option>
-                          ))}
-                        </select>
+                        <div className="w-44">
+                          <Select
+                            aria-label={`Organization role for ${m.email}`}
+                            value={String(m.role)}
+                            onValueChange={async (v) => {
+                              if (!v) return;
+                              setErr(null);
+                              try {
+                                await organizationClient.updateOrganizationMember({
+                                  organizationId: orgId,
+                                  memberId: m.id,
+                                  role: Number(v) as OrganizationRole,
+                                });
+                                await queryClient.invalidateQueries({
+                                  queryKey: queryKeys.organizationMembers(orgId),
+                                });
+                              } catch (err) {
+                                setErr(errorMessage(err));
+                              }
+                            }}
+                            items={ORG_ROLE_OPTIONS.map((opt) => ({
+                              label: opt.label,
+                              value: String(opt.value),
+                            }))}
+                            className="w-full"
+                          >
+                            {ORG_ROLE_OPTIONS.map((opt) => (
+                              <Select.Option key={opt.value} value={String(opt.value)}>
+                                {opt.label}
+                              </Select.Option>
+                            ))}
+                          </Select>
+                        </div>
                       </Table.Cell>
                       <Table.Cell className="text-xs text-kumo-subtle">{formatTimestamp(m.createTime)}</Table.Cell>
                       <Table.Cell className="text-right">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={async () => {
-                            setErr(null);
-                            try {
-                              await organizationClient.removeOrganizationMember({
-                                organizationId: orgId,
-                                memberId: m.id,
-                              });
-                              await queryClient.invalidateQueries({
-                                queryKey: queryKeys.organizationMembers(orgId),
-                              });
-                            } catch (err) {
-                              setErr(errorMessage(err));
-                            }
-                          }}
-                        >
-                          <TrashIcon size={14} />
-                          Remove
-                        </Button>
+                        <div className="flex justify-end">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={async () => {
+                              setErr(null);
+                              try {
+                                await organizationClient.removeOrganizationMember({
+                                  organizationId: orgId,
+                                  memberId: m.id,
+                                });
+                                await queryClient.invalidateQueries({
+                                  queryKey: queryKeys.organizationMembers(orgId),
+                                });
+                              } catch (err) {
+                                setErr(errorMessage(err));
+                              }
+                            }}
+                          >
+                            <TrashIcon size={14} />
+                            Remove
+                          </Button>
+                        </div>
                       </Table.Cell>
                     </Table.Row>
                   ))}

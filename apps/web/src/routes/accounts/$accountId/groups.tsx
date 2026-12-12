@@ -1,5 +1,5 @@
 import { AccountRole } from "@cared/proto/cared/account/v1/account_pb";
-import { Badge, Banner, Button, Empty, Input, Surface } from "@cloudflare/kumo";
+import { Badge, Banner, Button, Empty, Input, Select, Surface } from "@cloudflare/kumo";
 import { PlusIcon, TrashIcon, UsersThreeIcon } from "@phosphor-icons/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
@@ -91,18 +91,21 @@ function AccountGroupsPage() {
                 <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="g-role">
                   Granted role
                 </label>
-                <select
+                <Select
                   id="g-role"
-                  value={role}
-                  onChange={(e) => setRole(Number(e.target.value) as AccountRole)}
-                  className="h-9 w-full rounded-md border border-kumo-line bg-kumo-base px-2.5 text-base focus-visible:outline-2 focus-visible:outline-kumo-focus"
+                  value={String(role)}
+                  onValueChange={(v) => {
+                    if (v) setRole(Number(v) as AccountRole);
+                  }}
+                  items={ACCOUNT_ROLE_OPTIONS.map((opt) => ({ label: opt.label, value: String(opt.value) }))}
+                  className="w-full"
                 >
                   {ACCOUNT_ROLE_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
+                    <Select.Option key={opt.value} value={String(opt.value)}>
                       {opt.label}
-                    </option>
+                    </Select.Option>
                   ))}
-                </select>
+                </Select>
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="g-desc">
@@ -138,18 +141,16 @@ function AccountGroupsPage() {
           </form>
         </Surface>
 
-        <Surface className="overflow-hidden rounded-xl">
-          {isLoading ? (
-            <div className="px-5 py-4 text-base text-kumo-subtle">Loading groups…</div>
-          ) : groups.length === 0 ? (
-            <div className="p-8">
-              <Empty
-                icon={<UsersThreeIcon size={28} />}
-                title="No account user groups"
-                description="Group users together to assign roles consistently inside this account."
-              />
-            </div>
-          ) : (
+        {isLoading ? (
+          <Surface className="rounded-xl px-5 py-4 text-base text-kumo-subtle">Loading groups…</Surface>
+        ) : groups.length === 0 ? (
+          <Empty
+            icon={<UsersThreeIcon size={28} />}
+            title="No account user groups"
+            description="Group users together to assign roles consistently inside this account."
+          />
+        ) : (
+          <Surface className="overflow-hidden rounded-xl">
             <div className="divide-y divide-kumo-hairline">
               {groups.map((g) => (
                 <div key={g.id} className="flex flex-col justify-between gap-3 px-5 py-4 sm:flex-row sm:items-center">
@@ -192,8 +193,8 @@ function AccountGroupsPage() {
                 </div>
               ))}
             </div>
-          )}
-        </Surface>
+          </Surface>
+        )}
       </div>
     </ConsoleShell>
   );

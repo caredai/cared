@@ -1,7 +1,7 @@
-import { Badge, Banner, Button, Empty, Input, Surface } from "@cloudflare/kumo";
+import { Badge, Banner, Button, Empty, Input, LinkButton, Surface } from "@cloudflare/kumo";
 import { ArrowRightIcon, BuildingsIcon, PlusIcon } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { ConsoleShell } from "~/components/ConsoleShell.tsx";
 import { errorMessage, organizationClient, orgRoleLabel, queryKeys, useOrganizations } from "~/lib/clients.ts";
@@ -82,7 +82,7 @@ function OrganizationsIndexPage() {
                 className="w-full"
               />
             </div>
-            <Button type="submit" variant="primary" size="sm" loading={creating}>
+            <Button type="submit" variant="primary" loading={creating}>
               <PlusIcon size={14} />
               Create organization
             </Button>
@@ -92,20 +92,15 @@ function OrganizationsIndexPage() {
         {isLoading ? (
           <div className="text-base text-kumo-subtle">Loading organizations…</div>
         ) : organizations.length === 0 ? (
-          <Surface className="rounded-xl p-8">
-            <Empty
-              icon={<BuildingsIcon size={28} />}
-              title="No organizations"
-              description="Organizations are optional. Create one when you want to govern multiple accounts together."
-            />
-          </Surface>
+          <Empty
+            icon={<BuildingsIcon size={28} />}
+            title="No organizations"
+            description="Organizations are optional. Create one when you want to govern multiple accounts together."
+          />
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
             {organizations.map((org) => (
-              <Surface
-                key={org.id}
-                className="flex flex-col justify-between rounded-xl border border-kumo-hairline px-5 py-4"
-              >
+              <Surface key={org.id} className="flex flex-col justify-between rounded-xl px-5 py-4">
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2">
@@ -126,12 +121,10 @@ function OrganizationsIndexPage() {
                   </div>
                 </div>
                 <div className="mt-4 border-t border-kumo-hairline pt-3">
-                  <Link to="/organizations/$orgId/accounts" params={{ orgId: org.id }}>
-                    <Button variant="secondary" size="sm">
-                      Manage organization
-                      <ArrowRightIcon size={13} />
-                    </Button>
-                  </Link>
+                  <LinkButton href={`/organizations/${org.id}/accounts`} variant="secondary" size="sm">
+                    Manage organization
+                    <ArrowRightIcon size={13} />
+                  </LinkButton>
                 </div>
               </Surface>
             ))}

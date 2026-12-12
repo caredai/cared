@@ -1,5 +1,5 @@
 import { AccountRole } from "@cared/proto/cared/account/v1/account_pb";
-import { Badge, Banner, Button, Empty, Input, Surface, Table } from "@cloudflare/kumo";
+import { Badge, Banner, Button, Empty, Input, Select, Surface, Table } from "@cloudflare/kumo";
 import { PlusIcon, TrashIcon, UsersIcon } from "@phosphor-icons/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
@@ -91,38 +91,39 @@ function AccountMembersPage() {
               <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="m-role">
                 Role
               </label>
-              <select
+              <Select
                 id="m-role"
-                value={role}
-                onChange={(e) => setRole(Number(e.target.value) as AccountRole)}
-                className="h-9 w-full rounded-md border border-kumo-line bg-kumo-base px-2.5 text-base focus-visible:outline-2 focus-visible:outline-kumo-focus"
+                value={String(role)}
+                onValueChange={(v) => {
+                  if (v) setRole(Number(v) as AccountRole);
+                }}
+                items={ACCOUNT_ROLE_OPTIONS.map((opt) => ({ label: opt.label, value: String(opt.value) }))}
+                className="w-full"
               >
                 {ACCOUNT_ROLE_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
+                  <Select.Option key={opt.value} value={String(opt.value)}>
                     {opt.label}
-                  </option>
+                  </Select.Option>
                 ))}
-              </select>
+              </Select>
             </div>
-            <Button type="submit" variant="primary" size="sm" loading={submitting}>
+            <Button type="submit" variant="primary" loading={submitting}>
               <PlusIcon size={14} />
               Invite
             </Button>
           </form>
         </Surface>
 
-        <Surface className="overflow-hidden rounded-xl">
-          {isLoading ? (
-            <div className="px-5 py-4 text-base text-kumo-subtle">Loading members…</div>
-          ) : members.length === 0 ? (
-            <div className="p-8">
-              <Empty
-                icon={<UsersIcon size={28} />}
-                title="No direct members"
-                description="Invite a member above, or manage access through organization roles."
-              />
-            </div>
-          ) : (
+        {isLoading ? (
+          <Surface className="rounded-xl px-5 py-4 text-base text-kumo-subtle">Loading members…</Surface>
+        ) : members.length === 0 ? (
+          <Empty
+            icon={<UsersIcon size={28} />}
+            title="No direct members"
+            description="Invite a member above, or manage access through organization roles."
+          />
+        ) : (
+          <Surface className="overflow-hidden rounded-xl">
             <div className="overflow-x-auto">
               <Table>
                 <Table.Header>
@@ -145,64 +146,73 @@ function AccountMembersPage() {
                         <Badge variant={m.status === "active" ? "secondary" : "outline"}>{m.status}</Badge>
                       </Table.Cell>
                       <Table.Cell>
-                        <select
-                          aria-label={`Role for ${m.email}`}
-                          value={m.role}
-                          onChange={async (e) => {
-                            setErr(null);
-                            try {
-                              await accountClient.updateAccountMember({
-                                accountId,
-                                memberId: m.id,
-                                role: Number(e.target.value) as AccountRole,
-                              });
-                              await queryClient.invalidateQueries({
-                                queryKey: queryKeys.accountMembers(accountId),
-                              });
-                            } catch (err) {
-                              setErr(errorMessage(err));
-                            }
-                          }}
-                          className="h-8 rounded-md border border-kumo-line bg-kumo-base px-2 text-xs focus-visible:outline-2 focus-visible:outline-kumo-focus"
-                        >
-                          {ACCOUNT_ROLE_OPTIONS.map((opt) => (
-                            <option key={opt.value} value={opt.value}>
-                              {opt.label}
-                            </option>
-                          ))}
-                        </select>
+                        <div className="w-40">
+                          <Select
+                            aria-label={`Role for ${m.email}`}
+                            value={String(m.role)}
+                            onValueChange={async (v) => {
+                              if (!v) return;
+                              setErr(null);
+                              try {
+                                await accountClient.updateAccountMember({
+                                  accountId,
+                                  memberId: m.id,
+                                  role: Number(v) as AccountRole,
+                                });
+                                await queryClient.invalidateQueries({
+                                  queryKey: queryKeys.accountMembers(accountId),
+                                });
+                              } catch (err) {
+                                setErr(errorMessage(err));
+                              }
+                            }}
+                            items={ACCOUNT_ROLE_OPTIONS.map((opt) => ({
+                              label: opt.label,
+                              value: String(opt.value),
+                            }))}
+                            className="w-full"
+                          >
+                            {ACCOUNT_ROLE_OPTIONS.map((opt) => (
+                              <Select.Option key={opt.value} value={String(opt.value)}>
+                                {opt.label}
+                              </Select.Option>
+                            ))}
+                          </Select>
+                        </div>
                       </Table.Cell>
                       <Table.Cell className="text-xs text-kumo-subtle">{formatTimestamp(m.createTime)}</Table.Cell>
                       <Table.Cell className="text-right">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={async () => {
-                            setErr(null);
-                            try {
-                              await accountClient.removeAccountMember({
-                                accountId,
-                                memberId: m.id,
-                              });
-                              await queryClient.invalidateQueries({
-                                queryKey: queryKeys.accountMembers(accountId),
-                              });
-                            } catch (err) {
-                              setErr(errorMessage(err));
-                            }
-                          }}
-                        >
-                          <TrashIcon size={14} />
-                          Remove
-                        </Button>
+                        <div className="flex justify-end">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={async () => {
+                              setErr(null);
+                              try {
+                                await accountClient.removeAccountMember({
+                                  accountId,
+                                  memberId: m.id,
+                                });
+                                await queryClient.invalidateQueries({
+                                  queryKey: queryKeys.accountMembers(accountId),
+                                });
+                              } catch (err) {
+                                setErr(errorMessage(err));
+                              }
+                            }}
+                          >
+                            <TrashIcon size={14} />
+                            Remove
+                          </Button>
+                        </div>
                       </Table.Cell>
                     </Table.Row>
                   ))}
                 </Table.Body>
               </Table>
             </div>
-          )}
-        </Surface>
+          </Surface>
+        )}
       </div>
     </ConsoleShell>
   );

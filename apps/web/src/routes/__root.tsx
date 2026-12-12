@@ -1,9 +1,10 @@
 // The document of every page and the providers every page uses.
 import { ColorModeScript } from "@cared/ui/color-mode";
+import { type LinkComponentProps, LinkProvider } from "@cloudflare/kumo";
 import { TransportProvider } from "@connectrpc/connect-query";
 import type { QueryClient } from "@tanstack/react-query";
-import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
-import { type ReactNode, useMemo } from "react";
+import { createRootRouteWithContext, HeadContent, Link, Outlet, Scripts } from "@tanstack/react-router";
+import { forwardRef, type ReactNode, useMemo } from "react";
 import { createTransport } from "~/lib/transport.ts";
 import styles from "~/styles.css?url";
 
@@ -37,11 +38,18 @@ function Document({ children }: { children: ReactNode }) {
   );
 }
 
+const RouterLink = forwardRef<HTMLAnchorElement, LinkComponentProps>(function RouterLink({ href, to, ...props }, ref) {
+  const target = (to ?? href ?? "/") as string;
+  return <Link ref={ref} to={target} {...props} />;
+});
+
 function Root() {
   const transport = useMemo(createTransport, []);
   return (
     <TransportProvider transport={transport}>
-      <Outlet />
+      <LinkProvider component={RouterLink}>
+        <Outlet />
+      </LinkProvider>
     </TransportProvider>
   );
 }

@@ -1,4 +1,5 @@
-import { Badge, Button, Surface } from "@cloudflare/kumo";
+import { ColorModeToggle } from "@cared/ui/color-mode";
+import { Badge, LinkButton, Surface } from "@cloudflare/kumo";
 import { ArrowRightIcon, BuildingsIcon, CloudIcon, ShieldCheckIcon, UsersThreeIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 
@@ -19,29 +20,24 @@ export function HomePage({ authenticated, userEmail }: HomePageProps) {
             <span>Cared</span>
           </Link>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <ColorModeToggle />
             {authenticated ? (
               <>
                 {userEmail && <span className="hidden text-xs text-kumo-subtle sm:inline">{userEmail}</span>}
-                <Link to="/">
-                  <Button variant="primary" size="sm">
-                    Open console
-                    <ArrowRightIcon size={14} />
-                  </Button>
-                </Link>
+                <LinkButton href="/" variant="primary" size="sm">
+                  Open console
+                  <ArrowRightIcon size={14} />
+                </LinkButton>
               </>
             ) : (
               <>
-                <Link to="/auth/login">
-                  <Button variant="ghost" size="sm">
-                    Sign in
-                  </Button>
-                </Link>
-                <Link to="/auth/signup">
-                  <Button variant="primary" size="sm">
-                    Get started
-                  </Button>
-                </Link>
+                <LinkButton href="/auth/login" variant="ghost" size="sm">
+                  Sign in
+                </LinkButton>
+                <LinkButton href="/auth/signup" variant="primary" size="sm">
+                  Get started
+                </LinkButton>
               </>
             )}
           </div>
@@ -62,25 +58,19 @@ export function HomePage({ authenticated, userEmail }: HomePageProps) {
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             {authenticated ? (
-              <Link to="/">
-                <Button variant="primary" size="lg">
-                  Go to console
-                  <ArrowRightIcon size={16} />
-                </Button>
-              </Link>
+              <LinkButton href="/" variant="primary" size="lg">
+                Go to console
+                <ArrowRightIcon size={16} />
+              </LinkButton>
             ) : (
               <>
-                <Link to="/auth/signup">
-                  <Button variant="primary" size="lg">
-                    Create free account
-                    <ArrowRightIcon size={16} />
-                  </Button>
-                </Link>
-                <Link to="/auth/login">
-                  <Button variant="secondary" size="lg">
-                    Sign in to console
-                  </Button>
-                </Link>
+                <LinkButton href="/auth/signup" variant="primary" size="lg">
+                  Create free account
+                  <ArrowRightIcon size={16} />
+                </LinkButton>
+                <LinkButton href="/auth/login" variant="secondary" size="lg">
+                  Sign in to console
+                </LinkButton>
               </>
             )}
           </div>

@@ -1,5 +1,6 @@
 import type { Account } from "@cared/proto/cared/account/v1/account_pb";
 import type { Organization } from "@cared/proto/cared/organization/v1/organization_pb";
+import { ColorModeToggle } from "@cared/ui/color-mode";
 import { Badge, Button, Loader, Popover } from "@cloudflare/kumo";
 import {
   ArrowLeftIcon,
@@ -11,11 +12,13 @@ import {
   GlobeIcon,
   HouseIcon,
   KeyIcon,
+  ListIcon,
   PlusIcon,
   SignOutIcon,
   UserCircleIcon,
   UsersIcon,
   UsersThreeIcon,
+  XIcon,
 } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
@@ -48,6 +51,14 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
   const activeOrg: Organization | undefined = organizations.find((o) => o.id === organizationId);
 
   const [switcherOpen, setSwitcherOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  const isOrgsList = pathname === "/organizations";
+  const isProfile = pathname.startsWith("/profile");
+
+  useEffect(() => {
+    if (pathname) setMobileNavOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     if (!sessionLoading && !isAuthed) {
@@ -91,12 +102,24 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
     <div className="flex min-h-dvh flex-col bg-kumo-canvas text-base text-kumo-default">
       {/* Sticky top bar separated by border per Kumo sticky-borders rule */}
       <header className="sticky top-0 z-30 flex h-13 items-center justify-between border-b border-kumo-hairline bg-kumo-base px-4">
-        <div className="flex items-center gap-3">
-          <Link to="/" className="flex items-center gap-2 font-semibold">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            shape="square"
+            className="md:hidden"
+            onClick={() => setMobileNavOpen((prev) => !prev)}
+            aria-label={mobileNavOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={mobileNavOpen}
+          >
+            {mobileNavOpen ? <XIcon size={16} /> : <ListIcon size={16} />}
+          </Button>
+          <Link to="/" className="flex shrink-0 items-center gap-2 font-semibold">
             <span className="flex size-7 items-center justify-center rounded-md bg-kumo-brand text-kumo-inverse">
               <CloudIcon size={16} weight="fill" />
             </span>
-            <span>Cared</span>
+            <span className="hidden sm:inline">Cared</span>
           </Link>
 
           <span className="text-kumo-line" aria-hidden="true">
@@ -111,15 +134,27 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
                   {activeOrg ? (
                     <>
                       <BuildingsIcon size={15} className="text-kumo-brand" />
-                      <span className="max-w-44 truncate">{activeOrg.name}</span>
+                      <span className="max-w-36 truncate sm:max-w-44">{activeOrg.name}</span>
                       <Badge variant="outline">Org</Badge>
+                    </>
+                  ) : isOrgsList ? (
+                    <>
+                      <BuildingsIcon size={15} className="text-kumo-subtle" />
+                      <span className="max-w-36 truncate sm:max-w-44">Organizations</span>
+                    </>
+                  ) : isProfile ? (
+                    <>
+                      <UserCircleIcon size={15} className="text-kumo-subtle" />
+                      <span className="max-w-36 truncate sm:max-w-44">My profile</span>
                     </>
                   ) : (
                     <>
                       <UsersThreeIcon size={15} className="text-kumo-subtle" />
-                      <span className="max-w-44 truncate">{activeAccount?.name ?? "Select account"}</span>
+                      <span className="max-w-36 truncate sm:max-w-44">{activeAccount?.name ?? "All accounts"}</span>
                       {activeAccount?.organizationName && (
-                        <Badge variant="outline">{activeAccount.organizationName}</Badge>
+                        <Badge variant="outline" className="hidden sm:inline-flex">
+                          {activeAccount.organizationName}
+                        </Badge>
                       )}
                     </>
                   )}
@@ -217,7 +252,7 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
         </div>
 
         {/* Right utility bar */}
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <Link
             to="/home"
             className="hidden items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs text-kumo-subtle hover:bg-kumo-tint hover:text-kumo-default sm:flex"
@@ -227,20 +262,174 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
           </Link>
           <Link
             to="/profile"
-            className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs text-kumo-subtle hover:bg-kumo-tint hover:text-kumo-default"
+            className="flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs text-kumo-subtle hover:bg-kumo-tint hover:text-kumo-default sm:px-2.5"
           >
             <UserCircleIcon size={15} />
-            <span className="hidden sm:inline">{session?.user?.email}</span>
+            <span className="hidden md:inline">{session?.user?.email}</span>
           </Link>
-          <Button variant="ghost" size="sm" onClick={handleSignOut} aria-label="Sign out">
+          <ColorModeToggle />
+          <Button variant="ghost" size="sm" shape="square" onClick={handleSignOut} aria-label="Sign out">
             <SignOutIcon size={15} />
           </Button>
         </div>
       </header>
 
+      {/* Mobile navigation drawer */}
+      {mobileNavOpen && (
+        <div className="fixed inset-x-0 top-13 bottom-0 z-40 flex md:hidden">
+          <div className="flex w-64 max-w-[80vw] flex-col justify-between overflow-y-auto border-r border-kumo-hairline bg-kumo-elevated p-3">
+            <nav aria-label="Mobile console navigation" className="space-y-5">
+              {activeOrg ? (
+                <>
+                  <div>
+                    <Link to="/" className={navItemClass(false)}>
+                      <ArrowLeftIcon size={15} />
+                      All accounts
+                    </Link>
+                  </div>
+                  <div>
+                    <div className="mb-1.5 px-2.5 text-xs font-medium text-kumo-subtle">Organization</div>
+                    <div className="space-y-0.5">
+                      <Link
+                        to="/organizations/$orgId/accounts"
+                        params={{ orgId: activeOrg.id }}
+                        className={navItemClass(pathname === `/organizations/${activeOrg.id}/accounts`)}
+                      >
+                        <BuildingsIcon size={15} />
+                        Accounts
+                      </Link>
+                      <Link
+                        to="/organizations/$orgId/members"
+                        params={{ orgId: activeOrg.id }}
+                        className={navItemClass(pathname === `/organizations/${activeOrg.id}/members`)}
+                      >
+                        <UsersIcon size={15} />
+                        Members
+                      </Link>
+                      <Link
+                        to="/organizations/$orgId/groups"
+                        params={{ orgId: activeOrg.id }}
+                        className={navItemClass(pathname === `/organizations/${activeOrg.id}/groups`)}
+                      >
+                        <UsersThreeIcon size={15} />
+                        User groups
+                      </Link>
+                      <Link
+                        to="/organizations/$orgId/tokens"
+                        params={{ orgId: activeOrg.id }}
+                        className={navItemClass(pathname === `/organizations/${activeOrg.id}/tokens`)}
+                      >
+                        <KeyIcon size={15} />
+                        Organization API tokens
+                      </Link>
+                      <Link
+                        to="/organizations/$orgId/audit-log"
+                        params={{ orgId: activeOrg.id }}
+                        className={navItemClass(pathname === `/organizations/${activeOrg.id}/audit-log`)}
+                      >
+                        <ClipboardTextIcon size={15} />
+                        Audit log
+                      </Link>
+                      <Link
+                        to="/organizations/$orgId/settings"
+                        params={{ orgId: activeOrg.id }}
+                        className={navItemClass(pathname === `/organizations/${activeOrg.id}/settings`)}
+                      >
+                        <GearSixIcon size={15} />
+                        Settings & billing
+                      </Link>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="space-y-0.5">
+                    <Link to="/" className={navItemClass(pathname === "/")}>
+                      <HouseIcon size={15} />
+                      Account home
+                    </Link>
+                  </div>
+                  {activeAccount && (
+                    <div>
+                      <div className="mb-1.5 px-2.5 text-xs font-medium text-kumo-subtle">Manage account</div>
+                      <div className="space-y-0.5">
+                        <Link
+                          to="/accounts/$accountId/members"
+                          params={{ accountId: activeAccount.id }}
+                          className={navItemClass(pathname === `/accounts/${activeAccount.id}/members`)}
+                        >
+                          <UsersIcon size={15} />
+                          Members
+                        </Link>
+                        <Link
+                          to="/accounts/$accountId/groups"
+                          params={{ accountId: activeAccount.id }}
+                          className={navItemClass(pathname === `/accounts/${activeAccount.id}/groups`)}
+                        >
+                          <UsersThreeIcon size={15} />
+                          User groups
+                        </Link>
+                        <Link
+                          to="/accounts/$accountId/tokens"
+                          params={{ accountId: activeAccount.id }}
+                          className={navItemClass(pathname === `/accounts/${activeAccount.id}/tokens`)}
+                        >
+                          <KeyIcon size={15} />
+                          Account API tokens
+                        </Link>
+                        <Link
+                          to="/accounts/$accountId/audit-log"
+                          params={{ accountId: activeAccount.id }}
+                          className={navItemClass(pathname === `/accounts/${activeAccount.id}/audit-log`)}
+                        >
+                          <ClipboardTextIcon size={15} />
+                          Audit log
+                        </Link>
+                        <Link
+                          to="/accounts/$accountId/settings"
+                          params={{ accountId: activeAccount.id }}
+                          className={navItemClass(pathname === `/accounts/${activeAccount.id}/settings`)}
+                        >
+                          <GearSixIcon size={15} />
+                          Settings & billing
+                        </Link>
+                      </div>
+                    </div>
+                  )}
+                  <div>
+                    <div className="mb-1.5 px-2.5 text-xs font-medium text-kumo-subtle">Multi-account</div>
+                    <Link to="/organizations" className={navItemClass(pathname === "/organizations")}>
+                      <BuildingsIcon size={15} />
+                      Organizations
+                    </Link>
+                  </div>
+                  <div>
+                    <div className="mb-1.5 px-2.5 text-xs font-medium text-kumo-subtle">Personal</div>
+                    <Link to="/profile" className={navItemClass(pathname === "/profile")}>
+                      <UserCircleIcon size={15} />
+                      My profile & tokens
+                    </Link>
+                  </div>
+                </>
+              )}
+            </nav>
+            <div className="mt-4 border-t border-kumo-hairline pt-3 text-xs text-kumo-subtle">
+              <div className="truncate font-medium text-kumo-default">{session?.user?.name}</div>
+              <div className="truncate">{session?.user?.email}</div>
+            </div>
+          </div>
+          <button
+            type="button"
+            aria-label="Close navigation menu"
+            className="flex-1 bg-kumo-contrast/25"
+            onClick={() => setMobileNavOpen(false)}
+          />
+        </div>
+      )}
+
       <div className="flex flex-1">
-        {/* Left Sidebar */}
-        <aside className="hidden w-60 shrink-0 border-r border-kumo-hairline bg-kumo-elevated p-3 md:flex md:flex-col md:justify-between">
+        {/* Left Sidebar (sticky to viewport so footer stays visible without clipping) */}
+        <aside className="sticky top-13 hidden h-[calc(100dvh-3.25rem)] w-60 shrink-0 overflow-y-auto border-r border-kumo-hairline bg-kumo-elevated p-3 md:flex md:flex-col md:justify-between">
           <nav aria-label="Console navigation" className="space-y-5">
             {activeOrg ? (
               <>

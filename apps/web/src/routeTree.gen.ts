@@ -15,11 +15,13 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
 import { Route as AuthSignupRouteImport } from './routes/auth/signup'
 import { Route as OrganizationsIndexRouteImport } from './routes/organizations/index'
+import { Route as AccountsAccountIdIndexRouteImport } from './routes/accounts/$accountId/index'
 import { Route as AccountsAccountIdAuditLogRouteImport } from './routes/accounts/$accountId/audit-log'
 import { Route as AccountsAccountIdGroupsRouteImport } from './routes/accounts/$accountId/groups'
 import { Route as AccountsAccountIdMembersRouteImport } from './routes/accounts/$accountId/members'
 import { Route as AccountsAccountIdSettingsRouteImport } from './routes/accounts/$accountId/settings'
 import { Route as AccountsAccountIdTokensRouteImport } from './routes/accounts/$accountId/tokens'
+import { Route as OrganizationsOrgIdIndexRouteImport } from './routes/organizations/$orgId/index'
 import { Route as OrganizationsOrgIdAccountsRouteImport } from './routes/organizations/$orgId/accounts'
 import { Route as OrganizationsOrgIdAuditLogRouteImport } from './routes/organizations/$orgId/audit-log'
 import { Route as OrganizationsOrgIdGroupsRouteImport } from './routes/organizations/$orgId/groups'
@@ -57,6 +59,11 @@ const OrganizationsIndexRoute = OrganizationsIndexRouteImport.update({
   path: '/organizations/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AccountsAccountIdIndexRoute = AccountsAccountIdIndexRouteImport.update({
+  id: '/accounts/$accountId/',
+  path: '/accounts/$accountId/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AccountsAccountIdAuditLogRoute =
   AccountsAccountIdAuditLogRouteImport.update({
     id: '/accounts/$accountId/audit-log',
@@ -83,6 +90,11 @@ const AccountsAccountIdSettingsRoute =
 const AccountsAccountIdTokensRoute = AccountsAccountIdTokensRouteImport.update({
   id: '/accounts/$accountId/tokens',
   path: '/accounts/$accountId/tokens',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrganizationsOrgIdIndexRoute = OrganizationsOrgIdIndexRouteImport.update({
+  id: '/organizations/$orgId/',
+  path: '/organizations/$orgId/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OrganizationsOrgIdAccountsRoute =
@@ -140,6 +152,8 @@ export interface FileRoutesByFullPath {
   '/organizations/$orgId/members': typeof OrganizationsOrgIdMembersRoute
   '/organizations/$orgId/settings': typeof OrganizationsOrgIdSettingsRoute
   '/organizations/$orgId/tokens': typeof OrganizationsOrgIdTokensRoute
+  '/accounts/$accountId/': typeof AccountsAccountIdIndexRoute
+  '/organizations/$orgId/': typeof OrganizationsOrgIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -159,6 +173,8 @@ export interface FileRoutesByTo {
   '/organizations/$orgId/members': typeof OrganizationsOrgIdMembersRoute
   '/organizations/$orgId/settings': typeof OrganizationsOrgIdSettingsRoute
   '/organizations/$orgId/tokens': typeof OrganizationsOrgIdTokensRoute
+  '/accounts/$accountId': typeof AccountsAccountIdIndexRoute
+  '/organizations/$orgId': typeof OrganizationsOrgIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -179,6 +195,8 @@ export interface FileRoutesById {
   '/organizations/$orgId/members': typeof OrganizationsOrgIdMembersRoute
   '/organizations/$orgId/settings': typeof OrganizationsOrgIdSettingsRoute
   '/organizations/$orgId/tokens': typeof OrganizationsOrgIdTokensRoute
+  '/accounts/$accountId/': typeof AccountsAccountIdIndexRoute
+  '/organizations/$orgId/': typeof OrganizationsOrgIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -200,6 +218,8 @@ export interface FileRouteTypes {
     | '/organizations/$orgId/members'
     | '/organizations/$orgId/settings'
     | '/organizations/$orgId/tokens'
+    | '/accounts/$accountId/'
+    | '/organizations/$orgId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -219,6 +239,8 @@ export interface FileRouteTypes {
     | '/organizations/$orgId/members'
     | '/organizations/$orgId/settings'
     | '/organizations/$orgId/tokens'
+    | '/accounts/$accountId'
+    | '/organizations/$orgId'
   id:
     | '__root__'
     | '/'
@@ -238,6 +260,8 @@ export interface FileRouteTypes {
     | '/organizations/$orgId/members'
     | '/organizations/$orgId/settings'
     | '/organizations/$orgId/tokens'
+    | '/accounts/$accountId/'
+    | '/organizations/$orgId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -258,6 +282,8 @@ export interface RootRouteChildren {
   OrganizationsOrgIdMembersRoute: typeof OrganizationsOrgIdMembersRoute
   OrganizationsOrgIdSettingsRoute: typeof OrganizationsOrgIdSettingsRoute
   OrganizationsOrgIdTokensRoute: typeof OrganizationsOrgIdTokensRoute
+  AccountsAccountIdIndexRoute: typeof AccountsAccountIdIndexRoute
+  OrganizationsOrgIdIndexRoute: typeof OrganizationsOrgIdIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -304,6 +330,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrganizationsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/accounts/$accountId/': {
+      id: '/accounts/$accountId/'
+      path: '/accounts/$accountId'
+      fullPath: '/accounts/$accountId/'
+      preLoaderRoute: typeof AccountsAccountIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/accounts/$accountId/audit-log': {
       id: '/accounts/$accountId/audit-log'
       path: '/accounts/$accountId/audit-log'
@@ -337,6 +370,13 @@ declare module '@tanstack/react-router' {
       path: '/accounts/$accountId/tokens'
       fullPath: '/accounts/$accountId/tokens'
       preLoaderRoute: typeof AccountsAccountIdTokensRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/organizations/$orgId/': {
+      id: '/organizations/$orgId/'
+      path: '/organizations/$orgId'
+      fullPath: '/organizations/$orgId/'
+      preLoaderRoute: typeof OrganizationsOrgIdIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/organizations/$orgId/accounts': {
@@ -402,6 +442,8 @@ const rootRouteChildren: RootRouteChildren = {
   OrganizationsOrgIdMembersRoute: OrganizationsOrgIdMembersRoute,
   OrganizationsOrgIdSettingsRoute: OrganizationsOrgIdSettingsRoute,
   OrganizationsOrgIdTokensRoute: OrganizationsOrgIdTokensRoute,
+  AccountsAccountIdIndexRoute: AccountsAccountIdIndexRoute,
+  OrganizationsOrgIdIndexRoute: OrganizationsOrgIdIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

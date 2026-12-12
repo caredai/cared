@@ -1,8 +1,8 @@
 import { BillingMode } from "@cared/proto/cared/account/v1/account_pb";
-import { Badge, Banner, Button, DeleteResource, Input, Surface, Switch } from "@cloudflare/kumo";
+import { Badge, Banner, Button, DeleteResource, Input, LinkButton, Select, Surface, Switch } from "@cloudflare/kumo";
 import { BuildingsIcon, TrashIcon } from "@phosphor-icons/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { type FormEvent, useEffect, useState } from "react";
 import { ConsoleShell } from "~/components/ConsoleShell.tsx";
 import {
@@ -157,12 +157,10 @@ function AccountSettingsPage() {
 
               {account?.billingMode === BillingMode.ORGANIZATION && account.organizationId ? (
                 <div className="flex items-center gap-2">
-                  <Link to="/organizations/$orgId/accounts" params={{ orgId: account.organizationId }}>
-                    <Button variant="secondary" size="sm">
-                      <BuildingsIcon size={14} />
-                      {account.organizationName || "View organization"}
-                    </Button>
-                  </Link>
+                  <LinkButton href={`/organizations/${account.organizationId}/accounts`} variant="secondary" size="sm">
+                    <BuildingsIcon size={14} />
+                    {account.organizationName || "View organization"}
+                  </LinkButton>
                   <Button
                     variant="ghost"
                     size="sm"
@@ -186,23 +184,25 @@ function AccountSettingsPage() {
                   </Button>
                 </div>
               ) : (
-                <div className="flex items-center gap-2">
-                  <select
-                    aria-label="Select organization"
-                    value={linkOrgId}
-                    onChange={(e) => setLinkOrgId(e.target.value)}
-                    className="h-8 rounded-md border border-kumo-line bg-kumo-base px-2 text-xs focus-visible:outline-2 focus-visible:outline-kumo-focus"
-                  >
-                    <option value="">Link to organization…</option>
-                    {organizations.map((o) => (
-                      <option key={o.id} value={o.id}>
-                        {o.name}
-                      </option>
-                    ))}
-                  </select>
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="min-w-52">
+                    <Select
+                      aria-label="Select organization"
+                      placeholder="Link to organization…"
+                      value={linkOrgId || null}
+                      onValueChange={(v) => setLinkOrgId(v ?? "")}
+                      items={organizations.map((o) => ({ label: o.name, value: o.id }))}
+                      className="w-full"
+                    >
+                      {organizations.map((o) => (
+                        <Select.Option key={o.id} value={o.id}>
+                          {o.name}
+                        </Select.Option>
+                      ))}
+                    </Select>
+                  </div>
                   <Button
                     variant="secondary"
-                    size="sm"
                     disabled={!linkOrgId}
                     onClick={async () => {
                       setErr(null);

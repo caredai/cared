@@ -1,5 +1,5 @@
 import { BillingMode } from "@cared/proto/cared/account/v1/account_pb";
-import { Badge, Banner, Button, Input, Loader, Surface } from "@cloudflare/kumo";
+import { Badge, Banner, Button, Input, LinkButton, Loader, Surface } from "@cloudflare/kumo";
 import {
   ArrowRightIcon,
   BuildingsIcon,
@@ -81,12 +81,10 @@ function ConsoleHome() {
       title="Account home"
       description="Select an account to manage members, user groups, API tokens, audit logs, and billing."
       actions={
-        <Link to="/organizations">
-          <Button variant="secondary" size="sm">
-            <BuildingsIcon size={14} />
-            Organizations ({organizations.length})
-          </Button>
-        </Link>
+        <LinkButton href="/organizations" variant="secondary" size="sm">
+          <BuildingsIcon size={14} />
+          Organizations ({organizations.length})
+        </LinkButton>
       }
     >
       <div className="space-y-6">
@@ -102,16 +100,19 @@ function ConsoleHome() {
                 organization later without changing its ID or API paths.
               </p>
             </div>
-            <form onSubmit={handleCreateAccount} className="flex shrink-0 items-center gap-2">
+            <form
+              onSubmit={handleCreateAccount}
+              className="flex w-full flex-col gap-2 sm:w-auto sm:shrink-0 sm:flex-row sm:items-center"
+            >
               <Input
                 aria-label="New account name"
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 placeholder="e.g. Side Project"
-                className="w-52"
+                className="w-full sm:w-52"
                 required
               />
-              <Button type="submit" variant="primary" size="sm" loading={creating}>
+              <Button type="submit" variant="primary" loading={creating} className="w-full justify-center sm:w-auto">
                 <PlusIcon size={14} />
                 Create account
               </Button>
@@ -169,37 +170,27 @@ function ConsoleHome() {
                   )}
                 </div>
 
-                <div className="mt-5 flex flex-wrap gap-2 border-t border-kumo-hairline pt-3.5">
-                  <Link to="/accounts/$accountId/members" params={{ accountId: acct.id }}>
-                    <Button variant="secondary" size="sm">
-                      <UsersIcon size={13} />
-                      Members
-                    </Button>
-                  </Link>
-                  <Link to="/accounts/$accountId/groups" params={{ accountId: acct.id }}>
-                    <Button variant="ghost" size="sm">
-                      <UsersThreeIcon size={13} />
-                      Groups
-                    </Button>
-                  </Link>
-                  <Link to="/accounts/$accountId/tokens" params={{ accountId: acct.id }}>
-                    <Button variant="ghost" size="sm">
-                      <KeyIcon size={13} />
-                      Tokens
-                    </Button>
-                  </Link>
-                  <Link to="/accounts/$accountId/audit-log" params={{ accountId: acct.id }}>
-                    <Button variant="ghost" size="sm">
-                      <ClipboardTextIcon size={13} />
-                      Audit
-                    </Button>
-                  </Link>
-                  <Link to="/accounts/$accountId/settings" params={{ accountId: acct.id }}>
-                    <Button variant="ghost" size="sm">
-                      <GearSixIcon size={13} />
-                      Settings
-                    </Button>
-                  </Link>
+                <div className="mt-5 flex flex-wrap gap-1.5 border-t border-kumo-hairline pt-3.5">
+                  <LinkButton href={`/accounts/${acct.id}/members`} variant="ghost" size="sm">
+                    <UsersIcon size={13} />
+                    Members
+                  </LinkButton>
+                  <LinkButton href={`/accounts/${acct.id}/groups`} variant="ghost" size="sm">
+                    <UsersThreeIcon size={13} />
+                    Groups
+                  </LinkButton>
+                  <LinkButton href={`/accounts/${acct.id}/tokens`} variant="ghost" size="sm">
+                    <KeyIcon size={13} />
+                    Tokens
+                  </LinkButton>
+                  <LinkButton href={`/accounts/${acct.id}/audit-log`} variant="ghost" size="sm">
+                    <ClipboardTextIcon size={13} />
+                    Audit
+                  </LinkButton>
+                  <LinkButton href={`/accounts/${acct.id}/settings`} variant="ghost" size="sm">
+                    <GearSixIcon size={13} />
+                    Settings
+                  </LinkButton>
                 </div>
               </Surface>
             ))}
