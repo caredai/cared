@@ -381,15 +381,11 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
             </Popover.Content>
           </Popover>
 
-          {/* Intro -> /home */}
+          {/* Intro, Help, Docs */}
           <Link to="/home" onClick={() => setAccountMenuOpen(false)} className={menuItemClass}>
             <SparkleIcon size={15} className="text-kumo-subtle" />
             <span>{t("nav.intro")}</span>
           </Link>
-
-          <div className="my-1.5 border-t border-kumo-hairline" />
-
-          {/* Help, Docs, Sign out */}
           <Link to="/home" hash="help" onClick={() => setAccountMenuOpen(false)} className={menuItemClass}>
             <QuestionIcon size={15} className="text-kumo-subtle" />
             <span>{t("nav.help")}</span>
@@ -398,6 +394,9 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
             <BookOpenIcon size={15} className="text-kumo-subtle" />
             <span>{t("nav.docs")}</span>
           </Link>
+
+          <div className="my-1.5 border-t border-kumo-hairline" />
+
           <button type="button" onClick={handleSignOut} className={menuItemClass}>
             <SignOutIcon size={15} className="text-kumo-subtle" />
             <span>{t("nav.signOut")}</span>
