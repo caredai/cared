@@ -9,6 +9,7 @@ Cared 是对标 Cloudflare / Vercel 的应用托管平台：git 推送即部署�
 | 文档 | 内容 |
 | :--- | :--- |
 | [架构](docs/architecture.zh-CN.md) | 原则、技术选型、系统组成、仓库结构、依赖方向、契约约定 |
+| [设计规范](docs/design.zh-CN.md) | 视觉风格、单色语义 Token、排版、布局、组件约定、无障碍标准 |
 | [AGENTS.zh-CN.md](AGENTS.zh-CN.md) | AI 编码代理与贡献者的工作规则 |
 
 ## 快速开始

@@ -9,6 +9,7 @@ Cared is an application hosting platform (PaaS) in the vein of Cloudflare and Ve
 | Document | Contents |
 | :--- | :--- |
 | [Architecture](docs/architecture.md) | Principles, technology choices, system components, repository structure, dependency direction, contract conventions |
+| [Design System](docs/design.md) | Visual identity, monochrome color tokens, typography, layout, component conventions, accessibility |
 | [AGENTS.md](AGENTS.md) | Working rules for AI coding agents and contributors |
 
 ## Quick Start

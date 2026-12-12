@@ -26,7 +26,7 @@ pnpm nx run proto:generate                               # 修改 .proto 后重�
 * 二进制要求 `CGO_ENABLED=0`；agent 通过 API 与可执行文件驱动 containerd 和 gVisor，从不经由 cgo。
 * 错误用 `%w` 包装；日志用 `log/slog`；库只依赖 OpenTelemetry API。控制面 metrics 不得携带 `account_id`、`project_id`、`deployment_id` 等高基数标签。
 * 显式 SQL、不用 ORM：修改 `libs/store` 的 Atlas schema 后，生成版本化迁移并运行 `sqlc generate`，将生成结果一并提交。依赖外部服务（PostgreSQL、Kratos、SpiceDB 等）的测试通过环境变量触发，确保默认 `go test ./...` 在任意环境均可运行。
-* 本地开发与集成测试统一使用 **Docker Compose**（`deploy/compose/compose.yaml`），不使用 Kubernetes。
+* 本地开发与集成测试统一使用 **Docker Compose**（`deploy/compose/compose.yaml`）启动基础依赖服务，不使用 Kubernetes。默认不启动 `cared-server` 与 `cared-web` 容器（置于 `--profile app` 按需启用）；开发期间直接在宿主机运行它们以便快速迭代与热更新。
 * 不要在服务端启动代码或前端界面中写死或自动写入 seed / 演示数据；应编写独立的 seed 工具（如 `apps/server/cmd/cared-seed`），以便随时按需向 PostgreSQL、Kratos、SpiceDB 等填充测试数据。
 
 ## TypeScript 约定
@@ -35,7 +35,7 @@ pnpm nx run proto:generate                               # 修改 .proto 后重�
 * 格式化与 lint 使用 Biome（`pnpm exec biome check --write .`）；类型检查使用 `tsc -p tsconfig.json`。
 * API 调用只经由 `@cared/proto` 生成的类型与 connect-es / connect-query，不手写 fetch。
 * 使用 Kumo（`@cloudflare/kumo`）的组件、语义化 Tailwind token（`bg-kumo-canvas`、`bg-kumo-base`、`bg-kumo-elevated`、`bg-kumo-brand`、`text-kumo-default`、`text-kumo-subtle`、`border-kumo-hairline`、`border-kumo-line` 等）与 Phosphor 图标；Kumo 缺少的组件加入 `libs/ui`（`@cared/ui`），基于 Kumo 的 token 与 `@cloudflare/kumo/primitives` 中的 Base UI 原语实现。
-* 遵守 Kumo 的色彩、可访问性与设计规范（`.agents/skills/kumo-design/SKILL.md`）：禁止使用原始 Tailwind 色值（如 `bg-orange-500`、`text-red-600`）与 `dark:` 变体（语义 token 通过 `data-mode` 与 `light-dark()` 自动适配）；正文用 14px（Kumo 的 `text-base`）、标题句首大写、禁用 `tracking-*`、禁用 `font-bold`、悬停禁用 `transition-colors`、禁止边框与阴影混用（改用 `ring ring-kumo-line`）、卡片采用 `px-5 py-4` 视觉对齐留白、行内等宽字体使用 `text-[0.9em]`、禁止条件渲染弹窗（使用 `open` 属性）。优先使用 Kumo 原生组件（`Popover`、`Table`、`DeleteResource`、`Field`、`Select`）以保障键盘导航与焦点管理。
+* 遵守 Cared 设计规范（[docs/design.zh-CN.md](docs/design.zh-CN.md)）与 Kumo 的色彩、可访问性与设计规范（`.agents/skills/kumo-design/SKILL.md`）：禁止使用原始 Tailwind 色值（如 `bg-orange-500`、`text-red-600`）与 `dark:` 变体（语义 token 通过 `data-mode` 与 `light-dark()` 自动适配）；正文用 14px（Kumo 的 `text-base`）、标题句首大写、禁用 `tracking-*`、禁用 `font-bold`、悬停禁用 `transition-colors`、禁止边框与阴影混用（改用 `ring ring-kumo-line`）、卡片采用 `px-5 py-4` 视觉对齐留白、行内等宽字体使用 `text-[0.9em]`、禁止条件渲染弹窗（使用 `open` 属性）。优先使用 Kumo 原生组件（`Popover`、`Table`、`DeleteResource`、`Field`、`Select`）以保障键盘导航与焦点管理。
 
 ## 契约
 
