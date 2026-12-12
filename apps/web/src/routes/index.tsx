@@ -1,15 +1,6 @@
 import { BillingMode } from "@cared/proto/cared/account/v1/account_pb";
 import { Badge, Banner, Button, Input, LinkButton, Loader, Surface } from "@cloudflare/kumo";
-import {
-  ArrowRightIcon,
-  BuildingsIcon,
-  ClipboardTextIcon,
-  GearSixIcon,
-  KeyIcon,
-  PlusIcon,
-  UsersIcon,
-  UsersThreeIcon,
-} from "@phosphor-icons/react";
+import { ArrowRightIcon, BuildingsIcon, GearSixIcon, PlusIcon } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
@@ -170,26 +161,11 @@ function ConsoleHome() {
                   )}
                 </div>
 
-                <div className="mt-5 flex flex-wrap gap-1.5 border-t border-kumo-hairline pt-3.5">
-                  <LinkButton href={`/accounts/${acct.id}/members`} variant="ghost" size="sm">
-                    <UsersIcon size={13} />
-                    Members
-                  </LinkButton>
-                  <LinkButton href={`/accounts/${acct.id}/groups`} variant="ghost" size="sm">
-                    <UsersThreeIcon size={13} />
-                    Groups
-                  </LinkButton>
-                  <LinkButton href={`/accounts/${acct.id}/tokens`} variant="ghost" size="sm">
-                    <KeyIcon size={13} />
-                    Tokens
-                  </LinkButton>
-                  <LinkButton href={`/accounts/${acct.id}/audit-log`} variant="ghost" size="sm">
-                    <ClipboardTextIcon size={13} />
-                    Audit
-                  </LinkButton>
-                  <LinkButton href={`/accounts/${acct.id}/settings`} variant="ghost" size="sm">
+                <div className="mt-5 flex items-center justify-end border-t border-kumo-hairline pt-3.5">
+                  <LinkButton href={`/accounts/${acct.id}/settings`} variant="secondary" size="sm">
                     <GearSixIcon size={13} />
-                    Settings
+                    Account settings
+                    <ArrowRightIcon size={13} />
                   </LinkButton>
                 </div>
               </Surface>

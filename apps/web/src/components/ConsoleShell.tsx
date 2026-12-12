@@ -55,6 +55,9 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
 
   const isOrgsList = pathname === "/organizations";
   const isProfile = pathname.startsWith("/profile");
+  const isSettingsMode = Boolean(accountId || organizationId) || isProfile || pathname.startsWith("/settings");
+
+  const settingsHref = activeAccount ? `/accounts/${activeAccount.id}/settings` : "/profile";
 
   useEffect(() => {
     if (pathname) setMobileNavOpen(false);
@@ -97,6 +100,189 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
         ? "bg-kumo-tint font-medium text-kumo-default"
         : "text-kumo-subtle hover:bg-kumo-tint hover:text-kumo-default"
     }`;
+
+  const renderSidebarNav = () => {
+    if (!isSettingsMode) {
+      return (
+        <div className="space-y-0.5">
+          <Link to="/" className={navItemClass(pathname === "/")}>
+            <HouseIcon size={15} />
+            Overview
+          </Link>
+          <Link to="/organizations" className={navItemClass(pathname === "/organizations")}>
+            <BuildingsIcon size={15} />
+            Organizations
+          </Link>
+        </div>
+      );
+    }
+
+    if (activeOrg) {
+      return (
+        <>
+          <div>
+            <Link to="/" className={navItemClass(false)}>
+              <ArrowLeftIcon size={15} />
+              Back to console
+            </Link>
+          </div>
+
+          <div>
+            <div className="mb-1.5 px-2.5 text-xs font-medium text-kumo-subtle">Organization settings</div>
+            <div className="space-y-0.5">
+              <Link
+                to="/organizations/$orgId/accounts"
+                params={{ orgId: activeOrg.id }}
+                className={navItemClass(pathname === `/organizations/${activeOrg.id}/accounts`)}
+              >
+                <BuildingsIcon size={15} />
+                Accounts
+              </Link>
+              <Link
+                to="/organizations/$orgId/members"
+                params={{ orgId: activeOrg.id }}
+                className={navItemClass(pathname === `/organizations/${activeOrg.id}/members`)}
+              >
+                <UsersIcon size={15} />
+                Members
+              </Link>
+              <Link
+                to="/organizations/$orgId/groups"
+                params={{ orgId: activeOrg.id }}
+                className={navItemClass(pathname === `/organizations/${activeOrg.id}/groups`)}
+              >
+                <UsersThreeIcon size={15} />
+                User groups
+              </Link>
+              <Link
+                to="/organizations/$orgId/tokens"
+                params={{ orgId: activeOrg.id }}
+                className={navItemClass(pathname === `/organizations/${activeOrg.id}/tokens`)}
+              >
+                <KeyIcon size={15} />
+                API tokens
+              </Link>
+              <Link
+                to="/organizations/$orgId/audit-log"
+                params={{ orgId: activeOrg.id }}
+                className={navItemClass(pathname === `/organizations/${activeOrg.id}/audit-log`)}
+              >
+                <ClipboardTextIcon size={15} />
+                Audit log
+              </Link>
+              <Link
+                to="/organizations/$orgId/settings"
+                params={{ orgId: activeOrg.id }}
+                className={navItemClass(pathname === `/organizations/${activeOrg.id}/settings`)}
+              >
+                <GearSixIcon size={15} />
+                General & billing
+              </Link>
+            </div>
+          </div>
+
+          <div>
+            <div className="mb-1.5 px-2.5 text-xs font-medium text-kumo-subtle">User settings</div>
+            <div className="space-y-0.5">
+              <Link to="/profile" className={navItemClass(isProfile)}>
+                <UserCircleIcon size={15} />
+                Profile & API tokens
+              </Link>
+            </div>
+          </div>
+        </>
+      );
+    }
+
+    return (
+      <>
+        <div>
+          <Link to="/" className={navItemClass(false)}>
+            <ArrowLeftIcon size={15} />
+            Back to console
+          </Link>
+        </div>
+
+        {activeAccount && (
+          <div>
+            <div className="mb-1.5 px-2.5 text-xs font-medium text-kumo-subtle">Account settings</div>
+            <div className="space-y-0.5">
+              <Link
+                to="/accounts/$accountId/settings"
+                params={{ accountId: activeAccount.id }}
+                className={navItemClass(pathname === `/accounts/${activeAccount.id}/settings`)}
+              >
+                <GearSixIcon size={15} />
+                General & billing
+              </Link>
+              <Link
+                to="/accounts/$accountId/members"
+                params={{ accountId: activeAccount.id }}
+                className={navItemClass(pathname === `/accounts/${activeAccount.id}/members`)}
+              >
+                <UsersIcon size={15} />
+                Members
+              </Link>
+              <Link
+                to="/accounts/$accountId/groups"
+                params={{ accountId: activeAccount.id }}
+                className={navItemClass(pathname === `/accounts/${activeAccount.id}/groups`)}
+              >
+                <UsersThreeIcon size={15} />
+                User groups
+              </Link>
+              <Link
+                to="/accounts/$accountId/tokens"
+                params={{ accountId: activeAccount.id }}
+                className={navItemClass(pathname === `/accounts/${activeAccount.id}/tokens`)}
+              >
+                <KeyIcon size={15} />
+                API tokens
+              </Link>
+              <Link
+                to="/accounts/$accountId/audit-log"
+                params={{ accountId: activeAccount.id }}
+                className={navItemClass(pathname === `/accounts/${activeAccount.id}/audit-log`)}
+              >
+                <ClipboardTextIcon size={15} />
+                Audit log
+              </Link>
+            </div>
+          </div>
+        )}
+
+        <div>
+          <div className="mb-1.5 px-2.5 text-xs font-medium text-kumo-subtle">User settings</div>
+          <div className="space-y-0.5">
+            <Link to="/profile" className={navItemClass(isProfile)}>
+              <UserCircleIcon size={15} />
+              Profile & API tokens
+            </Link>
+          </div>
+        </div>
+      </>
+    );
+  };
+
+  const renderSidebarFooter = () => (
+    <div className="mt-4 border-t border-kumo-hairline pt-2.5">
+      <Link
+        to={settingsHref}
+        aria-label="Open account and user settings"
+        className={`flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-xs focus-visible:outline-2 focus-visible:outline-kumo-focus ${
+          isSettingsMode
+            ? "bg-kumo-tint text-kumo-default"
+            : "text-kumo-subtle hover:bg-kumo-tint hover:text-kumo-default"
+        }`}
+      >
+        <div className="min-w-0">
+          <div className="truncate font-medium text-kumo-default">{session?.user?.name}</div>
+          <div className="truncate text-kumo-subtle">{session?.user?.email}</div>
+        </div>
+        <GearSixIcon size={15} className="shrink-0 text-kumo-subtle" />
+      </Link>
+    </div>
+  );
 
   return (
     <div className="flex min-h-dvh flex-col bg-kumo-canvas text-base text-kumo-default">
@@ -143,7 +329,7 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
                   ) : isProfile ? (
                     <>
                       <UserCircleIcon size={15} className="text-kumo-subtle" />
-                      <span className="max-w-36 truncate sm:max-w-44">My profile</span>
+                      <span className="max-w-36 truncate sm:max-w-44">User settings</span>
                     </>
                   ) : (
                     <>
@@ -168,7 +354,7 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
                 standaloneAccounts.map((a) => (
                   <Link
                     key={a.id}
-                    to="/accounts/$accountId/members"
+                    to="/accounts/$accountId/settings"
                     params={{ accountId: a.id }}
                     onClick={() => setSwitcherOpen(false)}
                     className="flex items-center justify-between rounded-md px-2 py-1.5 text-base hover:bg-kumo-tint"
@@ -212,10 +398,10 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
                         {childrenAccts.map((child) => (
                           <Link
                             key={child.id}
-                            to="/accounts/$accountId/members"
+                            to="/accounts/$accountId/settings"
                             params={{ accountId: child.id }}
                             onClick={() => setSwitcherOpen(false)}
-                            className="flex items-center justify-between rounded-md py-1 pl-7 pr-2 text-xs text-kumo-subtle hover:bg-kumo-tint hover:text-kumo-default"
+                            className="flex items-center justify-between rounded-md py-1 pr-2 pl-7 text-xs text-kumo-subtle hover:bg-kumo-tint hover:text-kumo-default"
                           >
                             <span className="truncate">{child.name}</span>
                             <span>{child.plan}</span>
@@ -258,13 +444,6 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
             <GlobeIcon size={14} />
             Website
           </Link>
-          <Link
-            to="/profile"
-            className="flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs text-kumo-subtle hover:bg-kumo-tint hover:text-kumo-default sm:px-2.5"
-          >
-            <UserCircleIcon size={15} />
-            <span className="hidden md:inline">{session?.user?.email}</span>
-          </Link>
           <ColorModeToggle />
           <Button variant="ghost" size="sm" shape="square" onClick={handleSignOut} aria-label="Sign out">
             <SignOutIcon size={15} />
@@ -277,144 +456,9 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
         <div className="fixed inset-x-0 top-13 bottom-0 z-40 flex md:hidden">
           <div className="flex w-64 max-w-[80vw] flex-col justify-between overflow-y-auto border-r border-kumo-hairline bg-kumo-elevated p-3">
             <nav aria-label="Mobile console navigation" className="space-y-5">
-              {activeOrg ? (
-                <>
-                  <div>
-                    <Link to="/" className={navItemClass(false)}>
-                      <ArrowLeftIcon size={15} />
-                      All accounts
-                    </Link>
-                  </div>
-                  <div>
-                    <div className="mb-1.5 px-2.5 text-xs font-medium text-kumo-subtle">Organization</div>
-                    <div className="space-y-0.5">
-                      <Link
-                        to="/organizations/$orgId/accounts"
-                        params={{ orgId: activeOrg.id }}
-                        className={navItemClass(pathname === `/organizations/${activeOrg.id}/accounts`)}
-                      >
-                        <BuildingsIcon size={15} />
-                        Accounts
-                      </Link>
-                      <Link
-                        to="/organizations/$orgId/members"
-                        params={{ orgId: activeOrg.id }}
-                        className={navItemClass(pathname === `/organizations/${activeOrg.id}/members`)}
-                      >
-                        <UsersIcon size={15} />
-                        Members
-                      </Link>
-                      <Link
-                        to="/organizations/$orgId/groups"
-                        params={{ orgId: activeOrg.id }}
-                        className={navItemClass(pathname === `/organizations/${activeOrg.id}/groups`)}
-                      >
-                        <UsersThreeIcon size={15} />
-                        User groups
-                      </Link>
-                      <Link
-                        to="/organizations/$orgId/tokens"
-                        params={{ orgId: activeOrg.id }}
-                        className={navItemClass(pathname === `/organizations/${activeOrg.id}/tokens`)}
-                      >
-                        <KeyIcon size={15} />
-                        Organization API tokens
-                      </Link>
-                      <Link
-                        to="/organizations/$orgId/audit-log"
-                        params={{ orgId: activeOrg.id }}
-                        className={navItemClass(pathname === `/organizations/${activeOrg.id}/audit-log`)}
-                      >
-                        <ClipboardTextIcon size={15} />
-                        Audit log
-                      </Link>
-                      <Link
-                        to="/organizations/$orgId/settings"
-                        params={{ orgId: activeOrg.id }}
-                        className={navItemClass(pathname === `/organizations/${activeOrg.id}/settings`)}
-                      >
-                        <GearSixIcon size={15} />
-                        Settings & billing
-                      </Link>
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="space-y-0.5">
-                    <Link to="/" className={navItemClass(pathname === "/")}>
-                      <HouseIcon size={15} />
-                      Account home
-                    </Link>
-                  </div>
-                  {activeAccount && (
-                    <div>
-                      <div className="mb-1.5 px-2.5 text-xs font-medium text-kumo-subtle">Manage account</div>
-                      <div className="space-y-0.5">
-                        <Link
-                          to="/accounts/$accountId/members"
-                          params={{ accountId: activeAccount.id }}
-                          className={navItemClass(pathname === `/accounts/${activeAccount.id}/members`)}
-                        >
-                          <UsersIcon size={15} />
-                          Members
-                        </Link>
-                        <Link
-                          to="/accounts/$accountId/groups"
-                          params={{ accountId: activeAccount.id }}
-                          className={navItemClass(pathname === `/accounts/${activeAccount.id}/groups`)}
-                        >
-                          <UsersThreeIcon size={15} />
-                          User groups
-                        </Link>
-                        <Link
-                          to="/accounts/$accountId/tokens"
-                          params={{ accountId: activeAccount.id }}
-                          className={navItemClass(pathname === `/accounts/${activeAccount.id}/tokens`)}
-                        >
-                          <KeyIcon size={15} />
-                          Account API tokens
-                        </Link>
-                        <Link
-                          to="/accounts/$accountId/audit-log"
-                          params={{ accountId: activeAccount.id }}
-                          className={navItemClass(pathname === `/accounts/${activeAccount.id}/audit-log`)}
-                        >
-                          <ClipboardTextIcon size={15} />
-                          Audit log
-                        </Link>
-                        <Link
-                          to="/accounts/$accountId/settings"
-                          params={{ accountId: activeAccount.id }}
-                          className={navItemClass(pathname === `/accounts/${activeAccount.id}/settings`)}
-                        >
-                          <GearSixIcon size={15} />
-                          Settings & billing
-                        </Link>
-                      </div>
-                    </div>
-                  )}
-                  <div>
-                    <div className="mb-1.5 px-2.5 text-xs font-medium text-kumo-subtle">Multi-account</div>
-                    <Link to="/organizations" className={navItemClass(pathname === "/organizations")}>
-                      <BuildingsIcon size={15} />
-                      Organizations
-                    </Link>
-                  </div>
-                  <div>
-                    <div className="mb-1.5 px-2.5 text-xs font-medium text-kumo-subtle">Personal</div>
-                    <Link to="/profile" className={navItemClass(pathname === "/profile")}>
-                      <UserCircleIcon size={15} />
-                      My profile & tokens
-                    </Link>
-                  </div>
-                </>
-              )}
+              {renderSidebarNav()}
             </nav>
-            <div className="mt-4 border-t border-kumo-hairline pt-3 text-xs text-kumo-subtle">
-              <div className="truncate font-medium text-kumo-default">{session?.user?.name}</div>
-              <div className="truncate">{session?.user?.email}</div>
-            </div>
+            {renderSidebarFooter()}
           </div>
           <button
             type="button"
@@ -426,151 +470,12 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
       )}
 
       <div className="flex flex-1">
-        {/* Left Sidebar (sticky to viewport so footer stays visible without clipping) */}
+        {/* Left Sidebar (sticky to viewport so account/settings entry stays visible) */}
         <aside className="sticky top-13 hidden h-[calc(100dvh-3.25rem)] w-60 shrink-0 overflow-y-auto border-r border-kumo-hairline bg-kumo-elevated p-3 md:flex md:flex-col md:justify-between">
-          <nav aria-label="Console navigation" className="space-y-5">
-            {activeOrg ? (
-              <>
-                <div>
-                  <Link to="/" className={navItemClass(false)}>
-                    <ArrowLeftIcon size={15} />
-                    All accounts
-                  </Link>
-                </div>
-                <div>
-                  <div className="mb-1.5 px-2.5 text-xs font-medium text-kumo-subtle">Organization</div>
-                  <div className="space-y-0.5">
-                    <Link
-                      to="/organizations/$orgId/accounts"
-                      params={{ orgId: activeOrg.id }}
-                      className={navItemClass(pathname === `/organizations/${activeOrg.id}/accounts`)}
-                    >
-                      <BuildingsIcon size={15} />
-                      Accounts
-                    </Link>
-                    <Link
-                      to="/organizations/$orgId/members"
-                      params={{ orgId: activeOrg.id }}
-                      className={navItemClass(pathname === `/organizations/${activeOrg.id}/members`)}
-                    >
-                      <UsersIcon size={15} />
-                      Members
-                    </Link>
-                    <Link
-                      to="/organizations/$orgId/groups"
-                      params={{ orgId: activeOrg.id }}
-                      className={navItemClass(pathname === `/organizations/${activeOrg.id}/groups`)}
-                    >
-                      <UsersThreeIcon size={15} />
-                      User groups
-                    </Link>
-                    <Link
-                      to="/organizations/$orgId/tokens"
-                      params={{ orgId: activeOrg.id }}
-                      className={navItemClass(pathname === `/organizations/${activeOrg.id}/tokens`)}
-                    >
-                      <KeyIcon size={15} />
-                      Organization API tokens
-                    </Link>
-                    <Link
-                      to="/organizations/$orgId/audit-log"
-                      params={{ orgId: activeOrg.id }}
-                      className={navItemClass(pathname === `/organizations/${activeOrg.id}/audit-log`)}
-                    >
-                      <ClipboardTextIcon size={15} />
-                      Audit log
-                    </Link>
-                    <Link
-                      to="/organizations/$orgId/settings"
-                      params={{ orgId: activeOrg.id }}
-                      className={navItemClass(pathname === `/organizations/${activeOrg.id}/settings`)}
-                    >
-                      <GearSixIcon size={15} />
-                      Settings & billing
-                    </Link>
-                  </div>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="space-y-0.5">
-                  <Link to="/" className={navItemClass(pathname === "/")}>
-                    <HouseIcon size={15} />
-                    Account home
-                  </Link>
-                </div>
-
-                {activeAccount && (
-                  <div>
-                    <div className="mb-1.5 px-2.5 text-xs font-medium text-kumo-subtle">Manage account</div>
-                    <div className="space-y-0.5">
-                      <Link
-                        to="/accounts/$accountId/members"
-                        params={{ accountId: activeAccount.id }}
-                        className={navItemClass(pathname === `/accounts/${activeAccount.id}/members`)}
-                      >
-                        <UsersIcon size={15} />
-                        Members
-                      </Link>
-                      <Link
-                        to="/accounts/$accountId/groups"
-                        params={{ accountId: activeAccount.id }}
-                        className={navItemClass(pathname === `/accounts/${activeAccount.id}/groups`)}
-                      >
-                        <UsersThreeIcon size={15} />
-                        User groups
-                      </Link>
-                      <Link
-                        to="/accounts/$accountId/tokens"
-                        params={{ accountId: activeAccount.id }}
-                        className={navItemClass(pathname === `/accounts/${activeAccount.id}/tokens`)}
-                      >
-                        <KeyIcon size={15} />
-                        Account API tokens
-                      </Link>
-                      <Link
-                        to="/accounts/$accountId/audit-log"
-                        params={{ accountId: activeAccount.id }}
-                        className={navItemClass(pathname === `/accounts/${activeAccount.id}/audit-log`)}
-                      >
-                        <ClipboardTextIcon size={15} />
-                        Audit log
-                      </Link>
-                      <Link
-                        to="/accounts/$accountId/settings"
-                        params={{ accountId: activeAccount.id }}
-                        className={navItemClass(pathname === `/accounts/${activeAccount.id}/settings`)}
-                      >
-                        <GearSixIcon size={15} />
-                        Settings & billing
-                      </Link>
-                    </div>
-                  </div>
-                )}
-
-                <div>
-                  <div className="mb-1.5 px-2.5 text-xs font-medium text-kumo-subtle">Multi-account</div>
-                  <Link to="/organizations" className={navItemClass(pathname === "/organizations")}>
-                    <BuildingsIcon size={15} />
-                    Organizations
-                  </Link>
-                </div>
-
-                <div>
-                  <div className="mb-1.5 px-2.5 text-xs font-medium text-kumo-subtle">Personal</div>
-                  <Link to="/profile" className={navItemClass(pathname === "/profile")}>
-                    <UserCircleIcon size={15} />
-                    My profile & tokens
-                  </Link>
-                </div>
-              </>
-            )}
+          <nav aria-label={isSettingsMode ? "Settings navigation" : "Console navigation"} className="space-y-5">
+            {renderSidebarNav()}
           </nav>
-
-          <div className="border-t border-kumo-hairline pt-3 text-xs text-kumo-subtle">
-            <div className="truncate font-medium text-kumo-default">{session?.user?.name}</div>
-            <div className="truncate">{session?.user?.email}</div>
-          </div>
+          {renderSidebarFooter()}
         </aside>
 
         {/* Main Workspace Content */}

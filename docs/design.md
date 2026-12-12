@@ -130,8 +130,9 @@ The console (`ConsoleShell`) reflects Cared's resource model defined in [Archite
 
 **Navigation rules:**
 
-- The top header contains the Cared brand mark, the **Context Switcher** (`Popover` listing Standalone Accounts and Organizations), theme toggle, and user menu.
-- The left sidebar adapts automatically to the active scope (Overview, Account, Organization, or Profile) so users always know which tenant boundary they are operating in.
+- The top header contains the Cared brand mark, the **Context Switcher** (`Popover` listing Standalone Accounts and Organizations), website link, theme toggle, and sign-out action.
+- The **Main Console Sidebar** (on `/` and `/organizations`) stays uncluttered and workspace-focused, keeping account/user administration out of the console homepage.
+- Clicking the **bottom-left account card** in the sidebar (or navigating to `/settings`, `/accounts/$accountId/*`, `/organizations/$orgId/*`, or `/profile`) enters the **Settings layout**, whose left sidebar provides a `← Back to console` link alongside two top-level menu groups: **Account settings** (or **Organization settings** when in org scope) and **User settings**.
 
 ---
 

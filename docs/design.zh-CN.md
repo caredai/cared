@@ -130,8 +130,9 @@ Kumo 默认内置了 Cloudflare 蓝色主色（`--color-kumo-brand`）和橙色�
 
 **导航规则：**
 
-- 顶部栏包含 Cared 品牌标识、**上下文切换器**（`Popover`，列出独立 Accounts 与 Organizations）、明暗模式切换和用户菜单。
-- 左侧边栏随当前作用域（总览、Account、Organization、Profile）自动切换，确保用户始终清楚当前所处的租户边界。
+- 顶部栏包含 Cared 品牌标识、**上下文切换器**（`Popover`，列出独立 Accounts 与 Organizations）、官网入口、明暗模式切换与登出按钮。
+- **主控制台左侧边栏**（`/` 与 `/organizations`）保持克制，聚焦工作区总览与业务入口，不将账号/用户设置项堆放在控制台主页。
+- 点击侧边栏**左下角的账号卡片**（或访问 `/settings`、`/accounts/$accountId/*`、`/organizations/$orgId/*`、`/profile`）进入**设置路由视图**，其左侧导航栏提供 `← Back to console` 返回入口，以及**账户设置（Account settings）**（处于组织作用域时为 **Organization settings**）与**用户设置（User settings）**两大菜单组。
 
 ---
 
