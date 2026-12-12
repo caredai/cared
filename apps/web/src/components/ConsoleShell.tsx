@@ -20,6 +20,7 @@ import {
   HouseIcon,
   KeyIcon,
   ListIcon,
+  PaletteIcon,
   PlusIcon,
   QuestionIcon,
   SignOutIcon,
@@ -330,7 +331,10 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
 
           {/* Theme segmented control (System / Light / Dark) */}
           <div className="flex items-center justify-between gap-2 px-2.5 py-1.5">
-            <span className="text-sm text-kumo-default">{t("nav.theme")}</span>
+            <span className="flex items-center gap-2.5 text-sm text-kumo-default">
+              <PaletteIcon size={15} className="text-kumo-subtle" />
+              <span>{t("nav.theme")}</span>
+            </span>
             <ThemeButtons />
           </div>
 
