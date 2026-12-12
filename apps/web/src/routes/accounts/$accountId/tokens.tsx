@@ -24,11 +24,11 @@ function AccountTokensPage() {
   return (
     <ConsoleShell
       accountId={accountId}
-      title={`${acctRes?.account?.name ?? "Account"} · Account API Tokens`}
+      title={`${acctRes?.account?.name ?? "Account"} · Account API tokens`}
       description="Account-owned tokens (crd_at_...) are service principals that survive individual members leaving."
     >
       <TokenManager
-        heading="Create Account API Token"
+        heading="Create account API token"
         subtitle="Scoped strictly to this account and the selected permission scopes."
         defaultResourceScope={`account:${accountId}`}
         tokens={tokensRes?.tokens ?? []}

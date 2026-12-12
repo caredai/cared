@@ -33,7 +33,7 @@ function RootIndex() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-kumo-base">
+      <div className="flex min-h-dvh items-center justify-center bg-kumo-canvas">
         <Loader />
       </div>
     );
@@ -78,7 +78,7 @@ function ConsoleHome() {
 
   return (
     <ConsoleShell
-      title="Account Home"
+      title="Account home"
       description="Select an account to manage members, user groups, API tokens, audit logs, and billing."
       actions={
         <Link to="/organizations">
@@ -92,18 +92,19 @@ function ConsoleHome() {
       <div className="space-y-6">
         {err && <Banner variant="error">{err}</Banner>}
 
-        {/* Quick Create Standalone Account */}
-        <Surface className="rounded-xl border border-kumo-line p-5">
+        {/* Quick create standalone account */}
+        <Surface className="rounded-xl border border-kumo-hairline px-5 py-4">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <h2 className="text-sm font-semibold">Create a standalone account</h2>
-              <p className="mt-1 text-xs text-kumo-subtle">
-                Every standalone account has its own Free/Pro plan, members, groups, and API tokens. You can link it
-                into an organization later without changing its ID or API paths.
+            <div className="grid gap-1">
+              <h2 className="text-base font-semibold">Create a standalone account</h2>
+              <p className="text-xs text-kumo-subtle">
+                Every standalone account has its own plan, members, groups, and API tokens. You can link it into an
+                organization later without changing its ID or API paths.
               </p>
             </div>
             <form onSubmit={handleCreateAccount} className="flex shrink-0 items-center gap-2">
               <Input
+                aria-label="New account name"
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 placeholder="e.g. Side Project"
@@ -120,16 +121,19 @@ function ConsoleHome() {
 
         {/* Accounts Grid */}
         {isLoading ? (
-          <div className="text-sm text-kumo-subtle">Loading accounts…</div>
+          <div className="text-base text-kumo-subtle">Loading accounts…</div>
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
             {accounts.map((acct) => (
-              <Surface key={acct.id} className="flex flex-col justify-between rounded-xl border border-kumo-line p-5">
+              <Surface
+                key={acct.id}
+                className="flex flex-col justify-between rounded-xl border border-kumo-hairline px-5 py-4"
+              >
                 <div>
                   <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h3 className="text-base font-semibold">{acct.name}</h3>
-                      <div className="mt-1 font-mono text-[11px] text-kumo-subtle">{acct.id}</div>
+                    <div className="grid gap-1">
+                      <h3 className="text-lg font-semibold">{acct.name}</h3>
+                      <div className="font-mono text-xs text-kumo-subtle">{acct.id}</div>
                     </div>
                     <div className="flex flex-wrap justify-end gap-1.5">
                       <Badge variant="outline">{acct.plan}</Badge>
@@ -149,7 +153,7 @@ function ConsoleHome() {
                       <Link
                         to="/organizations/$orgId/accounts"
                         params={{ orgId: acct.organizationId }}
-                        className="inline-flex items-center gap-1 text-orange-600 hover:underline dark:text-orange-400"
+                        className="inline-flex items-center gap-1 text-kumo-link hover:underline"
                       >
                         <BuildingsIcon size={12} />
                         {acct.organizationName}
@@ -168,7 +172,7 @@ function ConsoleHome() {
                   )}
                 </div>
 
-                <div className="mt-5 flex flex-wrap gap-2 border-t border-kumo-line pt-4">
+                <div className="mt-5 flex flex-wrap gap-2 border-t border-kumo-hairline pt-3.5">
                   <Link to="/accounts/$accountId/members" params={{ accountId: acct.id }}>
                     <Button variant="secondary" size="sm">
                       <UsersIcon size={13} />
@@ -207,12 +211,12 @@ function ConsoleHome() {
 
         {/* Organizations Summary Strip */}
         {organizations.length > 0 && (
-          <Surface className="rounded-xl border border-kumo-line p-5">
+          <Surface className="rounded-xl border border-kumo-hairline px-5 py-4">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-semibold">Your Organizations</h2>
+              <h2 className="text-base font-semibold">Your organizations</h2>
               <Link
                 to="/organizations"
-                className="inline-flex items-center gap-1 text-xs font-medium text-orange-600 hover:underline dark:text-orange-400"
+                className="inline-flex items-center gap-1 text-xs font-medium text-kumo-link hover:underline"
               >
                 Manage organizations
                 <ArrowRightIcon size={12} />
@@ -224,12 +228,12 @@ function ConsoleHome() {
                   key={org.id}
                   to="/organizations/$orgId/accounts"
                   params={{ orgId: org.id }}
-                  className="flex items-center justify-between rounded-lg border border-kumo-line p-3.5 hover:bg-kumo-tint/50"
+                  className="flex items-center justify-between rounded-lg border border-kumo-hairline px-4 py-3 hover:bg-kumo-tint"
                 >
                   <div className="flex items-center gap-2.5">
-                    <BuildingsIcon size={18} className="text-orange-500" />
+                    <BuildingsIcon size={18} className="text-kumo-brand" />
                     <div>
-                      <div className="text-sm font-medium">{org.name}</div>
+                      <div className="text-base font-medium">{org.name}</div>
                       <div className="text-xs text-kumo-subtle">
                         {org.accountCount} child account{org.accountCount === 1 ? "" : "s"} · {org.plan}
                       </div>

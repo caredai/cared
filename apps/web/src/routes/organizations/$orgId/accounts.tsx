@@ -1,4 +1,4 @@
-import { Badge, Banner, Button, Empty, Input, Surface } from "@cloudflare/kumo";
+import { Badge, Banner, Button, Empty, Input, Surface, Table } from "@cloudflare/kumo";
 import { BuildingsIcon, LinkBreakIcon, LinkIcon, PlusIcon } from "@phosphor-icons/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -77,16 +77,18 @@ function OrganizationAccountsPage() {
         {err && <Banner variant="error">{err}</Banner>}
 
         <div className="grid gap-4 lg:grid-cols-2">
-          <Surface className="rounded-xl border border-kumo-line p-5">
-            <h2 className="text-sm font-semibold">Create child account</h2>
+          <Surface className="rounded-xl border border-kumo-hairline px-5 py-4">
+            <h2 className="text-base font-semibold">Create child account</h2>
             <form onSubmit={handleCreateChild} className="mt-3 space-y-3">
               <Input
+                aria-label="Child account name"
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 placeholder="e.g. Acme EU Production"
                 required
               />
               <Input
+                aria-label="Child account tags"
                 value={newTags}
                 onChange={(e) => setNewTags(e.target.value)}
                 placeholder="Tags: env=prod, region=eu"
@@ -98,18 +100,20 @@ function OrganizationAccountsPage() {
             </form>
           </Surface>
 
-          <Surface className="rounded-xl border border-kumo-line p-5">
-            <h2 className="text-sm font-semibold">Link existing standalone account</h2>
-            <p className="mt-1 text-xs text-kumo-subtle">
-              Linking keeps the account&apos;s ID and API paths intact while rolling billing and governance into this
-              organization.
-            </p>
+          <Surface className="rounded-xl border border-kumo-hairline px-5 py-4">
+            <div className="grid gap-1">
+              <h2 className="text-base font-semibold">Link existing standalone account</h2>
+              <p className="text-xs text-kumo-subtle">
+                Linking keeps the account&apos;s ID and API paths intact while rolling billing and governance into this
+                organization.
+              </p>
+            </div>
             <div className="mt-3 flex items-center gap-2">
               <select
                 aria-label="Standalone account to link"
                 value={linkId}
                 onChange={(e) => setLinkId(e.target.value)}
-                className="h-9 flex-1 rounded-md border border-kumo-line bg-kumo-base px-2.5 text-sm"
+                className="h-9 flex-1 rounded-md border border-kumo-line bg-kumo-base px-2.5 text-base focus-visible:outline-2 focus-visible:outline-kumo-focus"
               >
                 <option value="">Select standalone account…</option>
                 {standaloneAccounts.map((a) => (
@@ -143,9 +147,9 @@ function OrganizationAccountsPage() {
           </Surface>
         </div>
 
-        <Surface className="overflow-hidden rounded-xl border border-kumo-line">
+        <Surface className="overflow-hidden rounded-xl border border-kumo-hairline">
           {isLoading ? (
-            <div className="p-6 text-sm text-kumo-subtle">Loading child accounts…</div>
+            <div className="px-5 py-4 text-base text-kumo-subtle">Loading child accounts…</div>
           ) : childAccounts.length === 0 ? (
             <div className="p-8">
               <Empty
@@ -156,19 +160,19 @@ function OrganizationAccountsPage() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-kumo-line bg-kumo-elevated/60 text-xs uppercase text-kumo-subtle">
-                  <tr>
-                    <th className="px-4 py-3 font-medium">Account</th>
-                    <th className="px-4 py-3 font-medium">Tags</th>
-                    <th className="px-4 py-3 font-medium">Plan</th>
-                    <th className="px-4 py-3 text-right font-medium">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-kumo-line">
+              <Table>
+                <Table.Header>
+                  <Table.Row>
+                    <Table.Head>Account</Table.Head>
+                    <Table.Head>Tags</Table.Head>
+                    <Table.Head>Plan</Table.Head>
+                    <Table.Head className="text-right">Actions</Table.Head>
+                  </Table.Row>
+                </Table.Header>
+                <Table.Body>
                   {childAccounts.map((a) => (
-                    <tr key={a.id} className="hover:bg-kumo-tint/40">
-                      <td className="px-4 py-3">
+                    <Table.Row key={a.id}>
+                      <Table.Cell>
                         <Link
                           to="/accounts/$accountId/members"
                           params={{ accountId: a.id }}
@@ -176,9 +180,9 @@ function OrganizationAccountsPage() {
                         >
                           {a.name}
                         </Link>
-                        <div className="font-mono text-[11px] text-kumo-subtle">{a.id}</div>
-                      </td>
-                      <td className="px-4 py-3">
+                        <div className="font-mono text-xs text-kumo-subtle">{a.id}</div>
+                      </Table.Cell>
+                      <Table.Cell>
                         <div className="flex flex-wrap gap-1">
                           {Object.entries(a.tags).map(([k, v]) => (
                             <Badge key={k} variant="outline">
@@ -186,11 +190,11 @@ function OrganizationAccountsPage() {
                             </Badge>
                           ))}
                         </div>
-                      </td>
-                      <td className="px-4 py-3">
+                      </Table.Cell>
+                      <Table.Cell>
                         <Badge variant="secondary">{a.plan}</Badge>
-                      </td>
-                      <td className="px-4 py-3 text-right">
+                      </Table.Cell>
+                      <Table.Cell className="text-right">
                         <div className="flex justify-end gap-2">
                           <Link to="/accounts/$accountId/members" params={{ accountId: a.id }}>
                             <Button variant="secondary" size="sm">
@@ -217,11 +221,11 @@ function OrganizationAccountsPage() {
                             Unlink
                           </Button>
                         </div>
-                      </td>
-                    </tr>
+                      </Table.Cell>
+                    </Table.Row>
                   ))}
-                </tbody>
-              </table>
+                </Table.Body>
+              </Table>
             </div>
           )}
         </Surface>

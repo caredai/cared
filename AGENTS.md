@@ -34,7 +34,8 @@ Every Go module also works without Nx: `cd libs/core && go test ./...`.
 * Packages are named `@cared/<name>`; the Nx project name is declared in `nx.name` in `package.json`, follows the same rule (`cared-<dir>` for apps, `<dir>` for libs and packages) and must not clash with a Go project's name.
 * Format and lint with Biome (`pnpm exec biome check --write .`); type-check with `tsc -p tsconfig.json`.
 * Call APIs only through the types generated in `@cared/proto` with connect-es / connect-query; no hand-written fetch.
-* Use Kumo (`@cloudflare/kumo`) components and its semantic Tailwind classes (`bg-kumo-base`, `text-kumo-subtle`, ...) and Phosphor icons; a component Kumo lacks goes into `libs/ui` (`@cared/ui`), built on Kumo's tokens and the Base UI primitives in `@cloudflare/kumo/primitives`.
+* Use Kumo (`@cloudflare/kumo`) components, its semantic Tailwind tokens (`bg-kumo-canvas`, `bg-kumo-base`, `bg-kumo-elevated`, `bg-kumo-brand`, `text-kumo-default`, `text-kumo-subtle`, `border-kumo-hairline`, `border-kumo-line`, ...) and Phosphor icons; a component Kumo lacks goes into `libs/ui` (`@cared/ui`), built on Kumo's tokens and the Base UI primitives in `@cloudflare/kumo/primitives`.
+* Follow Kumo's color, accessibility and design rules (`.agents/skills/kumo-design/SKILL.md`): never use raw Tailwind colors (e.g. `bg-orange-500`, `text-red-600`) or `dark:` variants (semantic tokens adapt via `data-mode` and `light-dark()`); use 14px (`text-base` in Kumo) for content, sentence-case headings, no `tracking-*`, no `font-bold`, no `transition-colors` on hover, no borders with drop shadows (`ring ring-kumo-line` instead), `px-5 py-4` optical padding, `text-[0.9em]` for inline monospace, and never conditionally render dialogs (use `open`). Prefer Kumo primitives (`Popover`, `Table`, `DeleteResource`, `Field`, `Select`) over hand-rolled controls for keyboard navigation and focus management.
 
 ## Contracts
 

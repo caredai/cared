@@ -32,19 +32,21 @@ function SignUpPage() {
   };
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-kumo-base px-4 py-12">
-      <Link to="/home" className="mb-6 flex items-center gap-2 font-semibold tracking-tight">
-        <span className="flex size-8 items-center justify-center rounded-md bg-orange-500 text-white">
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-kumo-canvas px-4 py-12 text-base text-kumo-default">
+      <Link to="/home" className="mb-6 flex items-center gap-2 font-semibold">
+        <span className="flex size-8 items-center justify-center rounded-md bg-kumo-brand text-kumo-inverse">
           <CloudIcon size={18} weight="fill" />
         </span>
         <span className="text-lg">Cared</span>
       </Link>
 
-      <Surface className="w-full max-w-md rounded-xl border border-kumo-line p-6">
-        <h1 className="text-lg font-semibold">Create your Cared account</h1>
-        <p className="mt-1 text-sm text-kumo-subtle">
-          Signing up creates your user identity and your first standalone Free account.
-        </p>
+      <Surface className="w-full max-w-md rounded-xl border border-kumo-hairline px-6 py-5">
+        <div className="grid gap-1">
+          <h1 className="text-lg font-semibold">Create your Cared account</h1>
+          <p className="text-base text-kumo-subtle">
+            Signing up creates your user identity and your first standalone Free account.
+          </p>
+        </div>
 
         {err && (
           <div className="mt-4">
@@ -99,7 +101,7 @@ function SignUpPage() {
 
         <p className="mt-5 text-center text-xs text-kumo-subtle">
           Already have an account?{" "}
-          <Link to="/auth/login" className="font-medium text-orange-600 hover:underline dark:text-orange-400">
+          <Link to="/auth/login" className="font-medium text-kumo-link hover:underline">
             Sign in
           </Link>
         </p>

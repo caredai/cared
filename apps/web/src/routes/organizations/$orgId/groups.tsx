@@ -78,14 +78,14 @@ function OrganizationGroupsPage() {
   return (
     <ConsoleShell
       organizationId={orgId}
-      title={`${orgRes?.organization?.name ?? "Organization"} · User Groups`}
+      title={`${orgRes?.organization?.name ?? "Organization"} · User groups`}
       description="Define reusable organization-level groups once and grant them roles across multiple child accounts."
     >
       <div className="space-y-6">
         {err && <Banner variant="error">{err}</Banner>}
 
-        <Surface className="rounded-xl border border-kumo-line p-5">
-          <h2 className="text-sm font-semibold">Create organization group</h2>
+        <Surface className="rounded-xl border border-kumo-hairline px-5 py-4">
+          <h2 className="text-base font-semibold">Create organization group</h2>
           <form onSubmit={handleCreate} className="mt-4 space-y-4">
             <div className="grid gap-4 sm:grid-cols-3">
               <div>
@@ -108,7 +108,7 @@ function OrganizationGroupsPage() {
                   id="og-r"
                   value={role}
                   onChange={(e) => setRole(Number(e.target.value) as AccountRole)}
-                  className="h-9 w-full rounded-md border border-kumo-line bg-kumo-base px-2.5 text-sm"
+                  className="h-9 w-full rounded-md border border-kumo-line bg-kumo-base px-2.5 text-base focus-visible:outline-2 focus-visible:outline-kumo-focus"
                 >
                   {ACCOUNT_ROLE_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -152,10 +152,11 @@ function OrganizationGroupsPage() {
                       <button
                         key={a.id}
                         type="button"
+                        aria-pressed={active}
                         onClick={() => toggleAcct(a.id)}
-                        className={`rounded-md border px-2.5 py-1 text-xs transition-colors ${
+                        className={`rounded-md border px-2.5 py-1 text-xs focus-visible:outline-2 focus-visible:outline-kumo-focus ${
                           active
-                            ? "border-orange-500 bg-orange-500/12 text-orange-600 dark:text-orange-400"
+                            ? "border-kumo-brand bg-kumo-tint font-medium text-kumo-default"
                             : "border-kumo-line bg-kumo-base text-kumo-subtle hover:bg-kumo-tint"
                         }`}
                       >
@@ -174,9 +175,9 @@ function OrganizationGroupsPage() {
           </form>
         </Surface>
 
-        <Surface className="overflow-hidden rounded-xl border border-kumo-line">
+        <Surface className="overflow-hidden rounded-xl border border-kumo-hairline">
           {isLoading ? (
-            <div className="p-6 text-sm text-kumo-subtle">Loading groups…</div>
+            <div className="px-5 py-4 text-base text-kumo-subtle">Loading groups…</div>
           ) : groups.length === 0 ? (
             <div className="p-8">
               <Empty
@@ -186,9 +187,9 @@ function OrganizationGroupsPage() {
               />
             </div>
           ) : (
-            <div className="divide-y divide-kumo-line">
+            <div className="divide-y divide-kumo-hairline">
               {groups.map((g) => (
-                <div key={g.id} className="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center">
+                <div key={g.id} className="flex flex-col justify-between gap-3 px-5 py-4 sm:flex-row sm:items-center">
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="font-medium">{g.name}</span>

@@ -1,5 +1,5 @@
 import { BillingMode } from "@cared/proto/cared/account/v1/account_pb";
-import { Badge, Banner, Button, Input, Surface, Switch } from "@cloudflare/kumo";
+import { Badge, Banner, Button, DeleteResource, Input, Surface, Switch } from "@cloudflare/kumo";
 import { BuildingsIcon, TrashIcon } from "@phosphor-icons/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -39,6 +39,9 @@ function AccountSettingsPage() {
   const [err, setErr] = useState<string | null>(null);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteErr, setDeleteErr] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     if (account) {
@@ -82,16 +85,16 @@ function AccountSettingsPage() {
   return (
     <ConsoleShell
       accountId={accountId}
-      title={`${account?.name ?? "Account"} · Settings & Billing`}
+      title={`${account?.name ?? "Account"} · Settings & billing`}
       description="Manage account identity, tags, security policies, billing mode, and organization linkage."
     >
       <div className="space-y-6">
         {err && <Banner variant="error">{err}</Banner>}
         {savedMsg && <Banner>{savedMsg}</Banner>}
 
-        {/* General & Security Settings */}
-        <Surface className="rounded-xl border border-kumo-line p-5">
-          <h2 className="text-sm font-semibold">General & Security</h2>
+        {/* General & security settings */}
+        <Surface className="rounded-xl border border-kumo-hairline px-5 py-4">
+          <h2 className="text-base font-semibold">General & security</h2>
           <form onSubmit={handleSave} className="mt-4 space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
@@ -113,9 +116,9 @@ function AccountSettingsPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between rounded-lg border border-kumo-line p-3.5">
-              <div>
-                <div className="text-sm font-medium">Enforce Two-Factor Authentication (2FA)</div>
+            <div className="flex items-center justify-between rounded-lg border border-kumo-hairline px-4 py-3">
+              <div className="grid gap-0.5">
+                <div className="text-base font-medium">Enforce two-factor authentication (2FA)</div>
                 <div className="text-xs text-kumo-subtle">
                   {account?.organizationId
                     ? "When enabled at the organization level, child accounts cannot weaken this guardrail."
@@ -131,12 +134,12 @@ function AccountSettingsPage() {
           </form>
         </Surface>
 
-        {/* Billing & Organization Linkage */}
-        <Surface className="rounded-xl border border-kumo-line p-5">
+        {/* Billing & organization linkage */}
+        <Surface className="rounded-xl border border-kumo-hairline px-5 py-4">
           <div className="flex items-start justify-between gap-4">
-            <div>
-              <h2 className="text-sm font-semibold">Plan, Billing & Organization</h2>
-              <p className="mt-1 text-xs text-kumo-subtle">
+            <div className="grid gap-1">
+              <h2 className="text-base font-semibold">Plan, billing & organization</h2>
+              <p className="text-xs text-kumo-subtle">
                 Standalone accounts carry their own plan and invoices. Linking an account into an organization rolls its
                 billing up into the organization&apos;s consolidated invoice.
               </p>
@@ -144,7 +147,7 @@ function AccountSettingsPage() {
             {account && <Badge variant="secondary">{account.plan}</Badge>}
           </div>
 
-          <div className="mt-4 rounded-lg border border-kumo-line bg-kumo-elevated/40 p-4 text-sm">
+          <div className="mt-4 rounded-lg border border-kumo-hairline bg-kumo-elevated px-4 py-3 text-base">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div className="text-xs text-kumo-subtle">Billing mode</div>
@@ -156,7 +159,7 @@ function AccountSettingsPage() {
                   <Link to="/organizations/$orgId/accounts" params={{ orgId: account.organizationId }}>
                     <Button variant="secondary" size="sm">
                       <BuildingsIcon size={14} />
-                      {account.organizationName || "View Organization"}
+                      {account.organizationName || "View organization"}
                     </Button>
                   </Link>
                   <Button
@@ -187,7 +190,7 @@ function AccountSettingsPage() {
                     aria-label="Select organization"
                     value={linkOrgId}
                     onChange={(e) => setLinkOrgId(e.target.value)}
-                    className="h-8 rounded-md border border-kumo-line bg-kumo-base px-2 text-xs"
+                    className="h-8 rounded-md border border-kumo-line bg-kumo-base px-2 text-xs focus-visible:outline-2 focus-visible:outline-kumo-focus"
                   >
                     <option value="">Link to organization…</option>
                     {organizations.map((o) => (
@@ -225,35 +228,49 @@ function AccountSettingsPage() {
           </div>
         </Surface>
 
-        {/* Danger Zone */}
-        <Surface className="rounded-xl border border-red-500/30 p-5">
+        {/* Danger zone */}
+        <Surface className="rounded-xl border border-kumo-danger px-5 py-4">
           <div className="flex items-center justify-between gap-4">
-            <div>
-              <h2 className="text-sm font-semibold text-red-600 dark:text-red-400">Delete account</h2>
-              <p className="mt-1 text-xs text-kumo-subtle">
+            <div className="grid gap-1">
+              <h2 className="text-base font-semibold text-kumo-danger">Delete account</h2>
+              <p className="text-xs text-kumo-subtle">
                 Permanently deletes this account, its members, groups, and account-owned API tokens.
               </p>
             </div>
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={async () => {
-                setErr(null);
-                try {
-                  await accountClient.deleteAccount({ accountId });
-                  await queryClient.invalidateQueries({ queryKey: queryKeys.accounts });
-                  void navigate({ to: "/" });
-                } catch (e) {
-                  setErr(errorMessage(e));
-                }
-              }}
-            >
+            <Button variant="destructive" size="sm" onClick={() => setDeleteOpen(true)}>
               <TrashIcon size={14} />
               Delete account
             </Button>
           </div>
         </Surface>
       </div>
+
+      {/* Always mounted (never conditionally rendered) per Kumo dialog-rendering rule */}
+      <DeleteResource
+        open={deleteOpen}
+        onOpenChange={(open) => {
+          setDeleteOpen(open);
+          if (!open) setDeleteErr(undefined);
+        }}
+        resourceType="account"
+        resourceName={account?.name ?? accountId}
+        isDeleting={deleting}
+        errorMessage={deleteErr}
+        onDelete={async () => {
+          setDeleting(true);
+          setDeleteErr(undefined);
+          try {
+            await accountClient.deleteAccount({ accountId });
+            await queryClient.invalidateQueries({ queryKey: queryKeys.accounts });
+            setDeleteOpen(false);
+            void navigate({ to: "/" });
+          } catch (e) {
+            setDeleteErr(errorMessage(e));
+          } finally {
+            setDeleting(false);
+          }
+        }}
+      />
     </ConsoleShell>
   );
 }

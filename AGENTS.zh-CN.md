@@ -34,7 +34,8 @@ pnpm nx run proto:generate                               # 修改 .proto 后重�
 * 包名 `@cared/<name>`，Nx 项目名在 `package.json` 的 `nx.name` 中声明，遵循同样的规则（app 为 `cared-<目录名>`，lib 与 package 为 `<目录名>`），且不得与 Go 项目重名。
 * 格式化与 lint 使用 Biome（`pnpm exec biome check --write .`）；类型检查使用 `tsc -p tsconfig.json`。
 * API 调用只经由 `@cared/proto` 生成的类型与 connect-es / connect-query，不手写 fetch。
-* 使用 Kumo（`@cloudflare/kumo`）的组件、语义化 Tailwind 类（`bg-kumo-base`、`text-kumo-subtle` 等）与 Phosphor 图标；Kumo 缺少的组件加入 `libs/ui`（`@cared/ui`），基于 Kumo 的 token 与 `@cloudflare/kumo/primitives` 中的 Base UI 原语实现。
+* 使用 Kumo（`@cloudflare/kumo`）的组件、语义化 Tailwind token（`bg-kumo-canvas`、`bg-kumo-base`、`bg-kumo-elevated`、`bg-kumo-brand`、`text-kumo-default`、`text-kumo-subtle`、`border-kumo-hairline`、`border-kumo-line` 等）与 Phosphor 图标；Kumo 缺少的组件加入 `libs/ui`（`@cared/ui`），基于 Kumo 的 token 与 `@cloudflare/kumo/primitives` 中的 Base UI 原语实现。
+* 遵守 Kumo 的色彩、可访问性与设计规范（`.agents/skills/kumo-design/SKILL.md`）：禁止使用原始 Tailwind 色值（如 `bg-orange-500`、`text-red-600`）与 `dark:` 变体（语义 token 通过 `data-mode` 与 `light-dark()` 自动适配）；正文用 14px（Kumo 的 `text-base`）、标题句首大写、禁用 `tracking-*`、禁用 `font-bold`、悬停禁用 `transition-colors`、禁止边框与阴影混用（改用 `ring ring-kumo-line`）、卡片采用 `px-5 py-4` 视觉对齐留白、行内等宽字体使用 `text-[0.9em]`、禁止条件渲染弹窗（使用 `open` 属性）。优先使用 Kumo 原生组件（`Popover`、`Table`、`DeleteResource`、`Field`、`Select`）以保障键盘导航与焦点管理。
 
 ## 契约
 

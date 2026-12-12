@@ -1,4 +1,4 @@
-import { Badge, Banner, Empty, Surface } from "@cloudflare/kumo";
+import { Badge, Banner, Empty, Surface, Table } from "@cloudflare/kumo";
 import { ClipboardTextIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
@@ -26,14 +26,14 @@ function OrganizationAuditLogPage() {
   return (
     <ConsoleShell
       organizationId={orgId}
-      title={`${orgRes?.organization?.name ?? "Organization"} · Aggregated Audit Log`}
+      title={`${orgRes?.organization?.name ?? "Organization"} · Aggregated audit log`}
       description="Unified audit stream across this organization and all of its child accounts."
     >
       {error && <Banner variant="error">{errorMessage(error)}</Banner>}
 
-      <Surface className="overflow-hidden rounded-xl border border-kumo-line">
+      <Surface className="overflow-hidden rounded-xl border border-kumo-hairline">
         {isLoading ? (
-          <div className="p-6 text-sm text-kumo-subtle">Loading audit log…</div>
+          <div className="px-5 py-4 text-base text-kumo-subtle">Loading audit log…</div>
         ) : entries.length === 0 ? (
           <div className="p-8">
             <Empty
@@ -44,30 +44,30 @@ function OrganizationAuditLogPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-kumo-line bg-kumo-elevated/60 text-xs uppercase text-kumo-subtle">
-                <tr>
-                  <th className="px-4 py-3 font-medium">Time</th>
-                  <th className="px-4 py-3 font-medium">Actor</th>
-                  <th className="px-4 py-3 font-medium">Action</th>
-                  <th className="px-4 py-3 font-medium">Target</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-kumo-line">
+            <Table>
+              <Table.Header>
+                <Table.Row>
+                  <Table.Head>Time</Table.Head>
+                  <Table.Head>Actor</Table.Head>
+                  <Table.Head>Action</Table.Head>
+                  <Table.Head>Target</Table.Head>
+                </Table.Row>
+              </Table.Header>
+              <Table.Body>
                 {entries.map((entry) => (
-                  <tr key={entry.id} className="hover:bg-kumo-tint/40">
-                    <td className="whitespace-nowrap px-4 py-3 text-xs text-kumo-subtle">
+                  <Table.Row key={entry.id}>
+                    <Table.Cell className="whitespace-nowrap text-xs text-kumo-subtle">
                       {formatTimestamp(entry.createTime)}
-                    </td>
-                    <td className="px-4 py-3 font-mono text-xs">{entry.actor}</td>
-                    <td className="px-4 py-3">
+                    </Table.Cell>
+                    <Table.Cell className="font-mono text-[0.9em]">{entry.actor}</Table.Cell>
+                    <Table.Cell>
                       <Badge variant="outline">{entry.action}</Badge>
-                    </td>
-                    <td className="px-4 py-3 text-sm">{entry.target}</td>
-                  </tr>
+                    </Table.Cell>
+                    <Table.Cell>{entry.target}</Table.Cell>
+                  </Table.Row>
                 ))}
-              </tbody>
-            </table>
+              </Table.Body>
+            </Table>
           </div>
         )}
       </Surface>

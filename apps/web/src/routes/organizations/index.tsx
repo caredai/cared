@@ -48,12 +48,14 @@ function OrganizationsIndexPage() {
       <div className="space-y-6">
         {err && <Banner variant="error">{err}</Banner>}
 
-        <Surface className="rounded-xl border border-kumo-line p-5">
-          <h2 className="text-sm font-semibold">Create an organization</h2>
-          <p className="mt-1 text-xs text-kumo-subtle">
-            Group multiple accounts under one enterprise invoice, shared user groups, centralized security guardrails,
-            and aggregated audit logs.
-          </p>
+        <Surface className="rounded-xl border border-kumo-hairline px-5 py-4">
+          <div className="grid gap-1">
+            <h2 className="text-base font-semibold">Create an organization</h2>
+            <p className="text-xs text-kumo-subtle">
+              Group multiple accounts under one enterprise invoice, shared user groups, centralized security guardrails,
+              and aggregated audit logs.
+            </p>
+          </div>
           <form onSubmit={handleCreate} className="mt-4 flex flex-wrap items-end gap-3">
             <div className="min-w-56 flex-1">
               <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="org-name">
@@ -86,9 +88,9 @@ function OrganizationsIndexPage() {
         </Surface>
 
         {isLoading ? (
-          <div className="text-sm text-kumo-subtle">Loading organizations…</div>
+          <div className="text-base text-kumo-subtle">Loading organizations…</div>
         ) : organizations.length === 0 ? (
-          <Surface className="rounded-xl border border-kumo-line p-8">
+          <Surface className="rounded-xl border border-kumo-hairline p-8">
             <Empty
               icon={<BuildingsIcon size={28} />}
               title="No organizations"
@@ -98,12 +100,15 @@ function OrganizationsIndexPage() {
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
             {organizations.map((org) => (
-              <Surface key={org.id} className="flex flex-col justify-between rounded-xl border border-kumo-line p-5">
+              <Surface
+                key={org.id}
+                className="flex flex-col justify-between rounded-xl border border-kumo-hairline px-5 py-4"
+              >
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <BuildingsIcon size={18} className="text-orange-500" />
-                      <h3 className="text-base font-semibold">{org.name}</h3>
+                      <BuildingsIcon size={18} className="text-kumo-brand" />
+                      <h3 className="text-lg font-semibold">{org.name}</h3>
                     </div>
                     <div className="flex gap-1.5">
                       <Badge variant="outline">{org.plan}</Badge>
@@ -118,7 +123,7 @@ function OrganizationsIndexPage() {
                     {org.enforceTwoFactor && <span>2FA floor enforced</span>}
                   </div>
                 </div>
-                <div className="mt-4 border-t border-kumo-line pt-3">
+                <div className="mt-4 border-t border-kumo-hairline pt-3">
                   <Link to="/organizations/$orgId/accounts" params={{ orgId: org.id }}>
                     <Button variant="secondary" size="sm">
                       Manage organization

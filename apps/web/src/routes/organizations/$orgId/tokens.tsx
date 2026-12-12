@@ -24,11 +24,11 @@ function OrganizationTokensPage() {
   return (
     <ConsoleShell
       organizationId={orgId}
-      title={`${orgRes?.organization?.name ?? "Organization"} · Organization API Tokens`}
+      title={`${orgRes?.organization?.name ?? "Organization"} · Organization API tokens`}
       description="Organization-owned service principals (crd_ot_...) for cross-account provisioning, policy sync, and audit exports."
     >
       <TokenManager
-        heading="Create Organization API Token"
+        heading="Create organization API token"
         subtitle="Scoped to this organization and its child accounts with fine-grained permission scopes."
         defaultResourceScope={`organization:${orgId}`}
         tokens={tokensRes?.tokens ?? []}

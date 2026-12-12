@@ -1,4 +1,4 @@
-import { Badge, Banner, Button, Input, Surface, Switch } from "@cloudflare/kumo";
+import { Badge, Banner, Button, DeleteResource, Input, Surface, Switch } from "@cloudflare/kumo";
 import { TrashIcon } from "@phosphor-icons/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -27,6 +27,9 @@ function OrganizationSettingsPage() {
   const [err, setErr] = useState<string | null>(null);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteErr, setDeleteErr] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     if (org) {
@@ -61,15 +64,15 @@ function OrganizationSettingsPage() {
   return (
     <ConsoleShell
       organizationId={orgId}
-      title={`${org?.name ?? "Organization"} · Settings & Billing`}
+      title={`${org?.name ?? "Organization"} · Settings & billing`}
       description="Organization-wide identity, security guardrails, and consolidated billing."
     >
       <div className="space-y-6">
         {err && <Banner variant="error">{err}</Banner>}
         {savedMsg && <Banner>{savedMsg}</Banner>}
 
-        <Surface className="rounded-xl border border-kumo-line p-5">
-          <h2 className="text-sm font-semibold">General & Security Guardrails</h2>
+        <Surface className="rounded-xl border border-kumo-hairline px-5 py-4">
+          <h2 className="text-base font-semibold">General & security guardrails</h2>
           <form onSubmit={handleSave} className="mt-4 space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
@@ -91,9 +94,9 @@ function OrganizationSettingsPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between rounded-lg border border-kumo-line p-3.5">
-              <div>
-                <div className="text-sm font-medium">Enforce 2FA across all child accounts</div>
+            <div className="flex items-center justify-between rounded-lg border border-kumo-hairline px-4 py-3">
+              <div className="grid gap-0.5">
+                <div className="text-base font-medium">Enforce 2FA across all child accounts</div>
                 <div className="text-xs text-kumo-subtle">
                   Sets a security floor that child accounts cannot disable.
                 </div>
@@ -107,11 +110,11 @@ function OrganizationSettingsPage() {
           </form>
         </Surface>
 
-        <Surface className="rounded-xl border border-kumo-line p-5">
+        <Surface className="rounded-xl border border-kumo-hairline px-5 py-4">
           <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-sm font-semibold">Consolidated Billing</h2>
-              <p className="mt-1 text-xs text-kumo-subtle">
+            <div className="grid gap-1">
+              <h2 className="text-base font-semibold">Consolidated billing</h2>
+              <p className="text-xs text-kumo-subtle">
                 This organization directly holds the billing profile and consolidated invoice for all{" "}
                 {org?.accountCount ?? 0} linked child account(s) — with per-account usage breakdowns.
               </p>
@@ -120,34 +123,48 @@ function OrganizationSettingsPage() {
           </div>
         </Surface>
 
-        <Surface className="rounded-xl border border-red-500/30 p-5">
+        <Surface className="rounded-xl border border-kumo-danger px-5 py-4">
           <div className="flex items-center justify-between gap-4">
-            <div>
-              <h2 className="text-sm font-semibold text-red-600 dark:text-red-400">Delete organization</h2>
-              <p className="mt-1 text-xs text-kumo-subtle">
+            <div className="grid gap-1">
+              <h2 className="text-base font-semibold text-kumo-danger">Delete organization</h2>
+              <p className="text-xs text-kumo-subtle">
                 All child accounts must be unlinked or deleted before removing this organization.
               </p>
             </div>
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={async () => {
-                setErr(null);
-                try {
-                  await organizationClient.deleteOrganization({ organizationId: orgId });
-                  await queryClient.invalidateQueries({ queryKey: queryKeys.organizations });
-                  void navigate({ to: "/organizations" });
-                } catch (e) {
-                  setErr(errorMessage(e));
-                }
-              }}
-            >
+            <Button variant="destructive" size="sm" onClick={() => setDeleteOpen(true)}>
               <TrashIcon size={14} />
               Delete organization
             </Button>
           </div>
         </Surface>
       </div>
+
+      {/* Always mounted (never conditionally rendered) per Kumo dialog-rendering rule */}
+      <DeleteResource
+        open={deleteOpen}
+        onOpenChange={(open) => {
+          setDeleteOpen(open);
+          if (!open) setDeleteErr(undefined);
+        }}
+        resourceType="organization"
+        resourceName={org?.name ?? orgId}
+        isDeleting={deleting}
+        errorMessage={deleteErr}
+        onDelete={async () => {
+          setDeleting(true);
+          setDeleteErr(undefined);
+          try {
+            await organizationClient.deleteOrganization({ organizationId: orgId });
+            await queryClient.invalidateQueries({ queryKey: queryKeys.organizations });
+            setDeleteOpen(false);
+            void navigate({ to: "/organizations" });
+          } catch (e) {
+            setDeleteErr(errorMessage(e));
+          } finally {
+            setDeleting(false);
+          }
+        }}
+      />
     </ConsoleShell>
   );
 }

@@ -28,7 +28,7 @@ function Document({ children }: { children: ReactNode }) {
         <ColorModeScript />
         <HeadContent />
       </head>
-      <body className="bg-kumo-base text-kumo-default">
+      <body className="bg-kumo-canvas text-base text-kumo-default">
         {/* Kumo's popups portal to the end of <body>; isolate the app so they stack above it. */}
         <div className="isolate">{children}</div>
         <Scripts />

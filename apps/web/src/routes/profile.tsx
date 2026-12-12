@@ -18,13 +18,13 @@ function ProfilePage() {
 
   return (
     <ConsoleShell
-      title="My Profile & Personal API Tokens"
+      title="My profile & personal API tokens"
       description="Your login identity owns no resources directly and reaches accounts through memberships."
     >
       <div className="space-y-6">
-        <Surface className="rounded-xl border border-kumo-line p-5">
-          <h2 className="text-sm font-semibold">Identity</h2>
-          <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
+        <Surface className="rounded-xl border border-kumo-hairline px-5 py-4">
+          <h2 className="text-base font-semibold">Identity</h2>
+          <dl className="mt-3 grid gap-3 text-base sm:grid-cols-3">
             <div>
               <dt className="text-xs text-kumo-subtle">Name</dt>
               <dd className="mt-0.5 font-medium">{session?.user?.name ?? "—"}</dd>
@@ -41,7 +41,7 @@ function ProfilePage() {
         </Surface>
 
         <TokenManager
-          heading="Create Personal API Token"
+          heading="Create personal API token"
           subtitle="User-owned tokens (crd_ut_...) are bounded by your live SpiceDB permissions intersected with the token's resource and permission scopes."
           defaultResourceScope="all"
           tokens={tokensRes?.tokens ?? []}

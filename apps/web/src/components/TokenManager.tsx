@@ -1,5 +1,5 @@
 import type { ApiToken } from "@cared/proto/cared/account/v1/account_pb";
-import { Badge, Banner, Button, ClipboardText, Empty, Input, Surface } from "@cloudflare/kumo";
+import { Badge, Banner, Button, ClipboardText, Empty, Input, Surface, Table } from "@cloudflare/kumo";
 import { KeyIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
 import { type FormEvent, useState } from "react";
 import { errorMessage, formatTimestamp, PERMISSION_SCOPES } from "~/lib/clients.ts";
@@ -77,9 +77,11 @@ export function TokenManager({
 
       {err && <Banner variant="error">{err}</Banner>}
 
-      <Surface className="rounded-xl border border-kumo-line p-5">
-        <h2 className="text-sm font-semibold">{heading}</h2>
-        <p className="mt-1 text-xs text-kumo-subtle">{subtitle}</p>
+      <Surface className="rounded-xl border border-kumo-hairline px-5 py-4">
+        <div className="grid gap-1">
+          <h2 className="text-base font-semibold">{heading}</h2>
+          <p className="text-xs text-kumo-subtle">{subtitle}</p>
+        </div>
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           <div className="grid gap-4 sm:grid-cols-3">
@@ -131,10 +133,11 @@ export function TokenManager({
                   <button
                     key={scope}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => toggleScope(scope)}
-                    className={`rounded-md border px-2.5 py-1 font-mono text-xs transition-colors ${
+                    className={`rounded-md border px-2.5 py-1 font-mono text-[0.9em] focus-visible:outline-2 focus-visible:outline-kumo-focus ${
                       active
-                        ? "border-orange-500 bg-orange-500/12 text-orange-600 dark:text-orange-400"
+                        ? "border-kumo-brand bg-kumo-tint font-medium text-kumo-default"
                         : "border-kumo-line bg-kumo-base text-kumo-subtle hover:bg-kumo-tint"
                     }`}
                   >
@@ -154,9 +157,9 @@ export function TokenManager({
         </form>
       </Surface>
 
-      <Surface className="overflow-hidden rounded-xl border border-kumo-line">
+      <Surface className="overflow-hidden rounded-xl border border-kumo-hairline">
         {isLoading ? (
-          <div className="p-6 text-sm text-kumo-subtle">Loading tokens…</div>
+          <div className="px-5 py-4 text-base text-kumo-subtle">Loading tokens…</div>
         ) : tokens.length === 0 ? (
           <div className="p-8">
             <Empty
@@ -167,24 +170,26 @@ export function TokenManager({
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-kumo-line bg-kumo-elevated/60 text-xs uppercase text-kumo-subtle">
-                <tr>
-                  <th className="px-4 py-3 font-medium">Name</th>
-                  <th className="px-4 py-3 font-medium">Prefix</th>
-                  <th className="px-4 py-3 font-medium">Resource Scope</th>
-                  <th className="px-4 py-3 font-medium">Permissions</th>
-                  <th className="px-4 py-3 font-medium">Created</th>
-                  <th className="px-4 py-3 text-right font-medium">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-kumo-line">
+            <Table>
+              <Table.Header>
+                <Table.Row>
+                  <Table.Head>Name</Table.Head>
+                  <Table.Head>Prefix</Table.Head>
+                  <Table.Head>Resource scope</Table.Head>
+                  <Table.Head>Permissions</Table.Head>
+                  <Table.Head>Created</Table.Head>
+                  <Table.Head className="text-right">Action</Table.Head>
+                </Table.Row>
+              </Table.Header>
+              <Table.Body>
                 {tokens.map((t) => (
-                  <tr key={t.id} className="hover:bg-kumo-tint/40">
-                    <td className="px-4 py-3 font-medium">{t.name}</td>
-                    <td className="px-4 py-3 font-mono text-xs text-kumo-subtle">{t.prefix}…</td>
-                    <td className="px-4 py-3 font-mono text-xs text-kumo-subtle">{t.resourceScope || "all"}</td>
-                    <td className="px-4 py-3">
+                  <Table.Row key={t.id}>
+                    <Table.Cell className="font-medium">{t.name}</Table.Cell>
+                    <Table.Cell className="font-mono text-[0.9em] text-kumo-subtle">{t.prefix}…</Table.Cell>
+                    <Table.Cell className="font-mono text-[0.9em] text-kumo-subtle">
+                      {t.resourceScope || "all"}
+                    </Table.Cell>
+                    <Table.Cell>
                       <div className="flex flex-wrap gap-1">
                         {t.permissionScopes.map((sc) => (
                           <Badge key={sc} variant="outline">
@@ -192,9 +197,9 @@ export function TokenManager({
                           </Badge>
                         ))}
                       </div>
-                    </td>
-                    <td className="px-4 py-3 text-xs text-kumo-subtle">{formatTimestamp(t.createTime)}</td>
-                    <td className="px-4 py-3 text-right">
+                    </Table.Cell>
+                    <Table.Cell className="text-xs text-kumo-subtle">{formatTimestamp(t.createTime)}</Table.Cell>
+                    <Table.Cell className="text-right">
                       <Button
                         variant="ghost"
                         size="sm"
@@ -210,11 +215,11 @@ export function TokenManager({
                         <TrashIcon size={14} />
                         Revoke
                       </Button>
-                    </td>
-                  </tr>
+                    </Table.Cell>
+                  </Table.Row>
                 ))}
-              </tbody>
-            </table>
+              </Table.Body>
+            </Table>
           </div>
         )}
       </Surface>
