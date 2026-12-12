@@ -1,6 +1,8 @@
 # The backing services of a local cared, for development:
 #   docker compose -f deploy/compose/compose.yaml up -d
-# The cared processes themselves run from source (go run ./apps/server/cmd/cared-server ...).
+# In development, run cared-server and cared-web directly on the host for fast
+# iteration and hot reload. To run them in containers instead, enable the "app" profile:
+#   docker compose -f deploy/compose/compose.yaml --profile app up -d --build
 # Edge functions and user buckets run on Cloudflare (Workers for Platforms, R2)
 # and need a Cloudflare account; there is no local stand-in here.
 # RustFS stands in for the internal object storage, which is R2 in the cloud.
@@ -8,7 +10,9 @@ name: cared-dev
 
 services:
   # Control-plane API server (Connect / gRPC / REST on :8080, mapped to CARED_SERVER_PORT).
+  # Opt-in via --profile app so local development runs cared-server directly from source.
   cared-server:
+    profiles: ["app"]
     build:
       context: ../..
       dockerfile: apps/server/Dockerfile
@@ -30,7 +34,9 @@ services:
       retries: 20
 
   # Web console & marketing site (TanStack Start on :3000, mapped to CARED_WEB_PORT).
+  # Opt-in via --profile app so local development runs Vite with HMR directly on the host.
   cared-web:
+    profiles: ["app"]
     build:
       context: ../..
       dockerfile: apps/web/Dockerfile

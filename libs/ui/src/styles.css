@@ -15,26 +15,35 @@
  * Vercel-style monochrome high-contrast theme overrides on top of Kumo's semantic tokens.
  * Light mode uses near-black (#171717) primary accents; dark mode inverts them to crisp
  * near-white (#ededed) while keeping Kumo's semantic status colors (danger/success/warning).
+ *
+ * Override both @theme (so Tailwind v4 opacity modifiers like /50 use the monochrome values)
+ * and unlayered :root / [data-mode="dark"] rules (so they win over both @layer base and
+ * LightningCSS's unlayered :root, :host output).
  */
-@layer base {
-  :root,
-  [data-theme="kumo"] {
-    --color-kumo-brand: oklch(17% 0 0);
-    --color-kumo-brand-hover: oklch(28% 0 0);
-    --text-color-kumo-brand: oklch(14.5% 0 0);
-    --text-color-kumo-link: oklch(20.5% 0 0);
-  }
+@theme {
+  --color-kumo-brand: light-dark(oklch(17% 0 0), oklch(95% 0 0));
+  --color-kumo-brand-hover: light-dark(oklch(28% 0 0), oklch(86% 0 0));
+  --text-color-kumo-brand: light-dark(oklch(14.5% 0 0), oklch(98.5% 0 0));
+  --text-color-kumo-link: light-dark(oklch(20.5% 0 0), oklch(95% 0 0));
+}
 
-  :root[data-mode="dark"],
-  [data-mode="dark"]:not([data-theme]),
-  [data-mode="dark"] [data-theme="kumo"],
-  [data-theme="kumo"][data-mode="dark"],
-  [data-theme="kumo"] [data-mode="dark"] {
-    --color-kumo-brand: oklch(95% 0 0);
-    --color-kumo-brand-hover: oklch(86% 0 0);
-    --text-color-kumo-brand: oklch(98.5% 0 0);
-    --text-color-kumo-link: oklch(95% 0 0);
-  }
+:root,
+[data-theme="kumo"] {
+  --color-kumo-brand: oklch(17% 0 0);
+  --color-kumo-brand-hover: oklch(28% 0 0);
+  --text-color-kumo-brand: oklch(14.5% 0 0);
+  --text-color-kumo-link: oklch(20.5% 0 0);
+}
+
+:root[data-mode="dark"],
+[data-mode="dark"]:not([data-theme]),
+[data-mode="dark"] [data-theme="kumo"],
+[data-theme="kumo"][data-mode="dark"],
+[data-theme="kumo"] [data-mode="dark"] {
+  --color-kumo-brand: oklch(95% 0 0);
+  --color-kumo-brand-hover: oklch(86% 0 0);
+  --text-color-kumo-brand: oklch(98.5% 0 0);
+  --text-color-kumo-link: oklch(95% 0 0);
 }
 
 /*
