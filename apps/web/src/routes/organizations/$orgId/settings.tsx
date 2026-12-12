@@ -1,3 +1,4 @@
+import { useT } from "@cared/ui/i18n";
 import { Badge, Banner, Button, DeleteResource, Input, Surface, Switch } from "@cloudflare/kumo";
 import { TrashIcon } from "@phosphor-icons/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -11,6 +12,7 @@ export const Route = createFileRoute("/organizations/$orgId/settings")({
 });
 
 function OrganizationSettingsPage() {
+  const t = useT();
   const { orgId } = Route.useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -53,7 +55,7 @@ function OrganizationSettingsPage() {
       });
       await queryClient.invalidateQueries({ queryKey: queryKeys.organization(orgId) });
       await queryClient.invalidateQueries({ queryKey: queryKeys.organizations });
-      setSavedMsg("Organization settings updated.");
+      setSavedMsg(t("common.saved"));
     } catch (e) {
       setErr(errorMessage(e));
     } finally {
@@ -64,32 +66,32 @@ function OrganizationSettingsPage() {
   return (
     <ConsoleShell
       organizationId={orgId}
-      title={`${org?.name ?? "Organization"} · Settings & billing`}
-      description="Organization-wide identity, security guardrails, and consolidated billing."
+      title={t("console.orgSettingsTitle", { name: org?.name ?? t("nav.orgBadge") })}
+      description={t("console.orgSettingsDescription")}
     >
       <div className="space-y-6">
         {err && <Banner variant="error">{err}</Banner>}
         {savedMsg && <Banner>{savedMsg}</Banner>}
 
         <Surface className="rounded-xl px-5 py-4">
-          <h2 className="text-base font-semibold">General & security guardrails</h2>
+          <h2 className="text-base font-semibold">{t("console.generalGuardrailsTitle")}</h2>
           <form onSubmit={handleSave} className="mt-4 space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="os-n">
-                  Organization name
+                  {t("console.orgNameLabel")}
                 </label>
                 <Input id="os-n" value={name} onChange={(e) => setName(e.target.value)} className="w-full" required />
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="os-d">
-                  Verified domain (for SSO / SCIM)
+                  {t("console.verifiedDomainSsoLabel")}
                 </label>
                 <Input
                   id="os-d"
                   value={verifiedDomain}
                   onChange={(e) => setVerifiedDomain(e.target.value)}
-                  placeholder="acme.dev"
+                  placeholder={t("console.verifiedDomainPlaceholder")}
                   className="w-full"
                 />
               </div>
@@ -97,16 +99,14 @@ function OrganizationSettingsPage() {
 
             <div className="flex items-center justify-between rounded-lg border border-kumo-hairline px-4 py-3">
               <div className="grid gap-0.5">
-                <div className="text-base font-medium">Enforce 2FA across all child accounts</div>
-                <div className="text-xs text-kumo-subtle">
-                  Sets a security floor that child accounts cannot disable.
-                </div>
+                <div className="text-base font-medium">{t("console.enforce2FAOrgAllTitle")}</div>
+                <div className="text-xs text-kumo-subtle">{t("console.enforce2FAOrgAllDesc")}</div>
               </div>
               <Switch checked={enforce2FA} onCheckedChange={setEnforce2FA} />
             </div>
 
             <Button type="submit" variant="primary" size="sm" loading={saving}>
-              Save changes
+              {t("common.save")}
             </Button>
           </form>
         </Surface>
@@ -114,11 +114,8 @@ function OrganizationSettingsPage() {
         <Surface className="rounded-xl px-5 py-4">
           <div className="flex items-center justify-between">
             <div className="grid gap-1">
-              <h2 className="text-base font-semibold">Consolidated billing</h2>
-              <p className="text-xs text-kumo-subtle">
-                This organization directly holds the billing profile and consolidated invoice for all{" "}
-                {org?.accountCount ?? 0} linked child account(s) — with per-account usage breakdowns.
-              </p>
+              <h2 className="text-base font-semibold">{t("console.consolidatedBillingTitle")}</h2>
+              <p className="text-xs text-kumo-subtle">{t("console.consolidatedBillingDesc")}</p>
             </div>
             {org && <Badge variant="secondary">{org.plan}</Badge>}
           </div>
@@ -127,14 +124,12 @@ function OrganizationSettingsPage() {
         <Surface className="rounded-xl border border-kumo-danger px-5 py-4">
           <div className="flex items-center justify-between gap-4">
             <div className="grid gap-1">
-              <h2 className="text-base font-semibold text-kumo-danger">Delete organization</h2>
-              <p className="text-xs text-kumo-subtle">
-                All child accounts must be unlinked or deleted before removing this organization.
-              </p>
+              <h2 className="text-base font-semibold text-kumo-danger">{t("console.deleteOrgButton")}</h2>
+              <p className="text-xs text-kumo-subtle">{t("console.deleteOrgDesc")}</p>
             </div>
             <Button variant="destructive" size="sm" onClick={() => setDeleteOpen(true)}>
               <TrashIcon size={14} />
-              Delete organization
+              {t("console.deleteOrgButton")}
             </Button>
           </div>
         </Surface>

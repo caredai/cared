@@ -1,4 +1,6 @@
 import { ColorModeToggle } from "@cared/ui/color-mode";
+import { useT } from "@cared/ui/i18n";
+import { LanguageToggle } from "@cared/ui/language-toggle";
 import { CaredLogo } from "@cared/ui/logo";
 import { Badge, LinkButton, Surface } from "@cloudflare/kumo";
 import { ArrowRightIcon, BuildingsIcon, ShieldCheckIcon, UsersThreeIcon } from "@phosphor-icons/react";
@@ -10,6 +12,8 @@ interface HomePageProps {
 }
 
 export function HomePage({ authenticated, userEmail }: HomePageProps) {
+  const t = useT();
+
   return (
     <div className="min-h-dvh bg-kumo-canvas text-base text-kumo-default">
       <header className="sticky top-0 z-20 border-b border-kumo-hairline bg-kumo-base">
@@ -20,22 +24,23 @@ export function HomePage({ authenticated, userEmail }: HomePageProps) {
           </Link>
 
           <div className="flex items-center gap-2 sm:gap-3">
+            <LanguageToggle />
             <ColorModeToggle />
             {authenticated ? (
               <>
                 {userEmail && <span className="hidden text-xs text-kumo-subtle sm:inline">{userEmail}</span>}
                 <LinkButton href="/" variant="primary" size="sm">
-                  Open console
+                  {t("home.openConsole")}
                   <ArrowRightIcon size={14} />
                 </LinkButton>
               </>
             ) : (
               <>
                 <LinkButton href="/auth/login" variant="ghost" size="sm">
-                  Sign in
+                  {t("home.signIn")}
                 </LinkButton>
                 <LinkButton href="/auth/signup" variant="primary" size="sm">
-                  Get started
+                  {t("home.getStarted")}
                 </LinkButton>
               </>
             )}
@@ -46,29 +51,24 @@ export function HomePage({ authenticated, userEmail }: HomePageProps) {
       <main className="mx-auto max-w-6xl px-6 py-20">
         <section className="mx-auto max-w-3xl text-center">
           <div className="mb-4 flex justify-center">
-            <Badge variant="outline">Cloud control plane · Multi-tenant PaaS</Badge>
+            <Badge variant="outline">{t("home.badge")}</Badge>
           </div>
-          <h1 className="text-4xl font-semibold sm:text-5xl">
-            Build, govern, and scale cloud applications from one control plane.
-          </h1>
-          <p className="mt-4 text-base text-kumo-subtle">
-            Start with a self-contained account in seconds. Add optional organizations when you need multi-account
-            governance, consolidated billing, reusable user groups, and scoped API tokens.
-          </p>
+          <h1 className="text-4xl font-semibold sm:text-5xl">{t("home.heroTitle")}</h1>
+          <p className="mt-4 text-base text-kumo-subtle">{t("home.heroSubtitle")}</p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             {authenticated ? (
               <LinkButton href="/" variant="primary" size="lg">
-                Go to console
+                {t("home.goToConsole")}
                 <ArrowRightIcon size={16} />
               </LinkButton>
             ) : (
               <>
                 <LinkButton href="/auth/signup" variant="primary" size="lg">
-                  Create free account
+                  {t("home.createFreeAccount")}
                   <ArrowRightIcon size={16} />
                 </LinkButton>
                 <LinkButton href="/auth/login" variant="secondary" size="lg">
-                  Sign in to console
+                  {t("home.signInToConsole")}
                 </LinkButton>
               </>
             )}
@@ -82,11 +82,8 @@ export function HomePage({ authenticated, userEmail }: HomePageProps) {
                 <UsersThreeIcon size={20} />
               </div>
               <div className="grid gap-1.5">
-                <h2 className="text-lg font-semibold">Standalone accounts first</h2>
-                <p className="text-base text-kumo-subtle">
-                  Every account is a complete tenant with its own members, user groups, API tokens, audit log, and
-                  billing — zero forced wrappers when you do not need an organization.
-                </p>
+                <h2 className="text-lg font-semibold">{t("home.feature1Title")}</h2>
+                <p className="text-base text-kumo-subtle">{t("home.feature1Body")}</p>
               </div>
             </div>
           </Surface>
@@ -97,11 +94,8 @@ export function HomePage({ authenticated, userEmail }: HomePageProps) {
                 <BuildingsIcon size={20} />
               </div>
               <div className="grid gap-1.5">
-                <h2 className="text-lg font-semibold">Optional organizations</h2>
-                <p className="text-base text-kumo-subtle">
-                  Group production, staging, or customer accounts under a flat organization for consolidated billing,
-                  inherited admin and auditor roles, 2FA guardrails, and aggregated audit logs.
-                </p>
+                <h2 className="text-lg font-semibold">{t("home.feature2Title")}</h2>
+                <p className="text-base text-kumo-subtle">{t("home.feature2Body")}</p>
               </div>
             </div>
           </Surface>
@@ -112,11 +106,8 @@ export function HomePage({ authenticated, userEmail }: HomePageProps) {
                 <ShieldCheckIcon size={20} />
               </div>
               <div className="grid gap-1.5">
-                <h2 className="text-lg font-semibold">Least-privilege access and tokens</h2>
-                <p className="text-base text-kumo-subtle">
-                  SpiceDB-backed role inheritance paired with user-, account-, and organization-owned API tokens
-                  narrowed by resource and permission scopes.
-                </p>
+                <h2 className="text-lg font-semibold">{t("home.feature3Title")}</h2>
+                <p className="text-base text-kumo-subtle">{t("home.feature3Body")}</p>
               </div>
             </div>
           </Surface>

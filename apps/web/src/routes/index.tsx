@@ -1,4 +1,5 @@
 import { BillingMode } from "@cared/proto/cared/account/v1/account_pb";
+import { useT } from "@cared/ui/i18n";
 import { Badge, Banner, Button, Input, LinkButton, Loader, Surface } from "@cloudflare/kumo";
 import { ArrowRightIcon, BuildingsIcon, GearSixIcon, PlusIcon } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -30,26 +31,25 @@ function RootIndex() {
     );
   }
 
-  // Unauthenticated default: marketing website homepage.
   if (!session?.authenticated) {
     return <HomePage authenticated={false} />;
   }
 
-  // Authenticated: Cloudflare-style console at /.
-  return <ConsoleHome />;
+  return <ConsoleOverview />;
 }
 
-function ConsoleHome() {
+function ConsoleOverview() {
+  const t = useT();
   const queryClient = useQueryClient();
   const { data: accountsRes, isLoading } = useAccounts(true);
   const { data: orgsRes } = useOrganizations(true);
 
-  const accounts = accountsRes?.accounts ?? [];
-  const organizations = orgsRes?.organizations ?? [];
-
   const [newName, setNewName] = useState("");
   const [creating, setCreating] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+
+  const accounts = accountsRes?.accounts ?? [];
+  const organizations = orgsRes?.organizations ?? [];
 
   const handleCreateAccount = async (e: FormEvent) => {
     e.preventDefault();
@@ -57,7 +57,7 @@ function ConsoleHome() {
     setErr(null);
     setCreating(true);
     try {
-      await accountClient.createAccount({ name: newName.trim() });
+      await accountClient.createAccount({ name: newName.trim(), organizationId: "" });
       setNewName("");
       await queryClient.invalidateQueries({ queryKey: queryKeys.accounts });
     } catch (e) {
@@ -69,51 +69,46 @@ function ConsoleHome() {
 
   return (
     <ConsoleShell
-      title="Account home"
-      description="Select an account to manage members, user groups, API tokens, audit logs, and billing."
+      title={t("console.homeTitle")}
+      description={t("console.homeDescription")}
       actions={
         <LinkButton href="/organizations" variant="secondary" size="sm">
           <BuildingsIcon size={14} />
-          Organizations ({organizations.length})
+          {t("console.orgsButton", { count: organizations.length })}
         </LinkButton>
       }
     >
       <div className="space-y-6">
         {err && <Banner variant="error">{err}</Banner>}
 
-        {/* Quick create standalone account */}
         <Surface className="rounded-xl px-5 py-4">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div className="grid gap-1">
-              <h2 className="text-base font-semibold">Create a standalone account</h2>
-              <p className="text-xs text-kumo-subtle">
-                Every standalone account has its own plan, members, groups, and API tokens. You can link it into an
-                organization later without changing its ID or API paths.
-              </p>
+              <h2 className="text-base font-semibold">{t("console.createStandaloneTitle")}</h2>
+              <p className="text-xs text-kumo-subtle">{t("console.createStandaloneDescription")}</p>
             </div>
             <form
               onSubmit={handleCreateAccount}
               className="flex w-full flex-col gap-2 sm:w-auto sm:shrink-0 sm:flex-row sm:items-center"
             >
               <Input
-                aria-label="New account name"
+                aria-label={t("console.newAccountAria")}
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
-                placeholder="e.g. Side Project"
+                placeholder={t("console.newAccountPlaceholder")}
                 className="w-full sm:w-52"
                 required
               />
               <Button type="submit" variant="primary" loading={creating} className="w-full justify-center sm:w-auto">
                 <PlusIcon size={14} />
-                Create account
+                {t("console.createAccountButton")}
               </Button>
             </form>
           </div>
         </Surface>
 
-        {/* Accounts Grid */}
         {isLoading ? (
-          <div className="text-base text-kumo-subtle">Loading accounts…</div>
+          <div className="text-base text-kumo-subtle">{t("console.loadingAccounts")}</div>
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
             {accounts.map((acct) => (
@@ -124,19 +119,20 @@ function ConsoleHome() {
                       <h3 className="text-lg font-semibold">{acct.name}</h3>
                       <div className="font-mono text-xs text-kumo-subtle">{acct.id}</div>
                     </div>
-                    <div className="flex flex-wrap justify-end gap-1.5">
+                    <div className="flex shrink-0 items-center gap-1.5">
                       <Badge variant="outline">{acct.plan}</Badge>
                       <Badge variant="secondary">
-                        {accountRoleLabel(acct.callerRole)}
-                        {acct.inheritedFromOrganization ? " (Org)" : ""}
+                        {acct.inheritedFromOrganization
+                          ? t("console.inheritedRole", { role: accountRoleLabel(acct.callerRole, t) })
+                          : accountRoleLabel(acct.callerRole, t)}
                       </Badge>
                     </div>
                   </div>
 
                   <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-kumo-subtle">
                     <span>
-                      Billing:{" "}
-                      <strong className="font-medium text-kumo-default">{billingModeLabel(acct.billingMode)}</strong>
+                      {t("console.billingLabel")}{" "}
+                      <strong className="font-medium text-kumo-default">{billingModeLabel(acct.billingMode, t)}</strong>
                     </span>
                     {acct.billingMode === BillingMode.ORGANIZATION && acct.organizationName && (
                       <Link
@@ -164,7 +160,7 @@ function ConsoleHome() {
                 <div className="mt-5 flex items-center justify-end border-t border-kumo-hairline pt-3.5">
                   <LinkButton href={`/accounts/${acct.id}/settings`} variant="secondary" size="sm">
                     <GearSixIcon size={13} />
-                    Account settings
+                    {t("console.accountSettingsButton")}
                     <ArrowRightIcon size={13} />
                   </LinkButton>
                 </div>
@@ -173,16 +169,15 @@ function ConsoleHome() {
           </div>
         )}
 
-        {/* Organizations Summary Strip */}
         {organizations.length > 0 && (
           <Surface className="rounded-xl px-5 py-4">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-base font-semibold">Your organizations</h2>
+              <h2 className="text-base font-semibold">{t("console.yourOrgsTitle")}</h2>
               <Link
                 to="/organizations"
                 className="inline-flex items-center gap-1 text-xs font-medium text-kumo-link hover:underline"
               >
-                Manage organizations
+                {t("console.manageOrgsLink")}
                 <ArrowRightIcon size={12} />
               </Link>
             </div>
@@ -199,7 +194,7 @@ function ConsoleHome() {
                     <div>
                       <div className="text-base font-medium">{org.name}</div>
                       <div className="text-xs text-kumo-subtle">
-                        {org.accountCount} child account{org.accountCount === 1 ? "" : "s"} · {org.plan}
+                        {t("console.childAccountsCount", { count: org.accountCount })} · {org.plan}
                       </div>
                     </div>
                   </div>

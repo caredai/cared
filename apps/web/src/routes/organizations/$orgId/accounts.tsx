@@ -1,3 +1,4 @@
+import { useT } from "@cared/ui/i18n";
 import { Badge, Banner, Button, Empty, Input, LinkButton, Select, Surface, Table } from "@cloudflare/kumo";
 import { BuildingsIcon, LinkBreakIcon, LinkIcon, PlusIcon } from "@phosphor-icons/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -11,6 +12,7 @@ export const Route = createFileRoute("/organizations/$orgId/accounts")({
 });
 
 function OrganizationAccountsPage() {
+  const t = useT();
   const { orgId } = Route.useParams();
   const queryClient = useQueryClient();
 
@@ -70,51 +72,48 @@ function OrganizationAccountsPage() {
   return (
     <ConsoleShell
       organizationId={orgId}
-      title={`${org?.name ?? "Organization"} · Accounts`}
-      description="Create child accounts or link existing standalone accounts. Billing rolls up to this organization's consolidated invoice."
+      title={t("console.orgAccountsTitle", { name: org?.name ?? t("nav.orgBadge") })}
+      description={t("console.orgAccountsDescription")}
     >
       <div className="space-y-6">
         {err && <Banner variant="error">{err}</Banner>}
 
         <div className="grid gap-4 lg:grid-cols-2">
           <Surface className="rounded-xl px-5 py-4">
-            <h2 className="text-base font-semibold">Create child account</h2>
+            <h2 className="text-base font-semibold">{t("console.createChildAcctTitle")}</h2>
             <form onSubmit={handleCreateChild} className="mt-3 space-y-3">
               <Input
-                aria-label="Child account name"
+                aria-label={t("console.childAcctNameAria")}
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
-                placeholder="e.g. Acme EU Production"
+                placeholder={t("console.childAcctNamePlaceholder")}
                 className="w-full"
                 required
               />
               <Input
-                aria-label="Child account tags"
+                aria-label={t("console.childAcctTagsAria")}
                 value={newTags}
                 onChange={(e) => setNewTags(e.target.value)}
-                placeholder="Tags: env=prod, region=eu"
+                placeholder={t("console.childAcctTagsPlaceholder")}
                 className="w-full"
               />
               <Button type="submit" variant="primary" size="sm" loading={creating}>
                 <PlusIcon size={14} />
-                Create child account
+                {t("console.createChildAcctButton")}
               </Button>
             </form>
           </Surface>
 
           <Surface className="rounded-xl px-5 py-4">
             <div className="grid gap-1">
-              <h2 className="text-base font-semibold">Link existing standalone account</h2>
-              <p className="text-xs text-kumo-subtle">
-                Linking keeps the account&apos;s ID and API paths intact while rolling billing and governance into this
-                organization.
-              </p>
+              <h2 className="text-base font-semibold">{t("console.linkStandaloneTitle")}</h2>
+              <p className="text-xs text-kumo-subtle">{t("console.linkStandaloneDesc")}</p>
             </div>
             <div className="mt-3 flex items-center gap-2">
               <div className="min-w-0 flex-1">
                 <Select
-                  aria-label="Standalone account to link"
-                  placeholder="Select standalone account…"
+                  aria-label={t("console.selectStandaloneAria")}
+                  placeholder={t("console.selectStandalonePlaceholder")}
                   value={linkId || null}
                   onValueChange={(v) => setLinkId(v ?? "")}
                   items={standaloneAccounts.map((a) => ({ label: a.name, value: a.id }))}
@@ -145,19 +144,21 @@ function OrganizationAccountsPage() {
                 }}
               >
                 <LinkIcon size={14} />
-                Link
+                {t("common.link")}
               </Button>
             </div>
           </Surface>
         </div>
 
         {isLoading ? (
-          <Surface className="rounded-xl px-5 py-4 text-base text-kumo-subtle">Loading child accounts…</Surface>
+          <Surface className="rounded-xl px-5 py-4 text-base text-kumo-subtle">
+            {t("console.loadingChildAccounts")}
+          </Surface>
         ) : childAccounts.length === 0 ? (
           <Empty
             icon={<BuildingsIcon size={28} />}
-            title="No child accounts yet"
-            description="Create a child account or link an existing standalone account above."
+            title={t("console.noChildAccountsTitle")}
+            description={t("console.noChildAccountsDesc")}
           />
         ) : (
           <Surface className="overflow-hidden rounded-xl">
@@ -165,10 +166,10 @@ function OrganizationAccountsPage() {
               <Table>
                 <Table.Header>
                   <Table.Row>
-                    <Table.Head>Account</Table.Head>
-                    <Table.Head>Tags</Table.Head>
-                    <Table.Head>Plan</Table.Head>
-                    <Table.Head className="text-right">Actions</Table.Head>
+                    <Table.Head>{t("console.colAccount")}</Table.Head>
+                    <Table.Head>{t("console.colTags")}</Table.Head>
+                    <Table.Head>{t("console.colPlan")}</Table.Head>
+                    <Table.Head className="text-right">{t("console.colActions")}</Table.Head>
                   </Table.Row>
                 </Table.Header>
                 <Table.Body>
@@ -176,7 +177,7 @@ function OrganizationAccountsPage() {
                     <Table.Row key={a.id}>
                       <Table.Cell>
                         <Link
-                          to="/accounts/$accountId/members"
+                          to="/accounts/$accountId/settings"
                           params={{ accountId: a.id }}
                           className="font-medium hover:underline"
                         >
@@ -187,7 +188,7 @@ function OrganizationAccountsPage() {
                       <Table.Cell>
                         <div className="flex flex-wrap gap-1">
                           {Object.entries(a.tags).length === 0 ? (
-                            <span className="text-xs text-kumo-subtle">—</span>
+                            <span className="text-xs text-kumo-subtle">{t("common.none")}</span>
                           ) : (
                             Object.entries(a.tags).map(([k, v]) => (
                               <Badge key={k} variant="outline">
@@ -202,8 +203,8 @@ function OrganizationAccountsPage() {
                       </Table.Cell>
                       <Table.Cell className="text-right">
                         <div className="flex justify-end gap-2">
-                          <LinkButton href={`/accounts/${a.id}/members`} variant="secondary" size="sm">
-                            Open
+                          <LinkButton href={`/accounts/${a.id}/settings`} variant="secondary" size="sm">
+                            {t("common.open")}
                           </LinkButton>
                           <Button
                             variant="ghost"
@@ -222,7 +223,7 @@ function OrganizationAccountsPage() {
                             }}
                           >
                             <LinkBreakIcon size={14} />
-                            Unlink
+                            {t("common.unlink")}
                           </Button>
                         </div>
                       </Table.Cell>

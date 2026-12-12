@@ -1,6 +1,8 @@
 import type { Account } from "@cared/proto/cared/account/v1/account_pb";
 import type { Organization } from "@cared/proto/cared/organization/v1/organization_pb";
 import { ColorModeToggle } from "@cared/ui/color-mode";
+import { useT } from "@cared/ui/i18n";
+import { LanguageToggle } from "@cared/ui/language-toggle";
 import { CaredLogo } from "@cared/ui/logo";
 import { Badge, Button, Loader, Popover } from "@cloudflare/kumo";
 import {
@@ -35,6 +37,7 @@ interface ConsoleShellProps {
 }
 
 export function ConsoleShell({ title, description, accountId, organizationId, actions, children }: ConsoleShellProps) {
+  const t = useT();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -107,11 +110,11 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
         <div className="space-y-0.5">
           <Link to="/" className={navItemClass(pathname === "/")}>
             <HouseIcon size={15} />
-            Overview
+            {t("nav.overview")}
           </Link>
           <Link to="/organizations" className={navItemClass(pathname === "/organizations")}>
             <BuildingsIcon size={15} />
-            Organizations
+            {t("nav.organizations")}
           </Link>
         </div>
       );
@@ -123,12 +126,12 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
           <div>
             <Link to="/" className={navItemClass(false)}>
               <ArrowLeftIcon size={15} />
-              Back to console
+              {t("nav.backToConsole")}
             </Link>
           </div>
 
           <div>
-            <div className="mb-1.5 px-2.5 text-xs font-medium text-kumo-subtle">Organization settings</div>
+            <div className="mb-1.5 px-2.5 text-xs font-medium text-kumo-subtle">{t("nav.orgSettings")}</div>
             <div className="space-y-0.5">
               <Link
                 to="/organizations/$orgId/accounts"
@@ -136,7 +139,7 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
                 className={navItemClass(pathname === `/organizations/${activeOrg.id}/accounts`)}
               >
                 <BuildingsIcon size={15} />
-                Accounts
+                {t("nav.accounts")}
               </Link>
               <Link
                 to="/organizations/$orgId/members"
@@ -144,7 +147,7 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
                 className={navItemClass(pathname === `/organizations/${activeOrg.id}/members`)}
               >
                 <UsersIcon size={15} />
-                Members
+                {t("nav.members")}
               </Link>
               <Link
                 to="/organizations/$orgId/groups"
@@ -152,7 +155,7 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
                 className={navItemClass(pathname === `/organizations/${activeOrg.id}/groups`)}
               >
                 <UsersThreeIcon size={15} />
-                User groups
+                {t("nav.userGroups")}
               </Link>
               <Link
                 to="/organizations/$orgId/tokens"
@@ -160,7 +163,7 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
                 className={navItemClass(pathname === `/organizations/${activeOrg.id}/tokens`)}
               >
                 <KeyIcon size={15} />
-                API tokens
+                {t("nav.apiTokens")}
               </Link>
               <Link
                 to="/organizations/$orgId/audit-log"
@@ -168,7 +171,7 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
                 className={navItemClass(pathname === `/organizations/${activeOrg.id}/audit-log`)}
               >
                 <ClipboardTextIcon size={15} />
-                Audit log
+                {t("nav.auditLog")}
               </Link>
               <Link
                 to="/organizations/$orgId/settings"
@@ -176,17 +179,17 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
                 className={navItemClass(pathname === `/organizations/${activeOrg.id}/settings`)}
               >
                 <GearSixIcon size={15} />
-                General & billing
+                {t("nav.generalAndBilling")}
               </Link>
             </div>
           </div>
 
           <div>
-            <div className="mb-1.5 px-2.5 text-xs font-medium text-kumo-subtle">User settings</div>
+            <div className="mb-1.5 px-2.5 text-xs font-medium text-kumo-subtle">{t("nav.userSettings")}</div>
             <div className="space-y-0.5">
               <Link to="/profile" className={navItemClass(isProfile)}>
                 <UserCircleIcon size={15} />
-                Profile & API tokens
+                {t("nav.profileAndTokens")}
               </Link>
             </div>
           </div>
@@ -199,13 +202,13 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
         <div>
           <Link to="/" className={navItemClass(false)}>
             <ArrowLeftIcon size={15} />
-            Back to console
+            {t("nav.backToConsole")}
           </Link>
         </div>
 
         {activeAccount && (
           <div>
-            <div className="mb-1.5 px-2.5 text-xs font-medium text-kumo-subtle">Account settings</div>
+            <div className="mb-1.5 px-2.5 text-xs font-medium text-kumo-subtle">{t("nav.accountSettings")}</div>
             <div className="space-y-0.5">
               <Link
                 to="/accounts/$accountId/settings"
@@ -213,7 +216,7 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
                 className={navItemClass(pathname === `/accounts/${activeAccount.id}/settings`)}
               >
                 <GearSixIcon size={15} />
-                General & billing
+                {t("nav.generalAndBilling")}
               </Link>
               <Link
                 to="/accounts/$accountId/members"
@@ -221,7 +224,7 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
                 className={navItemClass(pathname === `/accounts/${activeAccount.id}/members`)}
               >
                 <UsersIcon size={15} />
-                Members
+                {t("nav.members")}
               </Link>
               <Link
                 to="/accounts/$accountId/groups"
@@ -229,7 +232,7 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
                 className={navItemClass(pathname === `/accounts/${activeAccount.id}/groups`)}
               >
                 <UsersThreeIcon size={15} />
-                User groups
+                {t("nav.userGroups")}
               </Link>
               <Link
                 to="/accounts/$accountId/tokens"
@@ -237,7 +240,7 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
                 className={navItemClass(pathname === `/accounts/${activeAccount.id}/tokens`)}
               >
                 <KeyIcon size={15} />
-                API tokens
+                {t("nav.apiTokens")}
               </Link>
               <Link
                 to="/accounts/$accountId/audit-log"
@@ -245,18 +248,18 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
                 className={navItemClass(pathname === `/accounts/${activeAccount.id}/audit-log`)}
               >
                 <ClipboardTextIcon size={15} />
-                Audit log
+                {t("nav.auditLog")}
               </Link>
             </div>
           </div>
         )}
 
         <div>
-          <div className="mb-1.5 px-2.5 text-xs font-medium text-kumo-subtle">User settings</div>
+          <div className="mb-1.5 px-2.5 text-xs font-medium text-kumo-subtle">{t("nav.userSettings")}</div>
           <div className="space-y-0.5">
             <Link to="/profile" className={navItemClass(isProfile)}>
               <UserCircleIcon size={15} />
-              Profile & API tokens
+              {t("nav.profileAndTokens")}
             </Link>
           </div>
         </div>
@@ -268,7 +271,7 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
     <div className="mt-4 border-t border-kumo-hairline pt-2.5">
       <Link
         to={settingsHref}
-        aria-label="Open account and user settings"
+        aria-label={t("nav.openSettings")}
         className={`flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-xs focus-visible:outline-2 focus-visible:outline-kumo-focus ${
           isSettingsMode
             ? "bg-kumo-tint text-kumo-default"
@@ -286,7 +289,6 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
 
   return (
     <div className="flex min-h-dvh flex-col bg-kumo-canvas text-base text-kumo-default">
-      {/* Sticky top bar separated by border per Kumo sticky-borders rule */}
       <header className="sticky top-0 z-30 flex h-13 items-center justify-between border-b border-kumo-hairline bg-kumo-base px-4">
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <Button
@@ -296,7 +298,7 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
             shape="square"
             className="md:hidden"
             onClick={() => setMobileNavOpen((prev) => !prev)}
-            aria-label={mobileNavOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-label={mobileNavOpen ? t("nav.closeMenu") : t("nav.openMenu")}
             aria-expanded={mobileNavOpen}
           >
             {mobileNavOpen ? <XIcon size={16} /> : <ListIcon size={16} />}
@@ -310,31 +312,32 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
             /
           </span>
 
-          {/* Accessible Kumo Popover switcher (keyboard nav, Esc close, focus return) */}
           <Popover open={switcherOpen} onOpenChange={setSwitcherOpen}>
             <Popover.Trigger
               render={
-                <Button variant="secondary" size="sm" aria-label="Switch account or organization">
+                <Button variant="secondary" size="sm" aria-label={t("nav.switchContext")}>
                   {activeOrg ? (
                     <>
                       <BuildingsIcon size={15} className="text-kumo-brand" />
                       <span className="max-w-36 truncate sm:max-w-44">{activeOrg.name}</span>
-                      <Badge variant="outline">Org</Badge>
+                      <Badge variant="outline">{t("nav.orgBadge")}</Badge>
                     </>
                   ) : isOrgsList ? (
                     <>
                       <BuildingsIcon size={15} className="text-kumo-subtle" />
-                      <span className="max-w-36 truncate sm:max-w-44">Organizations</span>
+                      <span className="max-w-36 truncate sm:max-w-44">{t("nav.organizations")}</span>
                     </>
                   ) : isProfile ? (
                     <>
                       <UserCircleIcon size={15} className="text-kumo-subtle" />
-                      <span className="max-w-36 truncate sm:max-w-44">User settings</span>
+                      <span className="max-w-36 truncate sm:max-w-44">{t("nav.userSettings")}</span>
                     </>
                   ) : (
                     <>
                       <UsersThreeIcon size={15} className="text-kumo-subtle" />
-                      <span className="max-w-36 truncate sm:max-w-44">{activeAccount?.name ?? "All accounts"}</span>
+                      <span className="max-w-36 truncate sm:max-w-44">
+                        {activeAccount?.name ?? t("nav.allAccounts")}
+                      </span>
                       {activeAccount?.organizationName && (
                         <Badge variant="outline" className="hidden sm:inline-flex">
                           {activeAccount.organizationName}
@@ -347,9 +350,9 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
               }
             />
             <Popover.Content side="bottom" align="start" sideOffset={6} className="w-80 p-2">
-              <div className="px-2 py-1 text-xs font-medium text-kumo-subtle">Standalone accounts</div>
+              <div className="px-2 py-1 text-xs font-medium text-kumo-subtle">{t("nav.standaloneAccounts")}</div>
               {standaloneAccounts.length === 0 ? (
-                <div className="px-2 py-1.5 text-xs text-kumo-subtle">No standalone accounts</div>
+                <div className="px-2 py-1.5 text-xs text-kumo-subtle">{t("nav.noStandaloneAccounts")}</div>
               ) : (
                 standaloneAccounts.map((a) => (
                   <Link
@@ -367,17 +370,17 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
 
               <div className="mt-2 border-t border-kumo-hairline pt-2">
                 <div className="flex items-center justify-between px-2 py-1">
-                  <span className="text-xs font-medium text-kumo-subtle">Organizations</span>
+                  <span className="text-xs font-medium text-kumo-subtle">{t("nav.organizations")}</span>
                   <Link
                     to="/organizations"
                     onClick={() => setSwitcherOpen(false)}
                     className="text-xs text-kumo-link hover:underline"
                   >
-                    Manage all
+                    {t("nav.manageAll")}
                   </Link>
                 </div>
                 {organizations.length === 0 ? (
-                  <div className="px-2 py-1.5 text-xs text-kumo-subtle">No organizations yet (optional)</div>
+                  <div className="px-2 py-1.5 text-xs text-kumo-subtle">{t("nav.noOrgsYet")}</div>
                 ) : (
                   organizations.map((org) => {
                     const childrenAccts = orgAccountsByOrg.get(org.id) ?? [];
@@ -393,7 +396,7 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
                             <BuildingsIcon size={14} className="text-kumo-brand" />
                             {org.name}
                           </span>
-                          <Badge variant="outline">{org.accountCount} accts</Badge>
+                          <Badge variant="outline">{t("nav.acctsCount", { count: org.accountCount })}</Badge>
                         </Link>
                         {childrenAccts.map((child) => (
                           <Link
@@ -420,7 +423,7 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
                   className="flex flex-1 items-center justify-center gap-1 rounded-md border border-kumo-line px-2 py-1.5 text-xs font-medium hover:bg-kumo-tint"
                 >
                   <PlusIcon size={12} />
-                  All accounts
+                  {t("nav.allAccounts")}
                 </Link>
                 <Link
                   to="/organizations"
@@ -428,30 +431,29 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
                   className="flex flex-1 items-center justify-center gap-1 rounded-md border border-kumo-line px-2 py-1.5 text-xs font-medium hover:bg-kumo-tint"
                 >
                   <BuildingsIcon size={12} />
-                  Organizations
+                  {t("nav.organizations")}
                 </Link>
               </div>
             </Popover.Content>
           </Popover>
         </div>
 
-        {/* Right utility bar */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <Link
             to="/home"
             className="hidden items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs text-kumo-subtle hover:bg-kumo-tint hover:text-kumo-default sm:flex"
           >
             <GlobeIcon size={14} />
-            Website
+            {t("nav.website")}
           </Link>
+          <LanguageToggle />
           <ColorModeToggle />
-          <Button variant="ghost" size="sm" shape="square" onClick={handleSignOut} aria-label="Sign out">
+          <Button variant="ghost" size="sm" shape="square" onClick={handleSignOut} aria-label={t("nav.signOut")}>
             <SignOutIcon size={15} />
           </Button>
         </div>
       </header>
 
-      {/* Mobile navigation drawer */}
       {mobileNavOpen && (
         <div className="fixed inset-x-0 top-13 bottom-0 z-40 flex md:hidden">
           <div className="flex w-64 max-w-[80vw] flex-col justify-between overflow-y-auto border-r border-kumo-hairline bg-kumo-elevated p-3">
@@ -462,7 +464,7 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
           </div>
           <button
             type="button"
-            aria-label="Close navigation menu"
+            aria-label={t("nav.closeMenu")}
             className="flex-1 bg-kumo-contrast/25"
             onClick={() => setMobileNavOpen(false)}
           />
@@ -470,7 +472,6 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
       )}
 
       <div className="flex flex-1">
-        {/* Left Sidebar (sticky to viewport so account/settings entry stays visible) */}
         <aside className="sticky top-13 hidden h-[calc(100dvh-3.25rem)] w-60 shrink-0 overflow-y-auto border-r border-kumo-hairline bg-kumo-elevated p-3 md:flex md:flex-col md:justify-between">
           <nav aria-label={isSettingsMode ? "Settings navigation" : "Console navigation"} className="space-y-5">
             {renderSidebarNav()}
@@ -478,7 +479,6 @@ export function ConsoleShell({ title, description, accountId, organizationId, ac
           {renderSidebarFooter()}
         </aside>
 
-        {/* Main Workspace Content */}
         <main className="flex-1 overflow-x-auto p-6 lg:p-8">
           <div className="mx-auto max-w-5xl">
             <div className="mb-6 flex flex-col justify-between gap-4 border-b border-kumo-hairline pb-5 sm:flex-row sm:items-center">

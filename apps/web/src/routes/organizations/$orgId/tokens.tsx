@@ -1,3 +1,4 @@
+import { useT } from "@cared/ui/i18n";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { ConsoleShell } from "~/components/ConsoleShell.tsx";
@@ -9,6 +10,7 @@ export const Route = createFileRoute("/organizations/$orgId/tokens")({
 });
 
 function OrganizationTokensPage() {
+  const t = useT();
   const { orgId } = Route.useParams();
   const queryClient = useQueryClient();
 
@@ -24,12 +26,12 @@ function OrganizationTokensPage() {
   return (
     <ConsoleShell
       organizationId={orgId}
-      title={`${orgRes?.organization?.name ?? "Organization"} · Organization API tokens`}
-      description="Organization-owned service principals (crd_ot_...) for cross-account provisioning, policy sync, and audit exports."
+      title={t("console.orgTokensTitle", { name: orgRes?.organization?.name ?? t("nav.orgBadge") })}
+      description={t("console.orgTokensDescription")}
     >
       <TokenManager
-        heading="Create organization API token"
-        subtitle="Scoped to this organization and its child accounts with fine-grained permission scopes."
+        heading={t("console.createOrgTokenHeading")}
+        subtitle={t("console.createOrgTokenSubtitle")}
         defaultResourceScope={`organization:${orgId}`}
         tokens={tokensRes?.tokens ?? []}
         isLoading={isLoading}

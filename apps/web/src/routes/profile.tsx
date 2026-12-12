@@ -1,3 +1,4 @@
+import { useI18n, useT } from "@cared/ui/i18n";
 import { Surface } from "@cloudflare/kumo";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
@@ -8,6 +9,8 @@ import { accountClient, formatTimestamp, queryKeys, useSession } from "~/lib/cli
 export const Route = createFileRoute("/profile")({ component: ProfilePage });
 
 function ProfilePage() {
+  const t = useT();
+  const { locale } = useI18n();
   const queryClient = useQueryClient();
   const { data: session } = useSession();
   const { data: tokensRes, isLoading } = useQuery({
@@ -17,32 +20,29 @@ function ProfilePage() {
   });
 
   return (
-    <ConsoleShell
-      title="My profile & personal API tokens"
-      description="Your login identity owns no resources directly and reaches accounts through memberships."
-    >
+    <ConsoleShell title={t("console.profileTitle")} description={t("console.profileDescription")}>
       <div className="space-y-6">
         <Surface className="rounded-xl px-5 py-4">
-          <h2 className="text-base font-semibold">Identity</h2>
+          <h2 className="text-base font-semibold">{t("console.identityTitle")}</h2>
           <dl className="mt-3 grid gap-3 text-base sm:grid-cols-3">
             <div>
-              <dt className="text-xs text-kumo-subtle">Name</dt>
-              <dd className="mt-0.5 font-medium">{session?.user?.name ?? "—"}</dd>
+              <dt className="text-xs text-kumo-subtle">{t("console.colName")}</dt>
+              <dd className="mt-0.5 font-medium">{session?.user?.name ?? t("common.none")}</dd>
             </div>
             <div>
-              <dt className="text-xs text-kumo-subtle">Email</dt>
-              <dd className="mt-0.5 font-medium">{session?.user?.email ?? "—"}</dd>
+              <dt className="text-xs text-kumo-subtle">{t("auth.emailLabel")}</dt>
+              <dd className="mt-0.5 font-medium">{session?.user?.email ?? t("common.none")}</dd>
             </div>
             <div>
-              <dt className="text-xs text-kumo-subtle">Created</dt>
-              <dd className="mt-0.5 text-kumo-subtle">{formatTimestamp(session?.user?.createTime)}</dd>
+              <dt className="text-xs text-kumo-subtle">{t("console.colCreated")}</dt>
+              <dd className="mt-0.5 text-kumo-subtle">{formatTimestamp(session?.user?.createTime, locale)}</dd>
             </div>
           </dl>
         </Surface>
 
         <TokenManager
-          heading="Create personal API token"
-          subtitle="User-owned tokens (crd_ut_...) are bounded by your live SpiceDB permissions intersected with the token's resource and permission scopes."
+          heading={t("console.createUserTokenHeading")}
+          subtitle={t("console.createUserTokenSubtitle")}
           defaultResourceScope="all"
           tokens={tokensRes?.tokens ?? []}
           isLoading={isLoading}

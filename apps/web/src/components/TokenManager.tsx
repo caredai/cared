@@ -1,6 +1,7 @@
 import type { ApiToken } from "@cared/proto/cared/account/v1/account_pb";
-import { Badge, Banner, Button, ClipboardText, Empty, Input, Surface, Table } from "@cloudflare/kumo";
-import { KeyIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
+import { useI18n, useT } from "@cared/ui/i18n";
+import { Badge, Banner, Button, Empty, Input, Surface, Table } from "@cloudflare/kumo";
+import { CheckIcon, CopyIcon, KeyIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
 import { type FormEvent, useState } from "react";
 import { errorMessage, formatTimestamp, PERMISSION_SCOPES } from "~/lib/clients.ts";
 
@@ -28,13 +29,16 @@ export function TokenManager({
   onCreate,
   onRevoke,
 }: TokenManagerProps) {
+  const t = useT();
+  const { locale } = useI18n();
   const [name, setName] = useState("");
   const [resourceScope, setResourceScope] = useState(defaultResourceScope);
   const [selectedScopes, setSelectedScopes] = useState<string[]>(["accounts:read", "members:read", "audit:read"]);
   const [expireDays, setExpireDays] = useState("90");
-  const [createdSecret, setCreatedSecret] = useState<string | null>(null);
-  const [err, setErr] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [createdPlaintext, setCreatedPlaintext] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const toggleScope = (scope: string) => {
     setSelectedScopes((prev) => (prev.includes(scope) ? prev.filter((s) => s !== scope) : [...prev, scope]));
@@ -42,20 +46,18 @@ export function TokenManager({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || selectedScopes.length === 0) {
-      setErr("Provide a token name and select at least one permission scope.");
-      return;
-    }
+    if (!name.trim()) return;
     setErr(null);
     setSubmitting(true);
     try {
-      const res = await onCreate({
+      const { secret } = await onCreate({
         name: name.trim(),
         resourceScope: resourceScope.trim() || defaultResourceScope,
         permissionScopes: selectedScopes,
         expireDays: Number.parseInt(expireDays, 10) || 0,
       });
-      setCreatedSecret(res.secret);
+      setCreatedPlaintext(secret);
+      setCopied(false);
       setName("");
     } catch (e) {
       setErr(errorMessage(e));
@@ -64,13 +66,27 @@ export function TokenManager({
     }
   };
 
+  const copyToken = async () => {
+    if (!createdPlaintext) return;
+    await navigator.clipboard.writeText(createdPlaintext);
+    setCopied(true);
+  };
+
   return (
     <div className="space-y-6">
-      {createdSecret && (
+      {createdPlaintext && (
         <Banner variant="alert">
-          <div className="space-y-2">
-            <div className="font-medium">Token created — copy this secret now. It will not be shown again.</div>
-            <ClipboardText text={createdSecret} />
+          <div className="flex flex-col gap-2">
+            <div className="font-medium">{t("console.tokenOnceTitle")}</div>
+            <div className="flex flex-wrap items-center gap-2">
+              <code className="break-all rounded bg-kumo-base px-2.5 py-1 font-mono text-[0.9em] text-kumo-default ring ring-kumo-line">
+                {createdPlaintext}
+              </code>
+              <Button variant="secondary" size="sm" onClick={copyToken}>
+                {copied ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
+                {copied ? t("console.tokenCopied") : t("console.tokenCopy")}
+              </Button>
+            </div>
           </div>
         </Banner>
       )}
@@ -87,20 +103,20 @@ export function TokenManager({
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="sm:col-span-2">
               <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="tok-name">
-                Token name
+                {t("console.tokenNameLabel")}
               </label>
               <Input
                 id="tok-name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="CI deploy token"
+                placeholder={t("console.tokenNamePlaceholder")}
                 className="w-full"
                 required
               />
             </div>
             <div>
               <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="tok-exp">
-                Expires in (days, 0 = never)
+                {t("console.tokenExpiresLabel")}
               </label>
               <Input
                 id="tok-exp"
@@ -115,7 +131,7 @@ export function TokenManager({
 
           <div>
             <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="tok-scope">
-              Resource scope
+              {t("console.tokenScopeLabel")}
             </label>
             <Input
               id="tok-scope"
@@ -127,9 +143,7 @@ export function TokenManager({
           </div>
 
           <div>
-            <div className="mb-2 text-xs font-medium text-kumo-subtle">
-              Permission scopes (intersected with principal permissions)
-            </div>
+            <div className="mb-2 text-xs font-medium text-kumo-subtle">{t("console.tokenPermissionsLabel")}</div>
             <div className="flex flex-wrap gap-2">
               {PERMISSION_SCOPES.map((scope) => {
                 const active = selectedScopes.includes(scope);
@@ -155,19 +169,19 @@ export function TokenManager({
           <div>
             <Button type="submit" variant="primary" size="sm" loading={submitting}>
               <PlusIcon size={14} />
-              Create token
+              {t("console.createTokenButton")}
             </Button>
           </div>
         </form>
       </Surface>
 
       {isLoading ? (
-        <Surface className="rounded-xl px-5 py-4 text-base text-kumo-subtle">Loading tokens…</Surface>
+        <Surface className="rounded-xl px-5 py-4 text-base text-kumo-subtle">{t("console.loadingTokens")}</Surface>
       ) : tokens.length === 0 ? (
         <Empty
           icon={<KeyIcon size={28} />}
-          title="No API tokens"
-          description="Create a scoped API token above for CLI or CI/CD automation."
+          title={t("console.noTokensTitle")}
+          description={t("console.noTokensDesc")}
         />
       ) : (
         <Surface className="overflow-hidden rounded-xl">
@@ -175,32 +189,34 @@ export function TokenManager({
             <Table>
               <Table.Header>
                 <Table.Row>
-                  <Table.Head>Name</Table.Head>
-                  <Table.Head>Prefix</Table.Head>
-                  <Table.Head>Resource scope</Table.Head>
-                  <Table.Head>Permissions</Table.Head>
-                  <Table.Head>Created</Table.Head>
-                  <Table.Head className="text-right">Action</Table.Head>
+                  <Table.Head>{t("console.colName")}</Table.Head>
+                  <Table.Head>{t("console.colPrefix")}</Table.Head>
+                  <Table.Head>{t("console.colResourceScope")}</Table.Head>
+                  <Table.Head>{t("console.colPermissions")}</Table.Head>
+                  <Table.Head>{t("console.colCreated")}</Table.Head>
+                  <Table.Head className="text-right">{t("console.colAction")}</Table.Head>
                 </Table.Row>
               </Table.Header>
               <Table.Body>
-                {tokens.map((t) => (
-                  <Table.Row key={t.id}>
-                    <Table.Cell className="font-medium">{t.name}</Table.Cell>
-                    <Table.Cell className="font-mono text-[0.9em] text-kumo-subtle">{t.prefix}…</Table.Cell>
+                {tokens.map((tok) => (
+                  <Table.Row key={tok.id}>
+                    <Table.Cell className="font-medium">{tok.name}</Table.Cell>
+                    <Table.Cell className="font-mono text-[0.9em] text-kumo-subtle">{tok.prefix}…</Table.Cell>
                     <Table.Cell className="font-mono text-[0.9em] text-kumo-subtle">
-                      {t.resourceScope || "all"}
+                      {tok.resourceScope || t("common.all")}
                     </Table.Cell>
                     <Table.Cell>
                       <div className="flex flex-wrap gap-1">
-                        {t.permissionScopes.map((sc) => (
+                        {tok.permissionScopes.map((sc) => (
                           <Badge key={sc} variant="outline">
                             {sc}
                           </Badge>
                         ))}
                       </div>
                     </Table.Cell>
-                    <Table.Cell className="text-xs text-kumo-subtle">{formatTimestamp(t.createTime)}</Table.Cell>
+                    <Table.Cell className="text-xs text-kumo-subtle">
+                      {formatTimestamp(tok.createTime, locale)}
+                    </Table.Cell>
                     <Table.Cell className="text-right">
                       <div className="flex justify-end">
                         <Button
@@ -209,14 +225,14 @@ export function TokenManager({
                           onClick={async () => {
                             setErr(null);
                             try {
-                              await onRevoke(t.id);
+                              await onRevoke(tok.id);
                             } catch (e) {
                               setErr(errorMessage(e));
                             }
                           }}
                         >
                           <TrashIcon size={14} />
-                          Revoke
+                          {t("common.revoke")}
                         </Button>
                       </div>
                     </Table.Cell>

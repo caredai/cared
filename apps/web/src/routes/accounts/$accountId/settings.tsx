@@ -1,4 +1,5 @@
 import { BillingMode } from "@cared/proto/cared/account/v1/account_pb";
+import { useT } from "@cared/ui/i18n";
 import { Badge, Banner, Button, DeleteResource, Input, LinkButton, Select, Surface, Switch } from "@cloudflare/kumo";
 import { BuildingsIcon, TrashIcon } from "@phosphor-icons/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -19,6 +20,7 @@ export const Route = createFileRoute("/accounts/$accountId/settings")({
 });
 
 function AccountSettingsPage() {
+  const t = useT();
   const { accountId } = Route.useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -74,7 +76,7 @@ function AccountSettingsPage() {
       });
       await queryClient.invalidateQueries({ queryKey: queryKeys.account(accountId) });
       await queryClient.invalidateQueries({ queryKey: queryKeys.accounts });
-      setSavedMsg("Account settings saved.");
+      setSavedMsg(t("common.saved"));
     } catch (e) {
       setErr(errorMessage(e));
     } finally {
@@ -85,8 +87,8 @@ function AccountSettingsPage() {
   return (
     <ConsoleShell
       accountId={accountId}
-      title={`${account?.name ?? "Account"} · Settings & billing`}
-      description="Manage account identity, tags, security policies, billing mode, and organization linkage."
+      title={t("console.acctSettingsTitle", { name: account?.name ?? t("console.colAccount") })}
+      description={t("console.acctSettingsDescription")}
     >
       <div className="space-y-6">
         {err && <Banner variant="error">{err}</Banner>}
@@ -94,24 +96,24 @@ function AccountSettingsPage() {
 
         {/* General & security settings */}
         <Surface className="rounded-xl px-5 py-4">
-          <h2 className="text-base font-semibold">General & security</h2>
+          <h2 className="text-base font-semibold">{t("console.generalAndSecurity")}</h2>
           <form onSubmit={handleSave} className="mt-4 space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="a-name">
-                  Account name
+                  {t("console.accountNameLabel")}
                 </label>
                 <Input id="a-name" value={name} onChange={(e) => setName(e.target.value)} className="w-full" required />
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="a-tags">
-                  Tags (key=value, comma-separated)
+                  {t("console.tagsLabel")}
                 </label>
                 <Input
                   id="a-tags"
                   value={tagsText}
                   onChange={(e) => setTagsText(e.target.value)}
-                  placeholder="env=prod, bu=core"
+                  placeholder={t("console.tagsPlaceholder")}
                   className="w-full"
                 />
               </div>
@@ -119,18 +121,16 @@ function AccountSettingsPage() {
 
             <div className="flex items-center justify-between rounded-lg border border-kumo-hairline px-4 py-3">
               <div className="grid gap-0.5">
-                <div className="text-base font-medium">Enforce two-factor authentication (2FA)</div>
+                <div className="text-base font-medium">{t("console.enforce2FATitle")}</div>
                 <div className="text-xs text-kumo-subtle">
-                  {account?.organizationId
-                    ? "When enabled at the organization level, child accounts cannot weaken this guardrail."
-                    : "Require all members of this standalone account to enable 2FA."}
+                  {account?.organizationId ? t("console.enforce2FAOrgDesc") : t("console.enforce2FAStandaloneDesc")}
                 </div>
               </div>
               <Switch checked={enforce2FA} onCheckedChange={setEnforce2FA} />
             </div>
 
             <Button type="submit" variant="primary" size="sm" loading={saving}>
-              Save changes
+              {t("common.save")}
             </Button>
           </form>
         </Surface>
@@ -139,11 +139,8 @@ function AccountSettingsPage() {
         <Surface className="rounded-xl px-5 py-4">
           <div className="flex items-start justify-between gap-4">
             <div className="grid gap-1">
-              <h2 className="text-base font-semibold">Plan, billing & organization</h2>
-              <p className="text-xs text-kumo-subtle">
-                Standalone accounts carry their own plan and invoices. Linking an account into an organization rolls its
-                billing up into the organization&apos;s consolidated invoice.
-              </p>
+              <h2 className="text-base font-semibold">{t("console.planBillingTitle")}</h2>
+              <p className="text-xs text-kumo-subtle">{t("console.planBillingDesc")}</p>
             </div>
             {account && <Badge variant="secondary">{account.plan}</Badge>}
           </div>
@@ -151,15 +148,17 @@ function AccountSettingsPage() {
           <div className="mt-4 rounded-lg border border-kumo-hairline bg-kumo-elevated px-4 py-3 text-base">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div className="text-xs text-kumo-subtle">Billing mode</div>
-                <div className="font-medium">{account ? billingModeLabel(account.billingMode) : "—"}</div>
+                <div className="text-xs text-kumo-subtle">{t("console.billingModeLabel")}</div>
+                <div className="font-medium">
+                  {account ? billingModeLabel(account.billingMode, t) : t("common.none")}
+                </div>
               </div>
 
               {account?.billingMode === BillingMode.ORGANIZATION && account.organizationId ? (
                 <div className="flex items-center gap-2">
                   <LinkButton href={`/organizations/${account.organizationId}/accounts`} variant="secondary" size="sm">
                     <BuildingsIcon size={14} />
-                    {account.organizationName || "View organization"}
+                    {account.organizationName || t("console.viewOrg")}
                   </LinkButton>
                   <Button
                     variant="ghost"
@@ -180,15 +179,15 @@ function AccountSettingsPage() {
                       }
                     }}
                   >
-                    Unlink to standalone
+                    {t("console.unlinkToStandalone")}
                   </Button>
                 </div>
               ) : (
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="min-w-52">
                     <Select
-                      aria-label="Select organization"
-                      placeholder="Link to organization…"
+                      aria-label={t("console.selectOrgAria")}
+                      placeholder={t("console.selectOrgPlaceholder")}
                       value={linkOrgId || null}
                       onValueChange={(v) => setLinkOrgId(v ?? "")}
                       items={organizations.map((o) => ({ label: o.name, value: o.id }))}
@@ -221,7 +220,7 @@ function AccountSettingsPage() {
                       }
                     }}
                   >
-                    Link account
+                    {t("console.linkAccountButton")}
                   </Button>
                 </div>
               )}
@@ -233,14 +232,12 @@ function AccountSettingsPage() {
         <Surface className="rounded-xl border border-kumo-danger px-5 py-4">
           <div className="flex items-center justify-between gap-4">
             <div className="grid gap-1">
-              <h2 className="text-base font-semibold text-kumo-danger">Delete account</h2>
-              <p className="text-xs text-kumo-subtle">
-                Permanently deletes this account, its members, groups, and account-owned API tokens.
-              </p>
+              <h2 className="text-base font-semibold text-kumo-danger">{t("console.deleteAccountButton")}</h2>
+              <p className="text-xs text-kumo-subtle">{t("console.deleteAccountDesc")}</p>
             </div>
             <Button variant="destructive" size="sm" onClick={() => setDeleteOpen(true)}>
               <TrashIcon size={14} />
-              Delete account
+              {t("console.deleteAccountButton")}
             </Button>
           </div>
         </Surface>

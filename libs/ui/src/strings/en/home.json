@@ -1,0 +1,19 @@
+{
+  "home.metaTitle": "Cared",
+  "home.metaDescription": "Build, govern, and scale cloud applications from one control plane.",
+  "home.openConsole": "Open console",
+  "home.goToConsole": "Go to console",
+  "home.signIn": "Sign in",
+  "home.getStarted": "Get started",
+  "home.badge": "Cloud control plane · Multi-tenant PaaS",
+  "home.heroTitle": "Build, govern, and scale cloud applications from one control plane.",
+  "home.heroSubtitle": "Start with a self-contained account in seconds. Add optional organizations when you need multi-account governance, consolidated billing, reusable user groups, and scoped API tokens.",
+  "home.createFreeAccount": "Create free account",
+  "home.signInToConsole": "Sign in to console",
+  "home.feature1Title": "Standalone accounts first",
+  "home.feature1Body": "Every account is a complete tenant with its own members, user groups, API tokens, audit log, and billing — zero forced wrappers when you do not need an organization.",
+  "home.feature2Title": "Optional organizations",
+  "home.feature2Body": "Group production, staging, or customer accounts under a flat organization for consolidated billing, inherited admin and auditor roles, 2FA guardrails, and aggregated audit logs.",
+  "home.feature3Title": "Least-privilege access and tokens",
+  "home.feature3Body": "SpiceDB-backed role inheritance paired with user-, account-, and organization-owned API tokens narrowed by resource and permission scopes."
+}

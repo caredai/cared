@@ -1,3 +1,4 @@
+import { useT } from "@cared/ui/i18n";
 import { Badge, Banner, Button, Empty, Input, LinkButton, Surface } from "@cloudflare/kumo";
 import { ArrowRightIcon, BuildingsIcon, PlusIcon } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -11,6 +12,7 @@ export const Route = createFileRoute("/organizations/")({
 });
 
 function OrganizationsIndexPage() {
+  const t = useT();
   const queryClient = useQueryClient();
   const { data: orgsRes, isLoading } = useOrganizations(true);
   const organizations = orgsRes?.organizations ?? [];
@@ -41,61 +43,55 @@ function OrganizationsIndexPage() {
   };
 
   return (
-    <ConsoleShell
-      title="Organizations"
-      description="Optional flat governance and consolidated-billing layer above accounts."
-    >
+    <ConsoleShell title={t("console.orgsTitle")} description={t("console.orgsDescription")}>
       <div className="space-y-6">
         {err && <Banner variant="error">{err}</Banner>}
 
         <Surface className="rounded-xl px-5 py-4">
           <div className="grid gap-1">
-            <h2 className="text-base font-semibold">Create an organization</h2>
-            <p className="text-xs text-kumo-subtle">
-              Group multiple accounts under one enterprise invoice, shared user groups, centralized security guardrails,
-              and aggregated audit logs.
-            </p>
+            <h2 className="text-base font-semibold">{t("console.createOrgTitle")}</h2>
+            <p className="text-xs text-kumo-subtle">{t("console.createOrgDescription")}</p>
           </div>
           <form onSubmit={handleCreate} className="mt-4 flex flex-wrap items-end gap-3">
             <div className="min-w-56 flex-1">
               <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="org-name">
-                Organization name
+                {t("console.orgNameLabel")}
               </label>
               <Input
                 id="org-name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Acme Corp"
+                placeholder={t("console.orgNamePlaceholder")}
                 className="w-full"
                 required
               />
             </div>
             <div className="min-w-52 flex-1">
               <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="org-dom">
-                Verified domain (optional)
+                {t("console.verifiedDomainOptional")}
               </label>
               <Input
                 id="org-dom"
                 value={verifiedDomain}
                 onChange={(e) => setVerifiedDomain(e.target.value)}
-                placeholder="acme.dev"
+                placeholder={t("console.verifiedDomainPlaceholder")}
                 className="w-full"
               />
             </div>
             <Button type="submit" variant="primary" loading={creating}>
               <PlusIcon size={14} />
-              Create organization
+              {t("console.createOrgButton")}
             </Button>
           </form>
         </Surface>
 
         {isLoading ? (
-          <div className="text-base text-kumo-subtle">Loading organizations…</div>
+          <div className="text-base text-kumo-subtle">{t("console.loadingOrgs")}</div>
         ) : organizations.length === 0 ? (
           <Empty
             icon={<BuildingsIcon size={28} />}
-            title="No organizations"
-            description="Organizations are optional. Create one when you want to govern multiple accounts together."
+            title={t("console.noOrgsTitle")}
+            description={t("console.noOrgsDescription")}
           />
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
@@ -109,20 +105,18 @@ function OrganizationsIndexPage() {
                     </div>
                     <div className="flex gap-1.5">
                       <Badge variant="outline">{org.plan}</Badge>
-                      <Badge variant="secondary">{orgRoleLabel(org.callerRole)}</Badge>
+                      <Badge variant="secondary">{orgRoleLabel(org.callerRole, t)}</Badge>
                     </div>
                   </div>
                   <div className="mt-2 flex flex-wrap gap-3 text-xs text-kumo-subtle">
-                    <span>
-                      {org.accountCount} child account{org.accountCount === 1 ? "" : "s"}
-                    </span>
-                    {org.verifiedDomain && <span>Domain: {org.verifiedDomain}</span>}
-                    {org.enforceTwoFactor && <span>2FA floor enforced</span>}
+                    <span>{t("console.childAccountsCount", { count: org.accountCount })}</span>
+                    {org.verifiedDomain && <span>{t("console.domainLabel", { domain: org.verifiedDomain })}</span>}
+                    {org.enforceTwoFactor && <span>{t("console.twoFaFloorEnforced")}</span>}
                   </div>
                 </div>
                 <div className="mt-4 border-t border-kumo-hairline pt-3">
                   <LinkButton href={`/organizations/${org.id}/accounts`} variant="secondary" size="sm">
-                    Manage organization
+                    {t("console.manageOrgButton")}
                     <ArrowRightIcon size={13} />
                   </LinkButton>
                 </div>

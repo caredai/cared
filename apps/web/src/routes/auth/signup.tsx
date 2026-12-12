@@ -1,4 +1,6 @@
 import { ColorModeToggle } from "@cared/ui/color-mode";
+import { useT } from "@cared/ui/i18n";
+import { LanguageToggle } from "@cared/ui/language-toggle";
 import { CaredLogo } from "@cared/ui/logo";
 import { Banner, Button, Input, Surface } from "@cloudflare/kumo";
 import { useQueryClient } from "@tanstack/react-query";
@@ -9,6 +11,7 @@ import { authClient, errorMessage, queryKeys, useSession } from "~/lib/clients.t
 export const Route = createFileRoute("/auth/signup")({ component: SignUpPage });
 
 function SignUpPage() {
+  const t = useT();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { data: session } = useSession();
@@ -41,7 +44,8 @@ function SignUpPage() {
 
   return (
     <div className="relative flex min-h-dvh flex-col items-center justify-center bg-kumo-canvas px-4 py-12 text-base text-kumo-default">
-      <div className="absolute top-4 right-4">
+      <div className="absolute top-4 right-4 flex items-center gap-1.5">
+        <LanguageToggle />
         <ColorModeToggle />
       </div>
       <Link to="/home" className="mb-6 flex items-center gap-2.5 font-semibold text-kumo-strong">
@@ -51,10 +55,8 @@ function SignUpPage() {
 
       <Surface className="w-full max-w-md rounded-xl px-6 py-5">
         <div className="grid gap-1">
-          <h1 className="text-lg font-semibold">Create your Cared account</h1>
-          <p className="text-base text-kumo-subtle">
-            Signing up creates your user identity and your first standalone Free account.
-          </p>
+          <h1 className="text-lg font-semibold">{t("auth.signupTitle")}</h1>
+          <p className="text-base text-kumo-subtle">{t("auth.signupSubtitle")}</p>
         </div>
 
         {err && (
@@ -66,34 +68,34 @@ function SignUpPage() {
         <form onSubmit={submit} className="mt-5 space-y-4">
           <div>
             <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="name">
-              Full name
+              {t("auth.fullNameLabel")}
             </label>
             <Input
               id="name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Ada Lovelace"
+              placeholder={t("auth.fullNamePlaceholder")}
               className="w-full"
               required
             />
           </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="email">
-              Email
+              {t("auth.emailLabel")}
             </label>
             <Input
               id="email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="ada@example.com"
+              placeholder={t("auth.signupEmailPlaceholder")}
               className="w-full"
               required
             />
           </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="password">
-              Password (at least 8 characters)
+              {t("auth.signupPasswordLabel")}
             </label>
             <Input
               id="password"
@@ -107,14 +109,14 @@ function SignUpPage() {
             />
           </div>
           <Button type="submit" variant="primary" className="w-full justify-center" loading={loading}>
-            Create account
+            {t("auth.createAccountButton")}
           </Button>
         </form>
 
         <p className="mt-5 text-center text-xs text-kumo-subtle">
-          Already have an account?{" "}
+          {t("auth.alreadyHaveAccount")}{" "}
           <Link to="/auth/login" className="font-medium text-kumo-link hover:underline">
-            Sign in
+            {t("auth.signInLink")}
           </Link>
         </p>
       </Surface>

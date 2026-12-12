@@ -1,3 +1,4 @@
+import { useT } from "@cared/ui/i18n";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { ConsoleShell } from "~/components/ConsoleShell.tsx";
@@ -9,6 +10,7 @@ export const Route = createFileRoute("/accounts/$accountId/tokens")({
 });
 
 function AccountTokensPage() {
+  const t = useT();
   const { accountId } = Route.useParams();
   const queryClient = useQueryClient();
 
@@ -24,12 +26,12 @@ function AccountTokensPage() {
   return (
     <ConsoleShell
       accountId={accountId}
-      title={`${acctRes?.account?.name ?? "Account"} · Account API tokens`}
-      description="Account-owned tokens (crd_at_...) are service principals that survive individual members leaving."
+      title={t("console.acctTokensTitle", { name: acctRes?.account?.name ?? t("console.colAccount") })}
+      description={t("console.acctTokensDescription")}
     >
       <TokenManager
-        heading="Create account API token"
-        subtitle="Scoped strictly to this account and the selected permission scopes."
+        heading={t("console.createAcctTokenHeading")}
+        subtitle={t("console.createAcctTokenSubtitle")}
         defaultResourceScope={`account:${accountId}`}
         tokens={tokensRes?.tokens ?? []}
         isLoading={isLoading}

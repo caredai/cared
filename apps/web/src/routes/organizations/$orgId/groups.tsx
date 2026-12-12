@@ -1,4 +1,5 @@
 import { AccountRole } from "@cared/proto/cared/account/v1/account_pb";
+import { useT } from "@cared/ui/i18n";
 import { Badge, Banner, Button, Empty, Input, Select, Surface } from "@cloudflare/kumo";
 import { PlusIcon, TrashIcon, UsersThreeIcon } from "@phosphor-icons/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -12,6 +13,7 @@ export const Route = createFileRoute("/organizations/$orgId/groups")({
 });
 
 function OrganizationGroupsPage() {
+  const t = useT();
   const { orgId } = Route.useParams();
   const queryClient = useQueryClient();
 
@@ -78,32 +80,32 @@ function OrganizationGroupsPage() {
   return (
     <ConsoleShell
       organizationId={orgId}
-      title={`${orgRes?.organization?.name ?? "Organization"} · User groups`}
-      description="Define reusable organization-level groups once and grant them roles across multiple child accounts."
+      title={t("console.orgGroupsTitle", { name: orgRes?.organization?.name ?? t("nav.orgBadge") })}
+      description={t("console.orgGroupsDescription")}
     >
       <div className="space-y-6">
         {err && <Banner variant="error">{err}</Banner>}
 
         <Surface className="rounded-xl px-5 py-4">
-          <h2 className="text-base font-semibold">Create organization group</h2>
+          <h2 className="text-base font-semibold">{t("console.createOrgGroupTitle")}</h2>
           <form onSubmit={handleCreate} className="mt-4 space-y-4">
             <div className="grid gap-4 sm:grid-cols-3">
               <div>
                 <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="og-n">
-                  Group name
+                  {t("console.groupNameLabel")}
                 </label>
                 <Input
                   id="og-n"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Platform Engineers"
+                  placeholder={t("console.orgGroupNamePlaceholder")}
                   className="w-full"
                   required
                 />
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="og-r">
-                  Role on selected accounts
+                  {t("console.roleOnSelectedLabel")}
                 </label>
                 <Select
                   id="og-r"
@@ -111,25 +113,28 @@ function OrganizationGroupsPage() {
                   onValueChange={(v) => {
                     if (v) setRole(Number(v) as AccountRole);
                   }}
-                  items={ACCOUNT_ROLE_OPTIONS.map((opt) => ({ label: opt.label, value: String(opt.value) }))}
+                  items={ACCOUNT_ROLE_OPTIONS.map((opt) => ({
+                    label: accountRoleLabel(opt.value, t),
+                    value: String(opt.value),
+                  }))}
                   className="w-full"
                 >
                   {ACCOUNT_ROLE_OPTIONS.map((opt) => (
                     <Select.Option key={opt.value} value={String(opt.value)}>
-                      {opt.label}
+                      {accountRoleLabel(opt.value, t)}
                     </Select.Option>
                   ))}
                 </Select>
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="og-d">
-                  Description
+                  {t("console.descriptionLabel")}
                 </label>
                 <Input
                   id="og-d"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Optional description"
+                  placeholder={t("console.descriptionPlaceholder")}
                   className="w-full"
                 />
               </div>
@@ -137,20 +142,20 @@ function OrganizationGroupsPage() {
 
             <div>
               <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="og-e">
-                Member emails (comma-separated)
+                {t("console.memberEmailsLabel")}
               </label>
               <Input
                 id="og-e"
                 value={emailsText}
                 onChange={(e) => setEmailsText(e.target.value)}
-                placeholder="sre@acme.dev, oncall@acme.dev"
+                placeholder={t("console.orgMemberEmailsPlaceholder")}
                 className="w-full"
               />
             </div>
 
             {childAccounts.length > 0 && (
               <div>
-                <div className="mb-2 text-xs font-medium text-kumo-subtle">Grant access to child accounts</div>
+                <div className="mb-2 text-xs font-medium text-kumo-subtle">{t("console.grantAccessToAccounts")}</div>
                 <div className="flex flex-wrap gap-2">
                   {childAccounts.map((a) => {
                     const active = selectedAccounts.includes(a.id);
@@ -176,18 +181,18 @@ function OrganizationGroupsPage() {
 
             <Button type="submit" variant="primary" size="sm" loading={submitting}>
               <PlusIcon size={14} />
-              Create group
+              {t("console.createGroupButton")}
             </Button>
           </form>
         </Surface>
 
         {isLoading ? (
-          <Surface className="rounded-xl px-5 py-4 text-base text-kumo-subtle">Loading groups…</Surface>
+          <Surface className="rounded-xl px-5 py-4 text-base text-kumo-subtle">{t("console.loadingGroups")}</Surface>
         ) : groups.length === 0 ? (
           <Empty
             icon={<UsersThreeIcon size={28} />}
-            title="No organization groups"
-            description="Create an organization group to grant consistent roles across child accounts."
+            title={t("console.noOrgGroupsTitle")}
+            description={t("console.noOrgGroupsDesc")}
           />
         ) : (
           <Surface className="overflow-hidden rounded-xl">
@@ -197,13 +202,13 @@ function OrganizationGroupsPage() {
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="font-medium">{g.name}</span>
-                      <Badge variant="secondary">{accountRoleLabel(g.grantedAccountRole)}</Badge>
+                      <Badge variant="secondary">{accountRoleLabel(g.grantedAccountRole, t)}</Badge>
                     </div>
                     {g.description && <p className="mt-0.5 text-xs text-kumo-subtle">{g.description}</p>}
                     <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
                       {g.grantedAccountIds.map((aid) => (
                         <Badge key={aid} variant="outline">
-                          Account: {acctNameById.get(aid) ?? aid}
+                          {t("console.accountBadgePrefix", { name: acctNameById.get(aid) ?? aid })}
                         </Badge>
                       ))}
                       {g.memberEmails.map((em) => (
@@ -232,7 +237,7 @@ function OrganizationGroupsPage() {
                     }}
                   >
                     <TrashIcon size={14} />
-                    Delete
+                    {t("common.delete")}
                   </Button>
                 </div>
               ))}

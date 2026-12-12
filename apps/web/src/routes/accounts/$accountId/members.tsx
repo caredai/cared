@@ -1,17 +1,27 @@
 import { AccountRole } from "@cared/proto/cared/account/v1/account_pb";
+import { useI18n, useT } from "@cared/ui/i18n";
 import { Badge, Banner, Button, Empty, Input, Select, Surface, Table } from "@cloudflare/kumo";
 import { PlusIcon, TrashIcon, UsersIcon } from "@phosphor-icons/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { ConsoleShell } from "~/components/ConsoleShell.tsx";
-import { ACCOUNT_ROLE_OPTIONS, accountClient, errorMessage, formatTimestamp, queryKeys } from "~/lib/clients.ts";
+import {
+  ACCOUNT_ROLE_OPTIONS,
+  accountClient,
+  accountRoleLabel,
+  errorMessage,
+  formatTimestamp,
+  queryKeys,
+} from "~/lib/clients.ts";
 
 export const Route = createFileRoute("/accounts/$accountId/members")({
   component: AccountMembersPage,
 });
 
 function AccountMembersPage() {
+  const t = useT();
+  const { locale } = useI18n();
   const { accountId } = Route.useParams();
   const queryClient = useQueryClient();
 
@@ -51,45 +61,39 @@ function AccountMembersPage() {
   return (
     <ConsoleShell
       accountId={accountId}
-      title={`${account?.name ?? "Account"} · Members`}
-      description="Invite teammates or external collaborators directly to this account and assign predefined roles."
+      title={t("console.acctMembersTitle", { name: account?.name ?? t("console.colAccount") })}
+      description={t("console.acctMembersDescription")}
     >
       <div className="space-y-6">
         {err && <Banner variant="error">{err}</Banner>}
 
         {account?.organizationName && (
-          <Banner>
-            This account belongs to <strong className="font-medium">{account.organizationName}</strong>. Organization
-            owners and admins automatically inherit management access here without direct memberships.
-          </Banner>
+          <Banner>{t("console.inheritedBanner", { org: account.organizationName })}</Banner>
         )}
 
         <Surface className="rounded-xl px-5 py-4">
           <div className="grid gap-1">
-            <h2 className="text-base font-semibold">Invite member</h2>
-            <p className="text-xs text-kumo-subtle">
-              Members with the base <span className="font-mono text-[0.9em]">Member</span> role have no default write
-              access until granted resource-level roles.
-            </p>
+            <h2 className="text-base font-semibold">{t("console.inviteMemberTitle")}</h2>
+            <p className="text-xs text-kumo-subtle">{t("console.inviteMemberDesc")}</p>
           </div>
           <form onSubmit={handleInvite} className="mt-4 flex flex-wrap items-end gap-3">
             <div className="min-w-60 flex-1">
               <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="m-email">
-                Email address
+                {t("console.emailAddressLabel")}
               </label>
               <Input
                 id="m-email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="colleague@company.com"
+                placeholder={t("console.memberEmailPlaceholder")}
                 className="w-full"
                 required
               />
             </div>
             <div className="w-44">
               <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="m-role">
-                Role
+                {t("console.roleLabel")}
               </label>
               <Select
                 id="m-role"
@@ -97,30 +101,33 @@ function AccountMembersPage() {
                 onValueChange={(v) => {
                   if (v) setRole(Number(v) as AccountRole);
                 }}
-                items={ACCOUNT_ROLE_OPTIONS.map((opt) => ({ label: opt.label, value: String(opt.value) }))}
+                items={ACCOUNT_ROLE_OPTIONS.map((opt) => ({
+                  label: accountRoleLabel(opt.value, t),
+                  value: String(opt.value),
+                }))}
                 className="w-full"
               >
                 {ACCOUNT_ROLE_OPTIONS.map((opt) => (
                   <Select.Option key={opt.value} value={String(opt.value)}>
-                    {opt.label}
+                    {accountRoleLabel(opt.value, t)}
                   </Select.Option>
                 ))}
               </Select>
             </div>
             <Button type="submit" variant="primary" loading={submitting}>
               <PlusIcon size={14} />
-              Invite
+              {t("common.invite")}
             </Button>
           </form>
         </Surface>
 
         {isLoading ? (
-          <Surface className="rounded-xl px-5 py-4 text-base text-kumo-subtle">Loading members…</Surface>
+          <Surface className="rounded-xl px-5 py-4 text-base text-kumo-subtle">{t("console.loadingMembers")}</Surface>
         ) : members.length === 0 ? (
           <Empty
             icon={<UsersIcon size={28} />}
-            title="No direct members"
-            description="Invite a member above, or manage access through organization roles."
+            title={t("console.noDirectMembersTitle")}
+            description={t("console.noDirectMembersDesc")}
           />
         ) : (
           <Surface className="overflow-hidden rounded-xl">
@@ -128,11 +135,11 @@ function AccountMembersPage() {
               <Table>
                 <Table.Header>
                   <Table.Row>
-                    <Table.Head>Member</Table.Head>
-                    <Table.Head>Status</Table.Head>
-                    <Table.Head>Role</Table.Head>
-                    <Table.Head>Added</Table.Head>
-                    <Table.Head className="text-right">Action</Table.Head>
+                    <Table.Head>{t("console.colMember")}</Table.Head>
+                    <Table.Head>{t("console.colStatus")}</Table.Head>
+                    <Table.Head>{t("console.colRole")}</Table.Head>
+                    <Table.Head>{t("console.colAdded")}</Table.Head>
+                    <Table.Head className="text-right">{t("console.colAction")}</Table.Head>
                   </Table.Row>
                 </Table.Header>
                 <Table.Body>
@@ -148,7 +155,7 @@ function AccountMembersPage() {
                       <Table.Cell>
                         <div className="w-40">
                           <Select
-                            aria-label={`Role for ${m.email}`}
+                            aria-label={`${t("console.colRole")}: ${m.email}`}
                             value={String(m.role)}
                             onValueChange={async (v) => {
                               if (!v) return;
@@ -167,20 +174,22 @@ function AccountMembersPage() {
                               }
                             }}
                             items={ACCOUNT_ROLE_OPTIONS.map((opt) => ({
-                              label: opt.label,
+                              label: accountRoleLabel(opt.value, t),
                               value: String(opt.value),
                             }))}
                             className="w-full"
                           >
                             {ACCOUNT_ROLE_OPTIONS.map((opt) => (
                               <Select.Option key={opt.value} value={String(opt.value)}>
-                                {opt.label}
+                                {accountRoleLabel(opt.value, t)}
                               </Select.Option>
                             ))}
                           </Select>
                         </div>
                       </Table.Cell>
-                      <Table.Cell className="text-xs text-kumo-subtle">{formatTimestamp(m.createTime)}</Table.Cell>
+                      <Table.Cell className="text-xs text-kumo-subtle">
+                        {formatTimestamp(m.createTime, locale)}
+                      </Table.Cell>
                       <Table.Cell className="text-right">
                         <div className="flex justify-end">
                           <Button
@@ -202,7 +211,7 @@ function AccountMembersPage() {
                             }}
                           >
                             <TrashIcon size={14} />
-                            Remove
+                            {t("common.remove")}
                           </Button>
                         </div>
                       </Table.Cell>

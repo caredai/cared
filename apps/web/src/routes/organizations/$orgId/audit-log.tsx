@@ -1,3 +1,4 @@
+import { useI18n, useT } from "@cared/ui/i18n";
 import { Badge, Banner, Empty, Surface, Table } from "@cloudflare/kumo";
 import { ClipboardTextIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
@@ -10,6 +11,8 @@ export const Route = createFileRoute("/organizations/$orgId/audit-log")({
 });
 
 function OrganizationAuditLogPage() {
+  const t = useT();
+  const { locale } = useI18n();
   const { orgId } = Route.useParams();
 
   const { data: orgRes } = useQuery({
@@ -26,18 +29,18 @@ function OrganizationAuditLogPage() {
   return (
     <ConsoleShell
       organizationId={orgId}
-      title={`${orgRes?.organization?.name ?? "Organization"} · Aggregated audit log`}
-      description="Unified audit stream across this organization and all of its child accounts."
+      title={t("console.orgAuditTitle", { name: orgRes?.organization?.name ?? t("nav.orgBadge") })}
+      description={t("console.orgAuditDescription")}
     >
       {error && <Banner variant="error">{errorMessage(error)}</Banner>}
 
       {isLoading ? (
-        <Surface className="rounded-xl px-5 py-4 text-base text-kumo-subtle">Loading audit log…</Surface>
+        <Surface className="rounded-xl px-5 py-4 text-base text-kumo-subtle">{t("console.loadingAudit")}</Surface>
       ) : entries.length === 0 ? (
         <Empty
           icon={<ClipboardTextIcon size={28} />}
-          title="No audit events yet"
-          description="Organization and child-account mutations will appear here."
+          title={t("console.noAuditTitle")}
+          description={t("console.noAuditOrgDesc")}
         />
       ) : (
         <Surface className="overflow-hidden rounded-xl">
@@ -45,17 +48,17 @@ function OrganizationAuditLogPage() {
             <Table>
               <Table.Header>
                 <Table.Row>
-                  <Table.Head>Time</Table.Head>
-                  <Table.Head>Actor</Table.Head>
-                  <Table.Head>Action</Table.Head>
-                  <Table.Head>Target</Table.Head>
+                  <Table.Head>{t("console.colTime")}</Table.Head>
+                  <Table.Head>{t("console.colActor")}</Table.Head>
+                  <Table.Head>{t("console.colAction")}</Table.Head>
+                  <Table.Head>{t("console.colTarget")}</Table.Head>
                 </Table.Row>
               </Table.Header>
               <Table.Body>
                 {entries.map((entry) => (
                   <Table.Row key={entry.id}>
                     <Table.Cell className="whitespace-nowrap text-xs text-kumo-subtle">
-                      {formatTimestamp(entry.createTime)}
+                      {formatTimestamp(entry.createTime, locale)}
                     </Table.Cell>
                     <Table.Cell className="font-mono text-[0.9em]">{entry.actor}</Table.Cell>
                     <Table.Cell>

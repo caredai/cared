@@ -1,4 +1,5 @@
 import { AccountRole } from "@cared/proto/cared/account/v1/account_pb";
+import { useT } from "@cared/ui/i18n";
 import { Badge, Banner, Button, Empty, Input, Select, Surface } from "@cloudflare/kumo";
 import { PlusIcon, TrashIcon, UsersThreeIcon } from "@phosphor-icons/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -12,6 +13,7 @@ export const Route = createFileRoute("/accounts/$accountId/groups")({
 });
 
 function AccountGroupsPage() {
+  const t = useT();
   const { accountId } = Route.useParams();
   const queryClient = useQueryClient();
 
@@ -64,32 +66,32 @@ function AccountGroupsPage() {
   return (
     <ConsoleShell
       accountId={accountId}
-      title={`${acctRes?.account?.name ?? "Account"} · User groups`}
-      description="Account-level user groups assign roles to sets of users within this account."
+      title={t("console.acctGroupsTitle", { name: acctRes?.account?.name ?? t("console.colAccount") })}
+      description={t("console.acctGroupsDescription")}
     >
       <div className="space-y-6">
         {err && <Banner variant="error">{err}</Banner>}
 
         <Surface className="rounded-xl px-5 py-4">
-          <h2 className="text-base font-semibold">Create account group</h2>
+          <h2 className="text-base font-semibold">{t("console.createAcctGroupTitle")}</h2>
           <form onSubmit={handleCreate} className="mt-4 space-y-4">
             <div className="grid gap-4 sm:grid-cols-3">
               <div>
                 <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="g-name">
-                  Group name
+                  {t("console.groupNameLabel")}
                 </label>
                 <Input
                   id="g-name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Billing Reviewers"
+                  placeholder={t("console.groupNamePlaceholder")}
                   className="w-full"
                   required
                 />
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="g-role">
-                  Granted role
+                  {t("console.grantedRoleLabel")}
                 </label>
                 <Select
                   id="g-role"
@@ -97,25 +99,28 @@ function AccountGroupsPage() {
                   onValueChange={(v) => {
                     if (v) setRole(Number(v) as AccountRole);
                   }}
-                  items={ACCOUNT_ROLE_OPTIONS.map((opt) => ({ label: opt.label, value: String(opt.value) }))}
+                  items={ACCOUNT_ROLE_OPTIONS.map((opt) => ({
+                    label: accountRoleLabel(opt.value, t),
+                    value: String(opt.value),
+                  }))}
                   className="w-full"
                 >
                   {ACCOUNT_ROLE_OPTIONS.map((opt) => (
                     <Select.Option key={opt.value} value={String(opt.value)}>
-                      {opt.label}
+                      {accountRoleLabel(opt.value, t)}
                     </Select.Option>
                   ))}
                 </Select>
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="g-desc">
-                  Description
+                  {t("console.descriptionLabel")}
                 </label>
                 <Input
                   id="g-desc"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Optional description"
+                  placeholder={t("console.descriptionPlaceholder")}
                   className="w-full"
                 />
               </div>
@@ -123,31 +128,31 @@ function AccountGroupsPage() {
 
             <div>
               <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="g-emails">
-                Member emails (comma-separated)
+                {t("console.memberEmailsLabel")}
               </label>
               <Input
                 id="g-emails"
                 value={emailsText}
                 onChange={(e) => setEmailsText(e.target.value)}
-                placeholder="alice@company.com, bob@company.com"
+                placeholder={t("console.memberEmailsPlaceholder")}
                 className="w-full"
               />
             </div>
 
             <Button type="submit" variant="primary" size="sm" loading={submitting}>
               <PlusIcon size={14} />
-              Create group
+              {t("console.createGroupButton")}
             </Button>
           </form>
         </Surface>
 
         {isLoading ? (
-          <Surface className="rounded-xl px-5 py-4 text-base text-kumo-subtle">Loading groups…</Surface>
+          <Surface className="rounded-xl px-5 py-4 text-base text-kumo-subtle">{t("console.loadingGroups")}</Surface>
         ) : groups.length === 0 ? (
           <Empty
             icon={<UsersThreeIcon size={28} />}
-            title="No account user groups"
-            description="Group users together to assign roles consistently inside this account."
+            title={t("console.noAcctGroupsTitle")}
+            description={t("console.noAcctGroupsDesc")}
           />
         ) : (
           <Surface className="overflow-hidden rounded-xl">
@@ -157,12 +162,12 @@ function AccountGroupsPage() {
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="font-medium">{g.name}</span>
-                      <Badge variant="secondary">{accountRoleLabel(g.role)}</Badge>
+                      <Badge variant="secondary">{accountRoleLabel(g.role, t)}</Badge>
                     </div>
                     {g.description && <p className="mt-0.5 text-xs text-kumo-subtle">{g.description}</p>}
                     <div className="mt-2 flex flex-wrap gap-1">
                       {g.memberEmails.length === 0 ? (
-                        <span className="text-xs text-kumo-subtle">No members</span>
+                        <span className="text-xs text-kumo-subtle">{t("console.noMembers")}</span>
                       ) : (
                         g.memberEmails.map((em) => (
                           <Badge key={em} variant="outline">
@@ -188,7 +193,7 @@ function AccountGroupsPage() {
                     }}
                   >
                     <TrashIcon size={14} />
-                    Delete
+                    {t("common.delete")}
                   </Button>
                 </div>
               ))}

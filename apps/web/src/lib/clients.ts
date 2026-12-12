@@ -125,23 +125,60 @@ export const PERMISSION_SCOPES = [
   "organizations:write",
 ] as const;
 
-export function accountRoleLabel(role: AccountRole): string {
+import type { T } from "@cared/ui/i18n";
+
+export function accountRoleLabel(role: AccountRole, t?: T): string {
+  if (t) {
+    switch (role) {
+      case AccountRole.OWNER:
+        return t("common.role.accountOwner");
+      case AccountRole.ADMIN:
+        return t("common.role.accountAdmin");
+      case AccountRole.BILLING:
+        return t("common.role.accountBilling");
+      case AccountRole.AUDITOR:
+        return t("common.role.accountAuditor");
+      case AccountRole.MEMBER:
+        return t("common.role.accountMember");
+      default:
+        return t("common.role.unknown");
+    }
+  }
   return ACCOUNT_ROLE_OPTIONS.find((r) => r.value === role)?.label ?? "Unknown";
 }
 
-export function orgRoleLabel(role: OrganizationRole): string {
+export function orgRoleLabel(role: OrganizationRole, t?: T): string {
+  if (t) {
+    switch (role) {
+      case OrganizationRole.OWNER:
+        return t("common.role.orgOwner");
+      case OrganizationRole.ADMIN:
+        return t("common.role.orgAdmin");
+      case OrganizationRole.BILLING:
+        return t("common.role.orgBilling");
+      case OrganizationRole.AUDITOR:
+        return t("common.role.orgAuditor");
+      case OrganizationRole.MEMBER:
+        return t("common.role.orgMember");
+      default:
+        return t("common.role.unknown");
+    }
+  }
   return ORG_ROLE_OPTIONS.find((r) => r.value === role)?.label ?? "Unknown";
 }
 
-export function billingModeLabel(mode: BillingMode): string {
+export function billingModeLabel(mode: BillingMode, t?: T): string {
+  if (t) {
+    return mode === BillingMode.ORGANIZATION ? t("common.billing.consolidated") : t("common.billing.standalone");
+  }
   return mode === BillingMode.ORGANIZATION ? "Consolidated (Organization)" : "Standalone";
 }
 
-export function formatTimestamp(ts?: Timestamp): string {
+export function formatTimestamp(ts?: Timestamp, locale?: string): string {
   if (!ts) return "—";
   const ms = Number(ts.seconds) * 1000 + Math.floor(ts.nanos / 1_000_000);
   if (!Number.isFinite(ms) || ms <= 0) return "—";
-  return new Date(ms).toLocaleString();
+  return new Date(ms).toLocaleString(locale);
 }
 
 export function errorMessage(err: unknown): string {

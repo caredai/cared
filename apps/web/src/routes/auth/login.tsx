@@ -1,4 +1,6 @@
 import { ColorModeToggle } from "@cared/ui/color-mode";
+import { useT } from "@cared/ui/i18n";
+import { LanguageToggle } from "@cared/ui/language-toggle";
 import { CaredLogo } from "@cared/ui/logo";
 import { Banner, Button, Input, Surface } from "@cloudflare/kumo";
 import { useQueryClient } from "@tanstack/react-query";
@@ -9,6 +11,7 @@ import { authClient, errorMessage, queryKeys, useSession } from "~/lib/clients.t
 export const Route = createFileRoute("/auth/login")({ component: LoginPage });
 
 function LoginPage() {
+  const t = useT();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { data: session } = useSession();
@@ -40,7 +43,8 @@ function LoginPage() {
 
   return (
     <div className="relative flex min-h-dvh flex-col items-center justify-center bg-kumo-canvas px-4 py-12 text-base text-kumo-default">
-      <div className="absolute top-4 right-4">
+      <div className="absolute top-4 right-4 flex items-center gap-1.5">
+        <LanguageToggle />
         <ColorModeToggle />
       </div>
       <Link to="/home" className="mb-6 flex items-center gap-2.5 font-semibold text-kumo-strong">
@@ -50,8 +54,8 @@ function LoginPage() {
 
       <Surface className="w-full max-w-md rounded-xl px-6 py-5">
         <div className="grid gap-1">
-          <h1 className="text-lg font-semibold">Sign in to your account</h1>
-          <p className="text-base text-kumo-subtle">Access your standalone accounts, organizations, and API tokens.</p>
+          <h1 className="text-lg font-semibold">{t("auth.loginTitle")}</h1>
+          <p className="text-base text-kumo-subtle">{t("auth.loginSubtitle")}</p>
         </div>
 
         {err && (
@@ -63,21 +67,21 @@ function LoginPage() {
         <form onSubmit={submit} className="mt-5 space-y-4">
           <div>
             <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="email">
-              Email
+              {t("auth.emailLabel")}
             </label>
             <Input
               id="email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@company.com"
+              placeholder={t("auth.emailPlaceholder")}
               className="w-full"
               required
             />
           </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-kumo-subtle" htmlFor="password">
-              Password
+              {t("auth.passwordLabel")}
             </label>
             <Input
               id="password"
@@ -90,14 +94,14 @@ function LoginPage() {
             />
           </div>
           <Button type="submit" variant="primary" className="w-full justify-center" loading={loading}>
-            Sign in
+            {t("auth.signInButton")}
           </Button>
         </form>
 
         <p className="mt-5 text-center text-xs text-kumo-subtle">
-          New to Cared?{" "}
+          {t("auth.newToCared")}{" "}
           <Link to="/auth/signup" className="font-medium text-kumo-link hover:underline">
-            Create an account
+            {t("auth.createAccountLink")}
           </Link>
         </p>
       </Surface>

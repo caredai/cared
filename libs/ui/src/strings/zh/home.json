@@ -1,0 +1,19 @@
+{
+  "home.metaTitle": "Cared",
+  "home.metaDescription": "在一个控制面上构建、治理并扩展云端应用。",
+  "home.openConsole": "进入控制台",
+  "home.goToConsole": "前往控制台",
+  "home.signIn": "登录",
+  "home.getStarted": "开始使用",
+  "home.badge": "云控制面 · 多租户 PaaS",
+  "home.heroTitle": "在一个控制面上构建、治理并扩展云端应用。",
+  "home.heroSubtitle": "几秒内即可使用自包含的独立账户启动。当你需要多账户治理、合并账单、可复用用户组与细粒度 API 令牌时，再按需加入组织。",
+  "home.createFreeAccount": "免费创建账户",
+  "home.signInToConsole": "登录控制台",
+  "home.feature1Title": "独立账户优先",
+  "home.feature1Body": "每个账户都是完整的租户，拥有自己的成员、用户组、API 令牌、审计日志和账单——不需要组织时无需任何多余套壳。",
+  "home.feature2Title": "按需启用组织",
+  "home.feature2Body": "将生产、预发或客户账户归入扁平组织，统一享受合并账单、继承式管理员/审计员角色、2FA 安全底线与聚合审计日志。",
+  "home.feature3Title": "最小权限与令牌裁剪",
+  "home.feature3Body": "基于 SpiceDB 的角色继承，配合按资源作用域和权限作用域交集裁剪的用户级、账户级与组织级 API 令牌。"
+}
