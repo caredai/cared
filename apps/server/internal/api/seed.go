@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"log/slog"
 	"time"
 
 	"github.com/caredai/cared/libs/auth"
@@ -13,6 +14,7 @@ import (
 func SeedDemo(ctx context.Context, authSvc *auth.Service, st core.Store) {
 	user, personalAcct, _, err := authSvc.SignUp(ctx, "demo@cared.dev", "password123", "Alex Chen")
 	if err != nil {
+		slog.Warn("seed demo user failed", "err", err)
 		return
 	}
 	now := time.Now().UTC()

@@ -27,7 +27,7 @@ func TestEndToEndAuthAccountAndOrgFlow(t *testing.T) {
 	az := authz.NewEvaluator(st)
 
 	srv := connect.NewServer()
-	authv1connect.RegisterAuthServiceHandler(srv, api.NewAuthHandler(authSvc, st))
+	authv1connect.RegisterAuthServiceHandler(srv, api.NewAuthHandler(authSvc, az, st))
 	accountv1connect.RegisterAccountServiceHandler(srv, api.NewAccountHandler(authSvc, az, st))
 	organizationv1connect.RegisterOrganizationServiceHandler(srv, api.NewOrganizationHandler(authSvc, az, st))
 

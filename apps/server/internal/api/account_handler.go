@@ -133,6 +133,7 @@ func (h *AccountHandler) CreateAccount(ctx context.Context, req *accountv1.Creat
 		})
 	}
 	recordAudit(ctx, h.store, acct.ID, orgID, p, "account.created", acct.Name)
+	syncAuthz(ctx, h.authz, "", "")
 	role, inherited, _ := h.authz.EffectiveAccountRole(ctx, p, acct.ID)
 	res := new(accountv1.CreateAccountResponse)
 	res.SetAccount(toProtoAccount(acct, h.orgName(ctx, orgID), role, inherited))
@@ -193,6 +194,7 @@ func (h *AccountHandler) DeleteAccount(ctx context.Context, req *accountv1.Delet
 		return nil, toConnectError(err)
 	}
 	recordAudit(ctx, h.store, accountID, acct.OrganizationID, p, "account.deleted", acct.Name)
+	syncAuthz(ctx, h.authz, "account", accountID)
 	return new(accountv1.DeleteAccountResponse), nil
 }
 
@@ -259,6 +261,7 @@ func (h *AccountHandler) InviteAccountMember(ctx context.Context, req *accountv1
 		return nil, toConnectError(err)
 	}
 	recordAudit(ctx, h.store, accountID, acct.OrganizationID, p, "member.invited", email+" ("+string(role)+")")
+	syncAuthz(ctx, h.authz, "", "")
 	res := new(accountv1.InviteAccountMemberResponse)
 	res.SetMember(toProtoAccountMember(m))
 	return res, nil
@@ -296,6 +299,7 @@ func (h *AccountHandler) UpdateAccountMember(ctx context.Context, req *accountv1
 		return nil, toConnectError(err)
 	}
 	recordAudit(ctx, h.store, accountID, acct.OrganizationID, p, "member.role_updated", m.Email+" -> "+string(newRole))
+	syncAuthz(ctx, h.authz, "account", accountID)
 	res := new(accountv1.UpdateAccountMemberResponse)
 	res.SetMember(toProtoAccountMember(m))
 	return res, nil
@@ -327,6 +331,7 @@ func (h *AccountHandler) RemoveAccountMember(ctx context.Context, req *accountv1
 		return nil, toConnectError(err)
 	}
 	recordAudit(ctx, h.store, accountID, acct.OrganizationID, p, "member.removed", m.Email)
+	syncAuthz(ctx, h.authz, "account", accountID)
 	return new(accountv1.RemoveAccountMemberResponse), nil
 }
 
@@ -396,6 +401,7 @@ func (h *AccountHandler) CreateAccountGroup(ctx context.Context, req *accountv1.
 		return nil, toConnectError(err)
 	}
 	recordAudit(ctx, h.store, accountID, acct.OrganizationID, p, "group.created", g.Name)
+	syncAuthz(ctx, h.authz, "", "")
 	res := new(accountv1.CreateAccountGroupResponse)
 	res.SetGroup(toProtoAccountGroup(g))
 	return res, nil
@@ -430,6 +436,8 @@ func (h *AccountHandler) UpdateAccountGroup(ctx context.Context, req *accountv1.
 		return nil, toConnectError(err)
 	}
 	recordAudit(ctx, h.store, accountID, acct.OrganizationID, p, "group.updated", g.Name)
+	syncAuthz(ctx, h.authz, "group", g.ID)
+	syncAuthz(ctx, h.authz, "account", accountID)
 	res := new(accountv1.UpdateAccountGroupResponse)
 	res.SetGroup(toProtoAccountGroup(g))
 	return res, nil
@@ -456,6 +464,8 @@ func (h *AccountHandler) DeleteAccountGroup(ctx context.Context, req *accountv1.
 		return nil, toConnectError(err)
 	}
 	recordAudit(ctx, h.store, accountID, acct.OrganizationID, p, "group.deleted", g.Name)
+	syncAuthz(ctx, h.authz, "group", g.ID)
+	syncAuthz(ctx, h.authz, "account", accountID)
 	return new(accountv1.DeleteAccountGroupResponse), nil
 }
 

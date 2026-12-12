@@ -5,16 +5,20 @@ serve:
     base_url: http://localhost:4433/
     cors:
       enabled: true
-      allowed_origins: [http://localhost:3000]
+      allowed_origins: [http://localhost:3000, http://localhost:3100]
       allow_credentials: true
   admin:
     base_url: http://localhost:4434/
 
 selfservice:
-  default_browser_return_url: http://localhost:3000/
-  allowed_return_urls: [http://localhost:3000]
+  default_browser_return_url: http://localhost:3100/
+  allowed_return_urls: [http://localhost:3000, http://localhost:3100]
   methods:
-    password: { enabled: true }
+    password:
+      enabled: true
+      config:
+        haveibeenpwned_enabled: false
+        ignore_network_errors: true
     code: { enabled: true }
     passkey:
       enabled: true

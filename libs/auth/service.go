@@ -40,13 +40,23 @@ func NewID() string {
 }
 
 // Service handles user authentication, sessions and prefixed API tokens.
+// When a KratosClient is configured, identities and credentials are owned by
+// Ory Kratos and mapped into cared's store.
 type Service struct {
-	store core.Store
+	store  core.Store
+	kratos *KratosClient
 }
 
 // NewService creates an auth service backed by the control-plane store.
 func NewService(store core.Store) *Service {
 	return &Service{store: store}
+}
+
+// WithKratos configures the service to delegate identity management and
+// session verification to Ory Kratos.
+func (s *Service) WithKratos(k *KratosClient) *Service {
+	s.kratos = k
+	return s
 }
 
 // SignUp creates a user, binds any pending invitations for their email,
@@ -58,21 +68,40 @@ func (s *Service) SignUp(ctx context.Context, email, password, name string) (cor
 		return core.User{}, core.Account{}, "", core.ErrInvalidArgument
 	}
 
-	hash, err := hashPassword(password)
-	if err != nil {
-		return core.User{}, core.Account{}, "", fmt.Errorf("hash password: %w", err)
-	}
-
 	now := time.Now().UTC()
-	user := core.User{
-		ID:           NewID(),
-		Email:        email,
-		Name:         name,
-		PasswordHash: hash,
-		CreatedAt:    now,
-	}
-	if err := s.store.CreateUser(ctx, user); err != nil {
-		return core.User{}, core.Account{}, "", err
+	var user core.User
+	var sessionToken string
+
+	if s.kratos != nil {
+		ident, kToken, err := s.kratos.Register(ctx, email, password, name)
+		if err != nil {
+			return core.User{}, core.Account{}, "", err
+		}
+		user = core.User{
+			ID:        ident.ID,
+			Email:     email,
+			Name:      name,
+			CreatedAt: now,
+		}
+		sessionToken = kToken
+		if err := s.store.CreateUser(ctx, user); err != nil && !errors.Is(err, core.ErrAlreadyExists) {
+			return core.User{}, core.Account{}, "", err
+		}
+	} else {
+		hash, err := hashPassword(password)
+		if err != nil {
+			return core.User{}, core.Account{}, "", fmt.Errorf("hash password: %w", err)
+		}
+		user = core.User{
+			ID:           NewID(),
+			Email:        email,
+			Name:         name,
+			PasswordHash: hash,
+			CreatedAt:    now,
+		}
+		if err := s.store.CreateUser(ctx, user); err != nil {
+			return core.User{}, core.Account{}, "", err
+		}
 	}
 
 	_ = s.store.BindPendingMemberships(ctx, email, user.ID, user.Name)
@@ -111,15 +140,29 @@ func (s *Service) SignUp(ctx context.Context, email, password, name string) (cor
 		CreatedAt: now,
 	})
 
-	sessionToken, err := s.createSession(ctx, user.ID)
-	if err != nil {
-		return core.User{}, core.Account{}, "", err
+	if sessionToken == "" {
+		var err error
+		sessionToken, err = s.createSession(ctx, user.ID)
+		if err != nil {
+			return core.User{}, core.Account{}, "", err
+		}
 	}
 	return user, account, sessionToken, nil
 }
 
 // SignIn verifies credentials and starts a new session.
 func (s *Service) SignIn(ctx context.Context, email, password string) (core.User, string, error) {
+	if s.kratos != nil {
+		ident, kToken, err := s.kratos.Login(ctx, strings.ToLower(strings.TrimSpace(email)), password)
+		if err != nil {
+			return core.User{}, "", err
+		}
+		user, err := s.ensureKratosUser(ctx, ident)
+		if err != nil {
+			return core.User{}, "", err
+		}
+		return user, kToken, nil
+	}
 	user, err := s.store.GetUserByEmail(ctx, email)
 	if err != nil {
 		if errors.Is(err, core.ErrNotFound) {
@@ -142,7 +185,35 @@ func (s *Service) SignOut(ctx context.Context, rawToken string) error {
 	if rawToken == "" {
 		return nil
 	}
+	if s.kratos != nil {
+		_ = s.kratos.Logout(ctx, rawToken)
+	}
 	return s.store.DeleteSessionByHash(ctx, hashSecret(rawToken))
+}
+
+func (s *Service) ensureKratosUser(ctx context.Context, ident kratosIdentity) (core.User, error) {
+	if u, err := s.store.GetUserByID(ctx, ident.ID); err == nil {
+		return u, nil
+	}
+	email := strings.ToLower(strings.TrimSpace(ident.Traits.Email))
+	if u, err := s.store.GetUserByEmail(ctx, email); err == nil {
+		return u, nil
+	}
+	name := strings.TrimSpace(ident.Traits.Name)
+	if name == "" {
+		name = email
+	}
+	u := core.User{
+		ID:        ident.ID,
+		Email:     email,
+		Name:      name,
+		CreatedAt: time.Now().UTC(),
+	}
+	if err := s.store.CreateUser(ctx, u); err != nil && !errors.Is(err, core.ErrAlreadyExists) {
+		return core.User{}, err
+	}
+	_ = s.store.BindPendingMemberships(ctx, email, u.ID, u.Name)
+	return u, nil
 }
 
 // MintAPIToken creates a prefixed, hashed API token and returns the metadata and
@@ -223,6 +294,21 @@ func SessionCookieHeader(token string, clear bool) string {
 }
 
 func (s *Service) authenticateSession(ctx context.Context, raw string) (core.Principal, error) {
+	if s.kratos != nil && !strings.HasPrefix(raw, "crd_ses_") {
+		ident, err := s.kratos.WhoAmI(ctx, raw, "")
+		if err != nil {
+			return core.Principal{}, core.ErrUnauthorized
+		}
+		user, err := s.ensureKratosUser(ctx, ident)
+		if err != nil {
+			return core.Principal{}, core.ErrUnauthorized
+		}
+		return core.Principal{
+			UserID: user.ID,
+			Email:  user.Email,
+			Name:   user.Name,
+		}, nil
+	}
 	sess, err := s.store.GetSessionByHash(ctx, hashSecret(raw))
 	if err != nil {
 		return core.Principal{}, core.ErrUnauthorized

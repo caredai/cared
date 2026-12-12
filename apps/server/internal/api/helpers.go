@@ -259,6 +259,22 @@ func toProtoOrgGroup(g core.Group) *organizationv1.OrganizationGroup {
 	return p
 }
 
+type relationshipSyncer interface {
+	SyncAll(ctx context.Context) error
+	ClearResource(ctx context.Context, objectType, objectID string)
+}
+
+func syncAuthz(ctx context.Context, az core.Authorizer, clearType, clearID string) {
+	s, ok := az.(relationshipSyncer)
+	if !ok {
+		return
+	}
+	if clearType != "" && clearID != "" {
+		s.ClearResource(ctx, clearType, clearID)
+	}
+	_ = s.SyncAll(ctx)
+}
+
 func recordAudit(ctx context.Context, st core.Store, accountID, orgID string, p core.Principal, action, target string) {
 	_ = st.AppendAuditLog(ctx, core.AuditLogEntry{
 		ID:             auth.NewID(),

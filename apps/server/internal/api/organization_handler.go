@@ -110,6 +110,7 @@ func (h *OrganizationHandler) CreateOrganization(ctx context.Context, req *organ
 		CreatedAt:      now,
 	})
 	recordAudit(ctx, h.store, "", o.ID, p, "organization.created", o.Name)
+	syncAuthz(ctx, h.authz, "", "")
 	res := new(organizationv1.CreateOrganizationResponse)
 	res.SetOrganization(toProtoOrganization(o, 0, core.OrgRoleOwner))
 	return res, nil
@@ -174,6 +175,7 @@ func (h *OrganizationHandler) DeleteOrganization(ctx context.Context, req *organ
 		return nil, toConnectError(err)
 	}
 	recordAudit(ctx, h.store, "", orgID, p, "organization.deleted", o.Name)
+	syncAuthz(ctx, h.authz, "organization", orgID)
 	return new(organizationv1.DeleteOrganizationResponse), nil
 }
 
@@ -238,6 +240,7 @@ func (h *OrganizationHandler) LinkAccount(ctx context.Context, req *organization
 		return nil, toConnectError(err)
 	}
 	recordAudit(ctx, h.store, acct.ID, orgID, p, "account.linked", acct.Name+" -> "+org.Name)
+	syncAuthz(ctx, h.authz, "account", acct.ID)
 	role, inherited, _ := h.authz.EffectiveAccountRole(ctx, p, acct.ID)
 	res := new(organizationv1.LinkAccountResponse)
 	res.SetAccount(toProtoAccount(acct, org.Name, role, inherited))
@@ -283,6 +286,7 @@ func (h *OrganizationHandler) UnlinkAccount(ctx context.Context, req *organizati
 		return nil, toConnectError(err)
 	}
 	recordAudit(ctx, h.store, acct.ID, orgID, p, "account.unlinked", acct.Name)
+	syncAuthz(ctx, h.authz, "account", acct.ID)
 	role, inherited, _ := h.authz.EffectiveAccountRole(ctx, p, acct.ID)
 	res := new(organizationv1.UnlinkAccountResponse)
 	res.SetAccount(toProtoAccount(acct, "", role, inherited))
@@ -347,6 +351,7 @@ func (h *OrganizationHandler) InviteOrganizationMember(ctx context.Context, req 
 		return nil, toConnectError(err)
 	}
 	recordAudit(ctx, h.store, "", orgID, p, "org.member.invited", email+" ("+string(role)+")")
+	syncAuthz(ctx, h.authz, "", "")
 	res := new(organizationv1.InviteOrganizationMemberResponse)
 	res.SetMember(toProtoOrgMember(m))
 	return res, nil
@@ -379,6 +384,7 @@ func (h *OrganizationHandler) UpdateOrganizationMember(ctx context.Context, req 
 		return nil, toConnectError(err)
 	}
 	recordAudit(ctx, h.store, "", orgID, p, "org.member.role_updated", m.Email+" -> "+string(newRole))
+	syncAuthz(ctx, h.authz, "organization", orgID)
 	res := new(organizationv1.UpdateOrganizationMemberResponse)
 	res.SetMember(toProtoOrgMember(m))
 	return res, nil
@@ -406,6 +412,7 @@ func (h *OrganizationHandler) RemoveOrganizationMember(ctx context.Context, req 
 		return nil, toConnectError(err)
 	}
 	recordAudit(ctx, h.store, "", orgID, p, "org.member.removed", m.Email)
+	syncAuthz(ctx, h.authz, "organization", orgID)
 	return new(organizationv1.RemoveOrganizationMemberResponse), nil
 }
 
@@ -476,6 +483,7 @@ func (h *OrganizationHandler) CreateOrganizationGroup(ctx context.Context, req *
 		return nil, toConnectError(err)
 	}
 	recordAudit(ctx, h.store, "", orgID, p, "org.group.created", g.Name)
+	syncAuthz(ctx, h.authz, "", "")
 	res := new(organizationv1.CreateOrganizationGroupResponse)
 	res.SetGroup(toProtoOrgGroup(g))
 	return res, nil
@@ -509,6 +517,7 @@ func (h *OrganizationHandler) UpdateOrganizationGroup(ctx context.Context, req *
 		return nil, toConnectError(err)
 	}
 	recordAudit(ctx, h.store, "", orgID, p, "org.group.updated", g.Name)
+	syncAuthz(ctx, h.authz, "group", g.ID)
 	res := new(organizationv1.UpdateOrganizationGroupResponse)
 	res.SetGroup(toProtoOrgGroup(g))
 	return res, nil
@@ -531,6 +540,7 @@ func (h *OrganizationHandler) DeleteOrganizationGroup(ctx context.Context, req *
 		return nil, toConnectError(err)
 	}
 	recordAudit(ctx, h.store, "", orgID, p, "org.group.deleted", g.Name)
+	syncAuthz(ctx, h.authz, "group", g.ID)
 	return new(organizationv1.DeleteOrganizationGroupResponse), nil
 }
 

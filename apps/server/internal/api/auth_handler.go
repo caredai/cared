@@ -11,12 +11,13 @@ import (
 // AuthHandler implements cared.auth.v1.AuthService.
 type AuthHandler struct {
 	auth  *auth.Service
+	authz core.Authorizer
 	store core.Store
 }
 
 // NewAuthHandler creates a new AuthService handler.
-func NewAuthHandler(authSvc *auth.Service, st core.Store) *AuthHandler {
-	return &AuthHandler{auth: authSvc, store: st}
+func NewAuthHandler(authSvc *auth.Service, az core.Authorizer, st core.Store) *AuthHandler {
+	return &AuthHandler{auth: authSvc, authz: az, store: st}
 }
 
 func (h *AuthHandler) SignUp(ctx context.Context, req *authv1.SignUpRequest) (*authv1.SignUpResponse, error) {
@@ -24,6 +25,7 @@ func (h *AuthHandler) SignUp(ctx context.Context, req *authv1.SignUpRequest) (*a
 	if err != nil {
 		return nil, toConnectError(err)
 	}
+	syncAuthz(ctx, h.authz, "", "")
 	addResponseHeader(ctx, "Set-Cookie", auth.SessionCookieHeader(token, false))
 	res := new(authv1.SignUpResponse)
 	res.SetUser(toProtoUser(user))
